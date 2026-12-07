@@ -1,14 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import {
+  botsChoiceToIsBot,
   characterListSearchSchema,
   DEFAULTS,
   effectiveOrder,
   effectivePage,
   effectiveSort,
   hasActiveFilters,
+  isBotToBotsChoice,
   searchToApiParams,
   toggleSort,
+  withoutFilters,
   withFilter,
+  withPage,
 } from './model';
 
 describe('characterListSearchSchema', () => {
@@ -170,5 +174,46 @@ describe('hasActiveFilters', () => {
     expect(hasActiveFilters(characterListSearchSchema.parse({ name: 'x' }))).toBe(true);
     expect(hasActiveFilters(characterListSearchSchema.parse({ guildName: 'g' }))).toBe(true);
     expect(hasActiveFilters(characterListSearchSchema.parse({ isBot: 'true' }))).toBe(true);
+  });
+});
+
+describe('withPage', () => {
+  it('changes only the page', () => {
+    const search = characterListSearchSchema.parse({ name: 'x', sort: 'level', page: 1 });
+    expect(withPage(search, 4)).toEqual({ ...search, page: 4 });
+  });
+});
+
+describe('withoutFilters', () => {
+  it('drops filters and paging but keeps sort, order and perPage', () => {
+    const messy = characterListSearchSchema.parse({
+      page: 5,
+      perPage: 25,
+      sort: 'level',
+      order: 'desc',
+      name: 'x',
+      race: 4,
+      class: 3,
+      guildName: 'g',
+      isBot: 'true',
+    });
+    const cleared = withoutFilters(messy);
+    expect(hasActiveFilters(cleared)).toBe(false);
+    expect(effectivePage(cleared)).toBe(1);
+    expect(cleared.perPage).toBe(25);
+    expect(cleared.sort).toBe('level');
+    expect(cleared.order).toBe('desc');
+  });
+});
+
+describe('bots choice mapping', () => {
+  it('round-trips the segment states through the API parameter', () => {
+    expect(botsChoiceToIsBot('all')).toBe('all');
+    expect(botsChoiceToIsBot('bots')).toBe('true');
+    expect(botsChoiceToIsBot('players')).toBe('false');
+    expect(isBotToBotsChoice(undefined)).toBe('all');
+    expect(isBotToBotsChoice('all')).toBe('all');
+    expect(isBotToBotsChoice('true')).toBe('bots');
+    expect(isBotToBotsChoice('false')).toBe('players');
   });
 });

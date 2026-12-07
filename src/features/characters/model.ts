@@ -89,3 +89,37 @@ export function hasActiveFilters(search: CharacterListSearch): boolean {
     (search.isBot !== undefined && search.isBot !== DEFAULTS.isBot)
   );
 }
+
+// Paging never drops filters or sorting; out-of-range pages are clamped by the
+// schema (page>=1) and by Pagination itself.
+export function withPage(search: CharacterListSearch, page: number): CharacterListSearch {
+  return { ...search, page };
+}
+
+// The segmented bots control's three states map onto the API's isBot values.
+export type BotsChoice = 'all' | 'bots' | 'players';
+
+export function botsChoiceToIsBot(choice: BotsChoice): 'all' | 'true' | 'false' {
+  return choice === 'bots' ? 'true' : choice === 'players' ? 'false' : 'all';
+}
+
+export function isBotToBotsChoice(isBot: 'all' | 'true' | 'false' | undefined): BotsChoice {
+  if (isBot === 'true') return 'bots';
+  if (isBot === 'false') return 'players';
+  return 'all';
+}
+
+// Clears filters and resets paging; sort/order and perPage are kept.
+export function withoutFilters(search: CharacterListSearch): CharacterListSearch {
+  return {
+    sort: search.sort,
+    order: search.order,
+    perPage: search.perPage,
+    page: undefined,
+    name: undefined,
+    race: undefined,
+    class: undefined,
+    guildName: undefined,
+    isBot: undefined,
+  };
+}

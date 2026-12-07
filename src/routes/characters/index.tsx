@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { CharactersPage } from '../../features/characters/components/CharactersPage';
 import { characterListSearchSchema } from '../../features/characters/model';
 
@@ -14,6 +14,16 @@ export const Route = createFileRoute('/characters/')({
 });
 
 // A named component so Route.useSearch() passes the rules-of-hooks lint.
+// The router meets the page here: search params in, navigation out.
 function CharactersRoute() {
-  return <CharactersPage search={Route.useSearch()} />;
+  const search = Route.useSearch();
+  const navigate = useNavigate();
+  return (
+    <CharactersPage
+      search={search}
+      onSearchChange={(next) => {
+        void navigate({ to: '/characters', search: next });
+      }}
+    />
+  );
 }

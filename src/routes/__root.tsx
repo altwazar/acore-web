@@ -1,4 +1,4 @@
-import { createRootRoute, Outlet } from '@tanstack/react-router';
+import { createRootRoute, Link, Outlet } from '@tanstack/react-router';
 import { LocaleSwitcher } from '../shared/i18n/LocaleSwitcher';
 import { useLocale } from '../shared/i18n';
 
@@ -14,12 +14,13 @@ function RootLayout() {
           <span className="text-lg font-semibold tracking-wide text-amber-300">{ui.app.title}</span>
           <span className="hidden text-sm text-slate-400 sm:inline">{ui.app.subtitle}</span>
           <nav className="ml-auto flex items-center gap-4">
-            <a
-              href="#characters"
+            <Link
+              to="/characters"
+              activeProps={{ className: 'text-amber-300' }}
               className="text-sm text-slate-200 underline-offset-4 hover:underline"
             >
               {ui.app.nav.characters}
-            </a>
+            </Link>
             <LocaleSwitcher />
           </nav>
         </div>
