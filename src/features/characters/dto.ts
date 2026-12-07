@@ -61,7 +61,10 @@ export const GuildDetailSchema = z.object({
   isLeader: z.boolean(),
 });
 
-const ArenaBracketSchema = z.enum(['2v2', '3v3', '5v5']);
+// Both enums are exported in the order the contract lists them: the page uses
+// that order to lay out its groups, while the labels themselves stay data.
+export const ARENA_BRACKETS = ['2v2', '3v3', '5v5'] as const;
+const ArenaBracketSchema = z.enum(ARENA_BRACKETS);
 
 export const ArenaTeamCardSchema = z.object({
   id: z.number(),
@@ -87,13 +90,23 @@ export const ArenaCardSchema = z.object({
   brackets: z.array(BracketRatingSchema).optional(),
 });
 
+// The skill categories of the dictionary, in the order the contract lists them;
+// the page groups skills by them (model.ts), so the list is exported too.
+export const SKILL_CATEGORIES = [
+  'Weapons',
+  'Class',
+  'Armor',
+  'Secondary',
+  'Languages',
+  'Professions',
+  'Generic',
+] as const;
+
 export const CharacterSkillSchema = z.object({
   skill: z.number(),
   skillName: z.string().optional(),
   category: z.number().optional(),
-  categoryName: z
-    .enum(['Weapons', 'Class', 'Armor', 'Secondary', 'Languages', 'Professions', 'Generic'])
-    .optional(),
+  categoryName: z.enum(SKILL_CATEGORIES).optional(),
   value: z.number(),
   max: z.number(),
 });

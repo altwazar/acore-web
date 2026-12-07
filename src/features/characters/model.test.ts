@@ -1,14 +1,31 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CharacterDetailResponseSchema,
+  SKILL_CATEGORIES,
+  type BracketRating,
+  type CharacterSkill,
+} from './dto';
+import characterFull from '../../test/fixtures/character-full.json';
+import characterPlain from '../../test/fixtures/character-plain.json';
+import characterArenaTeams from '../../test/fixtures/character-arena-teams.json';
+import characterArenaRatings from '../../test/fixtures/character-arena-ratings.json';
+import {
+  availableTabs,
   botsChoiceToIsBot,
+  characterCardSearchSchema,
   characterListSearchSchema,
   DEFAULTS,
+  DEFAULT_TAB,
   effectiveOrder,
   effectivePage,
   effectiveSort,
+  groupSkills,
   hasActiveFilters,
   isBotToBotsChoice,
+  isCharacterName,
+  resolveTab,
   searchToApiParams,
+  sortBrackets,
   toggleSort,
   withoutFilters,
   withFilter,
@@ -268,3 +285,125 @@ describe('bots choice mapping', () => {
     expect(isBotToBotsChoice('false')).toBe('players');
   });
 });
+
+// --- one character page ---
+
+describe('isCharacterName', () => {
+  it('follows the rule of the contract: one to twelve Latin letters', () => {
+    expect(isCharacterName('Adnin')).toBe(true);
+    expect(isCharacterName('a')).toBe(true);
+    expect(isCharacterName('abcdefghijkl')).toBe(true);
+    // The same rejections the API answers with 400.
+    expect(isCharacterName('abcdefghijklmnop')).toBe(false); // 16 letters
+    expect(isCharacterName('')).toBe(false);
+    expect(isCharacterName('Keles1')).toBe(false);
+    expect(isCharacterName('Kel-es')).toBe(false);
+    expect(isCharacterName('Келес')).toBe(false);
+    expect(isCharacterName('Ke les')).toBe(false);
+  });
+});
+
+describe('characterCardSearchSchema', () => {
+  it('keeps a known tab and drops an unknown one to the default', () => {
+    expect(characterCardSearchSchema.parse({ tab: 'arena' })).toEqual({ tab: 'arena' });
+    expect(characterCardSearchSchema.parse({ tab: 'nope' })).toEqual({ tab: undefined });
+    expect(characterCardSearchSchema.parse({})).toEqual({ tab: undefined });
+  });
+});
+
+describe('availableTabs', () => {
+  it('offers every tab for the character that has every block', () => {
+    const detail = CharacterDetailResponseSchema.parse(characterFull).data;
+    expect(availableTabs(detail)).toEqual(['overview', 'arena', 'talents', 'skills']);
+  });
+
+  it('offers overview and skills only for the character without optional blocks', () => {
+    const detail = CharacterDetailResponseSchema.parse(characterPlain).data;
+    expect(availableTabs(detail)).toEqual(['overview', 'skills']);
+  });
+
+  it('offers the arena tab when only one half of the block has rows', () => {
+    // 9 Merinna keeps a rating of a team that is gone.
+    const ratings = CharacterDetailResponseSchema.parse(characterArenaRatings).data;
+    expect(availableTabs(ratings)).toContain('arena');
+
+    const card = structuredClone(characterArenaTeams) as { data: Record<string, unknown> };
+    delete (card.data.arena as Record<string, unknown>).brackets;
+    const teams = CharacterDetailResponseSchema.parse(card).data;
+    expect(availableTabs(teams)).toContain('arena');
+
+    // Both halves empty is the same page state as no block at all.
+    const empty = structuredClone(characterArenaTeams) as { data: Record<string, unknown> };
+    empty.data.arena = { teams: [], brackets: [] };
+    expect(availableTabs(CharacterDetailResponseSchema.parse(empty).data)).not.toContain('arena');
+  });
+
+  it('drops the talents tab when the block holds nothing learned', () => {
+    const card = structuredClone(characterFull) as { data: Record<string, unknown> };
+    card.data.talents = { total: 0, trees: [] };
+    expect(availableTabs(CharacterDetailResponseSchema.parse(card).data)).not.toContain('talents');
+  });
+});
+
+describe('resolveTab', () => {
+  it('reads the tab of the URL when the card has data for it', () => {
+    expect(resolveTab('talents', ['overview', 'talents'])).toBe('talents');
+  });
+
+  it('shows the overview for a tab the card has no data for', () => {
+    expect(resolveTab('arena', ['overview', 'skills'])).toBe(DEFAULT_TAB);
+    expect(resolveTab(undefined, ['overview', 'arena'])).toBe(DEFAULT_TAB);
+  });
+});
+
+describe('groupSkills', () => {
+  it('groups the rows by the category name that comes with them', () => {
+    const detail = CharacterDetailResponseSchema.parse(characterFull).data;
+    const groups = groupSkills(detail.skills);
+    const names = groups.map((group) => group.categoryName);
+    // The order of the contract, not the order the rows arrive in.
+    const named = names.filter((name): name is string => name !== undefined);
+    expect(named).toEqual(SKILL_CATEGORIES.filter((name) => named.includes(name)));
+    // Nothing is lost or counted twice.
+    expect(groups.flatMap((group) => group.skills.map((skill) => skill.skill)).sort(byId)).toEqual(
+      detail.skills.map((skill) => skill.skill).sort(byId),
+    );
+    for (const group of groups) {
+      expect(group.skills.length).toBeGreaterThan(0);
+      for (const skill of group.skills) expect(skill.categoryName).toBe(group.categoryName);
+    }
+  });
+
+  it('puts the rows whose category has no name last', () => {
+    const skills = [
+      { skill: 1, categoryName: 'Generic', value: 1, max: 1 },
+      { skill: 2, value: 1, max: 1 },
+      { skill: 3, categoryName: 'Weapons', value: 1, max: 1 },
+    ] satisfies CharacterSkill[];
+    expect(groupSkills(skills).map((group) => group.categoryName)).toEqual([
+      'Weapons',
+      'Generic',
+      undefined,
+    ]);
+  });
+
+  it('leaves an empty list empty', () => {
+    expect(groupSkills([])).toEqual([]);
+  });
+});
+
+describe('sortBrackets', () => {
+  it('orders the ratings by bracket, unknown ones last', () => {
+    const brackets = [
+      { slot: 2, bracket: '5v5', mmr: 1, maxMmr: 1 },
+      { slot: 0, bracket: '2v2', mmr: 2, maxMmr: 2 },
+      { slot: 1, mmr: 3, maxMmr: 3 },
+      { slot: 3, bracket: '3v3', mmr: 4, maxMmr: 4 },
+    ] satisfies BracketRating[];
+    expect(sortBrackets(brackets).map((entry) => entry.mmr)).toEqual([2, 4, 1, 3]);
+  });
+});
+
+function byId(a: number, b: number): number {
+  return a - b;
+}

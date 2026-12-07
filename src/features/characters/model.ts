@@ -1,4 +1,11 @@
 import { z } from 'zod';
+import {
+  ARENA_BRACKETS,
+  SKILL_CATEGORIES,
+  type BracketRating,
+  type CharacterDetail,
+  type CharacterSkill,
+} from './dto';
 
 // TanStack's search parsing JSON-parses every URL value, so `?isBot=false`
 // arrives as the boolean false and `?race=4` as the number 4 (a value the
@@ -146,4 +153,97 @@ export function withoutFilters(search: CharacterListSearch): CharacterListSearch
     guildName: undefined,
     isBot: undefined,
   };
+}
+
+// --- one character: /characters/$name?tab= ---
+
+// The rule the API applies to a name of the route: one to twelve Latin letters
+// (openapi's pattern of the name path parameter). The route validates the
+// segment with it, so a hand-typed `/characters/Ke%20NoSuch%20Name` answers with
+// the message instead of a request the server would refuse with 400.
+export const CHARACTER_NAME = /^[A-Za-z]{1,12}$/;
+
+export function isCharacterName(name: string): boolean {
+  return CHARACTER_NAME.test(name);
+}
+
+// The tabs of the page, in the order they are shown.
+export const CHARACTER_TABS = ['overview', 'arena', 'talents', 'skills'] as const;
+export type CharacterTab = (typeof CHARACTER_TABS)[number];
+export const DEFAULT_TAB: CharacterTab = 'overview';
+
+// Same rule as the list params: junk in the URL is not an error, it falls back
+// to the default tab, and the default itself is never written to the URL.
+export const characterCardSearchSchema = z.object({
+  tab: z.enum(CHARACTER_TABS).optional().catch(undefined),
+});
+
+export type CharacterCardSearch = z.infer<typeof characterCardSearchSchema>;
+
+// A tab exists only when the answer carries the block behind it: the seed has
+// characters without an arena row and without a single learned talent, and those
+// pages must not offer a tab that would show an empty panel. Overview is always
+// there — its status line is the identity block, which the contract requires.
+function tabHasData(tab: CharacterTab, detail: CharacterDetail): boolean {
+  switch (tab) {
+    case 'overview':
+      return true;
+    case 'arena': {
+      const arena = detail.arena;
+      // Both halves are optional on their own: a rating of a disbanded team and
+      // a team that is not rated yet are different states of the same block.
+      return (
+        arena !== undefined &&
+        ((arena.teams?.length ?? 0) > 0 || (arena.brackets?.length ?? 0) > 0)
+      );
+    }
+    case 'talents':
+      return (
+        detail.talents !== undefined &&
+        (detail.talents.total > 0 || (detail.talents.trees?.length ?? 0) > 0)
+      );
+    case 'skills':
+      return detail.skills.length > 0;
+  }
+}
+
+export function availableTabs(detail: CharacterDetail): CharacterTab[] {
+  return CHARACTER_TABS.filter((tab) => tabHasData(tab, detail));
+}
+
+// The URL wins when its tab has data. A tab that has none shows the overview
+// without rewriting the URL: a bookmark of ?tab=arena on a character without an
+// arena stays the bookmark it was, and a shared link does not change somebody
+// else's address bar under them.
+export function resolveTab(tab: CharacterTab | undefined, available: CharacterTab[]): CharacterTab {
+  return tab !== undefined && available.includes(tab) ? tab : DEFAULT_TAB;
+}
+
+// Skills arrive in the order of the skill ids, which interleaves the categories,
+// so the page groups them. The label of a group is the name that comes with the
+// rows; a row whose category the dictionary does not know has no name and joins
+// the uncategorized group at the end rather than a heading made up from its code.
+export interface SkillGroup {
+  categoryName: string | undefined;
+  skills: CharacterSkill[];
+}
+
+export function groupSkills(skills: CharacterSkill[]): SkillGroup[] {
+  const named: SkillGroup[] = SKILL_CATEGORIES.map((categoryName) => ({
+    categoryName,
+    skills: skills.filter((skill) => skill.categoryName === categoryName),
+  })).filter((group) => group.skills.length > 0);
+  const rest = skills.filter((skill) => skill.categoryName === undefined);
+  return rest.length > 0 ? [...named, { categoryName: undefined, skills: rest }] : named;
+}
+
+// Personal arena ratings are ordered by the bracket, not by the slot number the
+// database uses, so 2v2 comes before 3v3 whatever the column holds. A bracket the
+// dictionary does not know keeps its slot order at the end.
+export function sortBrackets(brackets: BracketRating[]): BracketRating[] {
+  const known = ARENA_BRACKETS.map((bracket) =>
+    brackets.filter((entry) => entry.bracket === bracket),
+  );
+  const rest = brackets.filter((entry) => entry.bracket === undefined);
+  return known.flat().concat(rest);
 }
