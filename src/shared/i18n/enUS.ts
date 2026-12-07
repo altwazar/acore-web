@@ -4,7 +4,7 @@
 export const enUS = {
   app: {
     title: 'Acore',
-    subtitle: 'Warcraft III character browser',
+    subtitle: 'World of Warcraft character browser',
     nav: { characters: 'Characters' },
   },
   characters: {

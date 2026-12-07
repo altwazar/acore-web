@@ -3,7 +3,7 @@ import type { Messages } from './enUS';
 export const ruRU = {
   app: {
     title: 'Acore',
-    subtitle: 'Браузер персонажей Warcraft III',
+    subtitle: 'Браузер персонажей World of Warcraft',
     nav: { characters: 'Персонажи' },
   },
   characters: {
