@@ -1,0 +1,216 @@
+{
+    "data": {
+        "id": 506,
+        "name": "Amaneia",
+        "level": 55,
+        "gender": 1,
+        "genderName": "Female",
+        "race": 5,
+        "raceName": "Undead",
+        "faction": "Horde",
+        "class": 6,
+        "className": "DeathKnight",
+        "skin": 1,
+        "face": 18,
+        "hairStyle": 14,
+        "hairColor": 7,
+        "facialStyle": 1,
+        "creationDate": "2026-03-23T02:30:56Z",
+        "online": false,
+        "lastSeenAt": "2026-03-23T02:30:27Z",
+        "timePlayedSeconds": 0,
+        "levelTimeSeconds": 0,
+        "moneyCopper": 2000,
+        "pvp": {
+            "honorPoints": 0,
+            "honorPointsToday": 0,
+            "kills": 0,
+            "killsToday": 0
+        },
+        "achievements": {
+            "count": 8,
+            "points": 80
+        },
+        "skills": [
+            {
+                "skill": 43,
+                "skillName": "Swords",
+                "category": 6,
+                "categoryName": "Weapons",
+                "value": 270,
+                "max": 275
+            },
+            {
+                "skill": 44,
+                "skillName": "Axes",
+                "category": 6,
+                "categoryName": "Weapons",
+                "value": 270,
+                "max": 275
+            },
+            {
+                "skill": 55,
+                "skillName": "Two-Handed Swords",
+                "category": 6,
+                "categoryName": "Weapons",
+                "value": 270,
+                "max": 275
+            },
+            {
+                "skill": 95,
+                "skillName": "Defense",
+                "category": 6,
+                "categoryName": "Weapons",
+                "value": 270,
+                "max": 275
+            },
+            {
+                "skill": 118,
+                "skillName": "Dual Wield",
+                "category": 6,
+                "categoryName": "Weapons",
+                "value": 275,
+                "max": 275
+            },
+            {
+                "skill": 162,
+                "skillName": "Unarmed",
+                "category": 6,
+                "categoryName": "Weapons",
+                "value": 270,
+                "max": 275
+            },
+            {
+                "skill": 172,
+                "skillName": "Two-Handed Axes",
+                "category": 6,
+                "categoryName": "Weapons",
+                "value": 270,
+                "max": 275
+            },
+            {
+                "skill": 229,
+                "skillName": "Polearms",
+                "category": 6,
+                "categoryName": "Weapons",
+                "value": 270,
+                "max": 275
+            },
+            {
+                "skill": 770,
+                "skillName": "Blood",
+                "category": 7,
+                "categoryName": "Class",
+                "value": 275,
+                "max": 275
+            },
+            {
+                "skill": 771,
+                "skillName": "Frost",
+                "category": 7,
+                "categoryName": "Class",
+                "value": 270,
+                "max": 275
+            },
+            {
+                "skill": 772,
+                "skillName": "Unholy",
+                "category": 7,
+                "categoryName": "Class",
+                "value": 275,
+                "max": 275
+            },
+            {
+                "skill": 777,
+                "skillName": "Mounts",
+                "category": 7,
+                "categoryName": "Class",
+                "value": 270,
+                "max": 275
+            },
+            {
+                "skill": 778,
+                "skillName": "Companions",
+                "category": 7,
+                "categoryName": "Class",
+                "value": 270,
+                "max": 275
+            },
+            {
+                "skill": 293,
+                "skillName": "Plate Mail",
+                "category": 8,
+                "categoryName": "Armor",
+                "value": 1,
+                "max": 1
+            },
+            {
+                "skill": 413,
+                "skillName": "Mail",
+                "category": 8,
+                "categoryName": "Armor",
+                "value": 1,
+                "max": 1
+            },
+            {
+                "skill": 414,
+                "skillName": "Leather",
+                "category": 8,
+                "categoryName": "Armor",
+                "value": 1,
+                "max": 1
+            },
+            {
+                "skill": 415,
+                "skillName": "Cloth",
+                "category": 8,
+                "categoryName": "Armor",
+                "value": 1,
+                "max": 1
+            },
+            {
+                "skill": 129,
+                "skillName": "First Aid",
+                "category": 9,
+                "categoryName": "Secondary",
+                "value": 270,
+                "max": 300
+            },
+            {
+                "skill": 220,
+                "skillName": "Racial - Undead",
+                "category": 9,
+                "categoryName": "Secondary",
+                "value": 275,
+                "max": 275
+            },
+            {
+                "skill": 109,
+                "skillName": "Language: Orcish",
+                "category": 10,
+                "categoryName": "Languages",
+                "value": 300,
+                "max": 300
+            },
+            {
+                "skill": 673,
+                "skillName": "Language: Gutterspeak",
+                "category": 10,
+                "categoryName": "Languages",
+                "value": 300,
+                "max": 300
+            },
+            {
+                "skill": 183,
+                "skillName": "GENERIC (DND)",
+                "category": 12,
+                "categoryName": "Generic",
+                "value": 275,
+                "max": 275
+            }
+        ],
+        "isBot": true,
+        "botType": 2,
+        "botTypeName": "AddClass"
+    }
+}

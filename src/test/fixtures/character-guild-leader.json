@@ -1,0 +1,332 @@
+{
+    "data": {
+        "id": 2507,
+        "name": "Keles",
+        "level": 31,
+        "gender": 0,
+        "genderName": "Male",
+        "race": 10,
+        "raceName": "BloodElf",
+        "faction": "Horde",
+        "class": 2,
+        "className": "Paladin",
+        "skin": 7,
+        "face": 2,
+        "hairStyle": 2,
+        "hairColor": 7,
+        "facialStyle": 1,
+        "creationDate": "2026-03-26T14:28:44Z",
+        "online": false,
+        "lastSeenAt": "2026-05-01T14:24:08Z",
+        "timePlayedSeconds": 187414,
+        "levelTimeSeconds": 5521,
+        "moneyCopper": 134289,
+        "pvp": {
+            "honorPoints": 815,
+            "honorPointsToday": 393,
+            "kills": 46,
+            "killsToday": 17
+        },
+        "achievements": {
+            "count": 30,
+            "points": 300
+        },
+        "guild": {
+            "id": 21,
+            "name": "Restless Fools",
+            "rank": 0,
+            "rankName": "Guild Master",
+            "isLeader": true
+        },
+        "skills": [
+            {
+                "skill": 43,
+                "skillName": "Swords",
+                "category": 6,
+                "categoryName": "Weapons",
+                "value": 150,
+                "max": 155
+            },
+            {
+                "skill": 54,
+                "skillName": "Maces",
+                "category": 6,
+                "categoryName": "Weapons",
+                "value": 155,
+                "max": 155
+            },
+            {
+                "skill": 55,
+                "skillName": "Two-Handed Swords",
+                "category": 6,
+                "categoryName": "Weapons",
+                "value": 145,
+                "max": 155
+            },
+            {
+                "skill": 95,
+                "skillName": "Defense",
+                "category": 6,
+                "categoryName": "Weapons",
+                "value": 153,
+                "max": 155
+            },
+            {
+                "skill": 160,
+                "skillName": "Two-Handed Maces",
+                "category": 6,
+                "categoryName": "Weapons",
+                "value": 70,
+                "max": 155
+            },
+            {
+                "skill": 162,
+                "skillName": "Unarmed",
+                "category": 6,
+                "categoryName": "Weapons",
+                "value": 31,
+                "max": 155
+            },
+            {
+                "skill": 229,
+                "skillName": "Polearms",
+                "category": 6,
+                "categoryName": "Weapons",
+                "value": 127,
+                "max": 155
+            },
+            {
+                "skill": 184,
+                "skillName": "Retribution",
+                "category": 7,
+                "categoryName": "Class",
+                "value": 155,
+                "max": 155
+            },
+            {
+                "skill": 267,
+                "skillName": "Protection",
+                "category": 7,
+                "categoryName": "Class",
+                "value": 155,
+                "max": 155
+            },
+            {
+                "skill": 594,
+                "skillName": "Holy",
+                "category": 7,
+                "categoryName": "Class",
+                "value": 155,
+                "max": 155
+            },
+            {
+                "skill": 777,
+                "skillName": "Mounts",
+                "category": 7,
+                "categoryName": "Class",
+                "value": 1,
+                "max": 155
+            },
+            {
+                "skill": 778,
+                "skillName": "Companions",
+                "category": 7,
+                "categoryName": "Class",
+                "value": 1,
+                "max": 155
+            },
+            {
+                "skill": 413,
+                "skillName": "Mail",
+                "category": 8,
+                "categoryName": "Armor",
+                "value": 1,
+                "max": 1
+            },
+            {
+                "skill": 414,
+                "skillName": "Leather",
+                "category": 8,
+                "categoryName": "Armor",
+                "value": 1,
+                "max": 1
+            },
+            {
+                "skill": 415,
+                "skillName": "Cloth",
+                "category": 8,
+                "categoryName": "Armor",
+                "value": 1,
+                "max": 1
+            },
+            {
+                "skill": 433,
+                "skillName": "Shield",
+                "category": 8,
+                "categoryName": "Armor",
+                "value": 1,
+                "max": 1
+            },
+            {
+                "skill": 129,
+                "skillName": "First Aid",
+                "category": 9,
+                "categoryName": "Secondary",
+                "value": 150,
+                "max": 225
+            },
+            {
+                "skill": 185,
+                "skillName": "Cooking",
+                "category": 9,
+                "categoryName": "Secondary",
+                "value": 175,
+                "max": 225
+            },
+            {
+                "skill": 356,
+                "skillName": "Fishing",
+                "category": 9,
+                "categoryName": "Secondary",
+                "value": 167,
+                "max": 225
+            },
+            {
+                "skill": 756,
+                "skillName": "Blood Elf Racial",
+                "category": 9,
+                "categoryName": "Secondary",
+                "value": 155,
+                "max": 155
+            },
+            {
+                "skill": 109,
+                "skillName": "Language: Orcish",
+                "category": 10,
+                "categoryName": "Languages",
+                "value": 300,
+                "max": 300
+            },
+            {
+                "skill": 137,
+                "skillName": "Language: Thalassian",
+                "category": 10,
+                "categoryName": "Languages",
+                "value": 300,
+                "max": 300
+            },
+            {
+                "skill": 164,
+                "skillName": "Blacksmithing",
+                "category": 11,
+                "categoryName": "Professions",
+                "value": 120,
+                "max": 150
+            },
+            {
+                "skill": 165,
+                "skillName": "Leatherworking",
+                "category": 11,
+                "categoryName": "Professions",
+                "value": 135,
+                "max": 150
+            },
+            {
+                "skill": 171,
+                "skillName": "Alchemy",
+                "category": 11,
+                "categoryName": "Professions",
+                "value": 1,
+                "max": 75
+            },
+            {
+                "skill": 182,
+                "skillName": "Herbalism",
+                "category": 11,
+                "categoryName": "Professions",
+                "value": 36,
+                "max": 75
+            },
+            {
+                "skill": 186,
+                "skillName": "Mining",
+                "category": 11,
+                "categoryName": "Professions",
+                "value": 222,
+                "max": 300
+            },
+            {
+                "skill": 197,
+                "skillName": "Tailoring",
+                "category": 11,
+                "categoryName": "Professions",
+                "value": 120,
+                "max": 150
+            },
+            {
+                "skill": 202,
+                "skillName": "Engineering",
+                "category": 11,
+                "categoryName": "Professions",
+                "value": 65,
+                "max": 150
+            },
+            {
+                "skill": 333,
+                "skillName": "Enchanting",
+                "category": 11,
+                "categoryName": "Professions",
+                "value": 110,
+                "max": 150
+            },
+            {
+                "skill": 393,
+                "skillName": "Skinning",
+                "category": 11,
+                "categoryName": "Professions",
+                "value": 223,
+                "max": 300
+            },
+            {
+                "skill": 755,
+                "skillName": "Jewelcrafting",
+                "category": 11,
+                "categoryName": "Professions",
+                "value": 150,
+                "max": 225
+            },
+            {
+                "skill": 773,
+                "skillName": "Inscription",
+                "category": 11,
+                "categoryName": "Professions",
+                "value": 1,
+                "max": 75
+            },
+            {
+                "skill": 183,
+                "skillName": "GENERIC (DND)",
+                "category": 12,
+                "categoryName": "Generic",
+                "value": 155,
+                "max": 155
+            }
+        ],
+        "talents": {
+            "total": 9,
+            "trees": [
+                {
+                    "tab": 1,
+                    "treeName": "Protection",
+                    "spells": 1
+                },
+                {
+                    "tab": 2,
+                    "treeName": "Retribution",
+                    "spells": 8
+                }
+            ]
+        },
+        "isBot": false
+    }
+}

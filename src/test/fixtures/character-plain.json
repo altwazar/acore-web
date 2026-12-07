@@ -1,0 +1,146 @@
+{
+    "data": {
+        "id": 2501,
+        "name": "Auction",
+        "level": 1,
+        "gender": 0,
+        "genderName": "Male",
+        "race": 2,
+        "raceName": "Orc",
+        "faction": "Horde",
+        "class": 4,
+        "className": "Rogue",
+        "skin": 2,
+        "face": 8,
+        "hairStyle": 2,
+        "hairColor": 1,
+        "facialStyle": 7,
+        "creationDate": "2026-03-23T05:21:01Z",
+        "online": false,
+        "lastSeenAt": "2026-03-23T05:21:01Z",
+        "timePlayedSeconds": 0,
+        "levelTimeSeconds": 0,
+        "moneyCopper": 0,
+        "pvp": {
+            "honorPoints": 0,
+            "honorPointsToday": 0,
+            "kills": 0,
+            "killsToday": 0
+        },
+        "skills": [
+            {
+                "skill": 95,
+                "skillName": "Defense",
+                "category": 6,
+                "categoryName": "Weapons",
+                "value": 1,
+                "max": 5
+            },
+            {
+                "skill": 162,
+                "skillName": "Unarmed",
+                "category": 6,
+                "categoryName": "Weapons",
+                "value": 1,
+                "max": 5
+            },
+            {
+                "skill": 173,
+                "skillName": "Daggers",
+                "category": 6,
+                "categoryName": "Weapons",
+                "value": 1,
+                "max": 5
+            },
+            {
+                "skill": 176,
+                "skillName": "Thrown",
+                "category": 6,
+                "categoryName": "Weapons",
+                "value": 1,
+                "max": 5
+            },
+            {
+                "skill": 38,
+                "skillName": "Combat",
+                "category": 7,
+                "categoryName": "Class",
+                "value": 5,
+                "max": 5
+            },
+            {
+                "skill": 39,
+                "skillName": "Subtlety",
+                "category": 7,
+                "categoryName": "Class",
+                "value": 5,
+                "max": 5
+            },
+            {
+                "skill": 253,
+                "skillName": "Assassination",
+                "category": 7,
+                "categoryName": "Class",
+                "value": 5,
+                "max": 5
+            },
+            {
+                "skill": 777,
+                "skillName": "Mounts",
+                "category": 7,
+                "categoryName": "Class",
+                "value": 1,
+                "max": 5
+            },
+            {
+                "skill": 778,
+                "skillName": "Companions",
+                "category": 7,
+                "categoryName": "Class",
+                "value": 1,
+                "max": 5
+            },
+            {
+                "skill": 414,
+                "skillName": "Leather",
+                "category": 8,
+                "categoryName": "Armor",
+                "value": 1,
+                "max": 1
+            },
+            {
+                "skill": 415,
+                "skillName": "Cloth",
+                "category": 8,
+                "categoryName": "Armor",
+                "value": 1,
+                "max": 1
+            },
+            {
+                "skill": 125,
+                "skillName": "Orc Racial",
+                "category": 9,
+                "categoryName": "Secondary",
+                "value": 5,
+                "max": 5
+            },
+            {
+                "skill": 109,
+                "skillName": "Language: Orcish",
+                "category": 10,
+                "categoryName": "Languages",
+                "value": 300,
+                "max": 300
+            },
+            {
+                "skill": 183,
+                "skillName": "GENERIC (DND)",
+                "category": 12,
+                "categoryName": "Generic",
+                "value": 5,
+                "max": 5
+            }
+        ],
+        "isBot": false
+    }
+}

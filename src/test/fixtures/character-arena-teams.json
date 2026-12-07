@@ -1,0 +1,422 @@
+{
+    "data": {
+        "id": 346,
+        "name": "Zanlatha",
+        "level": 80,
+        "gender": 1,
+        "genderName": "Female",
+        "race": 10,
+        "raceName": "BloodElf",
+        "faction": "Horde",
+        "class": 6,
+        "className": "DeathKnight",
+        "skin": 1,
+        "face": 2,
+        "hairStyle": 1,
+        "hairColor": 8,
+        "facialStyle": 0,
+        "creationDate": "2026-03-23T02:30:55Z",
+        "online": false,
+        "lastSeenAt": "2026-11-30T05:15:27Z",
+        "timePlayedSeconds": 319006,
+        "levelTimeSeconds": 319001,
+        "moneyCopper": 30626040,
+        "pvp": {
+            "honorPoints": 42620,
+            "honorPointsToday": 7525,
+            "kills": 370,
+            "killsToday": 0
+        },
+        "achievements": {
+            "count": 34,
+            "points": 335
+        },
+        "guild": {
+            "id": 2,
+            "name": "Pyreborne",
+            "rank": 3,
+            "rankName": "Member",
+            "isLeader": false
+        },
+        "arena": {
+            "teams": [
+                {
+                    "id": 35,
+                    "name": "Azeroth Athletes",
+                    "type": 2,
+                    "bracket": "2v2",
+                    "rating": 1614,
+                    "isCaptain": true
+                },
+                {
+                    "id": 11,
+                    "name": "Twix",
+                    "type": 3,
+                    "bracket": "3v3",
+                    "rating": 1276,
+                    "isCaptain": false
+                },
+                {
+                    "id": 49,
+                    "name": "Victorious",
+                    "type": 5,
+                    "bracket": "5v5",
+                    "rating": 1976,
+                    "isCaptain": true
+                }
+            ],
+            "brackets": [
+                {
+                    "slot": 0,
+                    "bracket": "2v2",
+                    "mmr": 1614,
+                    "maxMmr": 1614
+                },
+                {
+                    "slot": 1,
+                    "bracket": "3v3",
+                    "mmr": 1276,
+                    "maxMmr": 1500
+                },
+                {
+                    "slot": 2,
+                    "bracket": "5v5",
+                    "mmr": 1976,
+                    "maxMmr": 1976
+                }
+            ]
+        },
+        "skills": [
+            {
+                "skill": 43,
+                "skillName": "Swords",
+                "category": 6,
+                "categoryName": "Weapons",
+                "value": 400,
+                "max": 400
+            },
+            {
+                "skill": 44,
+                "skillName": "Axes",
+                "category": 6,
+                "categoryName": "Weapons",
+                "value": 400,
+                "max": 400
+            },
+            {
+                "skill": 54,
+                "skillName": "Maces",
+                "category": 6,
+                "categoryName": "Weapons",
+                "value": 400,
+                "max": 400
+            },
+            {
+                "skill": 55,
+                "skillName": "Two-Handed Swords",
+                "category": 6,
+                "categoryName": "Weapons",
+                "value": 400,
+                "max": 400
+            },
+            {
+                "skill": 95,
+                "skillName": "Defense",
+                "category": 6,
+                "categoryName": "Weapons",
+                "value": 400,
+                "max": 400
+            },
+            {
+                "skill": 118,
+                "skillName": "Dual Wield",
+                "category": 6,
+                "categoryName": "Weapons",
+                "value": 400,
+                "max": 400
+            },
+            {
+                "skill": 160,
+                "skillName": "Two-Handed Maces",
+                "category": 6,
+                "categoryName": "Weapons",
+                "value": 400,
+                "max": 400
+            },
+            {
+                "skill": 162,
+                "skillName": "Unarmed",
+                "category": 6,
+                "categoryName": "Weapons",
+                "value": 400,
+                "max": 400
+            },
+            {
+                "skill": 172,
+                "skillName": "Two-Handed Axes",
+                "category": 6,
+                "categoryName": "Weapons",
+                "value": 400,
+                "max": 400
+            },
+            {
+                "skill": 229,
+                "skillName": "Polearms",
+                "category": 6,
+                "categoryName": "Weapons",
+                "value": 400,
+                "max": 400
+            },
+            {
+                "skill": 770,
+                "skillName": "Blood",
+                "category": 7,
+                "categoryName": "Class",
+                "value": 400,
+                "max": 400
+            },
+            {
+                "skill": 771,
+                "skillName": "Frost",
+                "category": 7,
+                "categoryName": "Class",
+                "value": 395,
+                "max": 400
+            },
+            {
+                "skill": 772,
+                "skillName": "Unholy",
+                "category": 7,
+                "categoryName": "Class",
+                "value": 400,
+                "max": 400
+            },
+            {
+                "skill": 776,
+                "skillName": "Runeforging",
+                "category": 7,
+                "categoryName": "Class",
+                "value": 1,
+                "max": 1
+            },
+            {
+                "skill": 777,
+                "skillName": "Mounts",
+                "category": 7,
+                "categoryName": "Class",
+                "value": 395,
+                "max": 400
+            },
+            {
+                "skill": 778,
+                "skillName": "Companions",
+                "category": 7,
+                "categoryName": "Class",
+                "value": 395,
+                "max": 400
+            },
+            {
+                "skill": 293,
+                "skillName": "Plate Mail",
+                "category": 8,
+                "categoryName": "Armor",
+                "value": 1,
+                "max": 1
+            },
+            {
+                "skill": 413,
+                "skillName": "Mail",
+                "category": 8,
+                "categoryName": "Armor",
+                "value": 1,
+                "max": 1
+            },
+            {
+                "skill": 414,
+                "skillName": "Leather",
+                "category": 8,
+                "categoryName": "Armor",
+                "value": 1,
+                "max": 1
+            },
+            {
+                "skill": 415,
+                "skillName": "Cloth",
+                "category": 8,
+                "categoryName": "Armor",
+                "value": 1,
+                "max": 1
+            },
+            {
+                "skill": 129,
+                "skillName": "First Aid",
+                "category": 9,
+                "categoryName": "Secondary",
+                "value": 300,
+                "max": 300
+            },
+            {
+                "skill": 185,
+                "skillName": "Cooking",
+                "category": 9,
+                "categoryName": "Secondary",
+                "value": 1,
+                "max": 75
+            },
+            {
+                "skill": 356,
+                "skillName": "Fishing",
+                "category": 9,
+                "categoryName": "Secondary",
+                "value": 1,
+                "max": 75
+            },
+            {
+                "skill": 756,
+                "skillName": "Blood Elf Racial",
+                "category": 9,
+                "categoryName": "Secondary",
+                "value": 400,
+                "max": 400
+            },
+            {
+                "skill": 762,
+                "skillName": "Riding",
+                "category": 9,
+                "categoryName": "Secondary",
+                "value": 300,
+                "max": 300
+            },
+            {
+                "skill": 109,
+                "skillName": "Language: Orcish",
+                "category": 10,
+                "categoryName": "Languages",
+                "value": 300,
+                "max": 300
+            },
+            {
+                "skill": 137,
+                "skillName": "Language: Thalassian",
+                "category": 10,
+                "categoryName": "Languages",
+                "value": 300,
+                "max": 300
+            },
+            {
+                "skill": 164,
+                "skillName": "Blacksmithing",
+                "category": 11,
+                "categoryName": "Professions",
+                "value": 1,
+                "max": 75
+            },
+            {
+                "skill": 165,
+                "skillName": "Leatherworking",
+                "category": 11,
+                "categoryName": "Professions",
+                "value": 1,
+                "max": 75
+            },
+            {
+                "skill": 171,
+                "skillName": "Alchemy",
+                "category": 11,
+                "categoryName": "Professions",
+                "value": 1,
+                "max": 75
+            },
+            {
+                "skill": 182,
+                "skillName": "Herbalism",
+                "category": 11,
+                "categoryName": "Professions",
+                "value": 1,
+                "max": 75
+            },
+            {
+                "skill": 186,
+                "skillName": "Mining",
+                "category": 11,
+                "categoryName": "Professions",
+                "value": 1,
+                "max": 75
+            },
+            {
+                "skill": 197,
+                "skillName": "Tailoring",
+                "category": 11,
+                "categoryName": "Professions",
+                "value": 1,
+                "max": 75
+            },
+            {
+                "skill": 202,
+                "skillName": "Engineering",
+                "category": 11,
+                "categoryName": "Professions",
+                "value": 1,
+                "max": 75
+            },
+            {
+                "skill": 333,
+                "skillName": "Enchanting",
+                "category": 11,
+                "categoryName": "Professions",
+                "value": 1,
+                "max": 75
+            },
+            {
+                "skill": 393,
+                "skillName": "Skinning",
+                "category": 11,
+                "categoryName": "Professions",
+                "value": 1,
+                "max": 75
+            },
+            {
+                "skill": 755,
+                "skillName": "Jewelcrafting",
+                "category": 11,
+                "categoryName": "Professions",
+                "value": 1,
+                "max": 75
+            },
+            {
+                "skill": 773,
+                "skillName": "Inscription",
+                "category": 11,
+                "categoryName": "Professions",
+                "value": 1,
+                "max": 75
+            },
+            {
+                "skill": 183,
+                "skillName": "GENERIC (DND)",
+                "category": 12,
+                "categoryName": "Generic",
+                "value": 400,
+                "max": 400
+            }
+        ],
+        "talents": {
+            "total": 26,
+            "trees": [
+                {
+                    "tab": 1,
+                    "treeName": "Frost",
+                    "spells": 20
+                },
+                {
+                    "tab": 2,
+                    "treeName": "Unholy",
+                    "spells": 6
+                }
+            ]
+        },
+        "isBot": true,
+        "botType": 1,
+        "botTypeName": "RNDbot"
+    }
+}

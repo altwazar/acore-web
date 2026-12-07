@@ -1,0 +1,253 @@
+{
+    "data": {
+        "id": 9,
+        "name": "Merinna",
+        "level": 80,
+        "gender": 1,
+        "genderName": "Female",
+        "race": 5,
+        "raceName": "Undead",
+        "faction": "Horde",
+        "class": 9,
+        "className": "Warlock",
+        "skin": 5,
+        "face": 8,
+        "hairStyle": 10,
+        "hairColor": 0,
+        "facialStyle": 1,
+        "creationDate": "2026-03-23T02:30:53Z",
+        "online": false,
+        "lastSeenAt": "2026-11-30T08:20:57Z",
+        "timePlayedSeconds": 345570,
+        "levelTimeSeconds": 345561,
+        "moneyCopper": 21360739,
+        "pvp": {
+            "honorPoints": 31266,
+            "honorPointsToday": 1958,
+            "kills": 272,
+            "killsToday": 0
+        },
+        "achievements": {
+            "count": 50,
+            "points": 495
+        },
+        "guild": {
+            "id": 20,
+            "name": "Coalition of Prodigies",
+            "rank": 3,
+            "rankName": "Member",
+            "isLeader": false
+        },
+        "arena": {
+            "brackets": [
+                {
+                    "slot": 0,
+                    "bracket": "2v2",
+                    "mmr": 1082,
+                    "maxMmr": 1500
+                }
+            ]
+        },
+        "skills": [
+            {
+                "skill": 43,
+                "skillName": "Swords",
+                "category": 6,
+                "categoryName": "Weapons",
+                "value": 400,
+                "max": 400
+            },
+            {
+                "skill": 95,
+                "skillName": "Defense",
+                "category": 6,
+                "categoryName": "Weapons",
+                "value": 400,
+                "max": 400
+            },
+            {
+                "skill": 136,
+                "skillName": "Staves",
+                "category": 6,
+                "categoryName": "Weapons",
+                "value": 400,
+                "max": 400
+            },
+            {
+                "skill": 162,
+                "skillName": "Unarmed",
+                "category": 6,
+                "categoryName": "Weapons",
+                "value": 400,
+                "max": 400
+            },
+            {
+                "skill": 173,
+                "skillName": "Daggers",
+                "category": 6,
+                "categoryName": "Weapons",
+                "value": 400,
+                "max": 400
+            },
+            {
+                "skill": 228,
+                "skillName": "Wands",
+                "category": 6,
+                "categoryName": "Weapons",
+                "value": 400,
+                "max": 400
+            },
+            {
+                "skill": 354,
+                "skillName": "Demonology",
+                "category": 7,
+                "categoryName": "Class",
+                "value": 400,
+                "max": 400
+            },
+            {
+                "skill": 355,
+                "skillName": "Affliction",
+                "category": 7,
+                "categoryName": "Class",
+                "value": 400,
+                "max": 400
+            },
+            {
+                "skill": 593,
+                "skillName": "Destruction",
+                "category": 7,
+                "categoryName": "Class",
+                "value": 400,
+                "max": 400
+            },
+            {
+                "skill": 777,
+                "skillName": "Mounts",
+                "category": 7,
+                "categoryName": "Class",
+                "value": 1,
+                "max": 400
+            },
+            {
+                "skill": 778,
+                "skillName": "Companions",
+                "category": 7,
+                "categoryName": "Class",
+                "value": 1,
+                "max": 400
+            },
+            {
+                "skill": 415,
+                "skillName": "Cloth",
+                "category": 8,
+                "categoryName": "Armor",
+                "value": 1,
+                "max": 1
+            },
+            {
+                "skill": 129,
+                "skillName": "First Aid",
+                "category": 9,
+                "categoryName": "Secondary",
+                "value": 400,
+                "max": 400
+            },
+            {
+                "skill": 185,
+                "skillName": "Cooking",
+                "category": 9,
+                "categoryName": "Secondary",
+                "value": 400,
+                "max": 400
+            },
+            {
+                "skill": 220,
+                "skillName": "Racial - Undead",
+                "category": 9,
+                "categoryName": "Secondary",
+                "value": 400,
+                "max": 400
+            },
+            {
+                "skill": 356,
+                "skillName": "Fishing",
+                "category": 9,
+                "categoryName": "Secondary",
+                "value": 400,
+                "max": 400
+            },
+            {
+                "skill": 762,
+                "skillName": "Riding",
+                "category": 9,
+                "categoryName": "Secondary",
+                "value": 300,
+                "max": 300
+            },
+            {
+                "skill": 109,
+                "skillName": "Language: Orcish",
+                "category": 10,
+                "categoryName": "Languages",
+                "value": 300,
+                "max": 300
+            },
+            {
+                "skill": 673,
+                "skillName": "Language: Gutterspeak",
+                "category": 10,
+                "categoryName": "Languages",
+                "value": 300,
+                "max": 300
+            },
+            {
+                "skill": 171,
+                "skillName": "Alchemy",
+                "category": 11,
+                "categoryName": "Professions",
+                "value": 400,
+                "max": 400
+            },
+            {
+                "skill": 333,
+                "skillName": "Enchanting",
+                "category": 11,
+                "categoryName": "Professions",
+                "value": 400,
+                "max": 400
+            },
+            {
+                "skill": 183,
+                "skillName": "GENERIC (DND)",
+                "category": 12,
+                "categoryName": "Generic",
+                "value": 400,
+                "max": 400
+            }
+        ],
+        "talents": {
+            "total": 26,
+            "trees": [
+                {
+                    "tab": 0,
+                    "treeName": "Affliction",
+                    "spells": 2
+                },
+                {
+                    "tab": 1,
+                    "treeName": "Demonology",
+                    "spells": 2
+                },
+                {
+                    "tab": 2,
+                    "treeName": "Destruction",
+                    "spells": 22
+                }
+            ]
+        },
+        "isBot": true,
+        "botType": 1,
+        "botTypeName": "RNDbot"
+    }
+}
