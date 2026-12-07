@@ -1,0 +1,91 @@
+import { z } from 'zod';
+
+// URL search-param contract of the character list page. One source of truth:
+// the URL. Every filter/sort/page control reads from and writes to these
+// params, so refresh, sharing and the browser back button work for free.
+// Every key is optional and `.catch()`es to undefined: garbage in a hand-edited
+// URL simply drops the param, and the API/UI apply the defaults below.
+
+// Sort allowlist from the contract (parameters.sort.enum of GET /characters).
+export const SORT_FIELDS = ['id', 'name', 'level', 'gender', 'race', 'class', 'isBot', 'guildName'] as const;
+
+export const DEFAULTS = { page: 1, perPage: 50, sort: 'id', order: 'asc', isBot: 'all' } as const;
+
+export const characterListSearchSchema = z.object({
+  // `.optional().catch(undefined)` pattern: zod v4 requires the caught value to
+  // be part of the output type, so every key first becomes optional.
+  page: z.coerce.number().int().min(1).optional().catch(undefined),
+  perPage: z.coerce.number().int().min(1).max(100).optional().catch(undefined),
+  sort: z.enum(SORT_FIELDS).optional().catch(undefined),
+  order: z.enum(['asc', 'desc']).optional().catch(undefined),
+  name: z.string().trim().min(1).optional().catch(undefined),
+  race: z.coerce.number().int().min(1).max(21).optional().catch(undefined),
+  class: z.coerce.number().int().min(1).max(11).optional().catch(undefined),
+  guildName: z.string().trim().min(1).optional().catch(undefined),
+  isBot: z.enum(['all', 'true', 'false']).optional().catch(undefined),
+});
+
+export type CharacterListSearch = z.infer<typeof characterListSearchSchema>;
+export type SortField = (typeof SORT_FIELDS)[number];
+export type SortOrder = 'asc' | 'desc';
+
+export function effectivePage(search: CharacterListSearch): number {
+  return search.page ?? DEFAULTS.page;
+}
+
+export function effectivePerPage(search: CharacterListSearch): number {
+  return search.perPage ?? DEFAULTS.perPage;
+}
+
+export function effectiveSort(search: CharacterListSearch): SortField {
+  return search.sort ?? DEFAULTS.sort;
+}
+
+export function effectiveOrder(search: CharacterListSearch): SortOrder {
+  return search.order ?? DEFAULTS.order;
+}
+
+// Defaults (explicit or implied) are not sent to the API to keep query strings short.
+export function searchToApiParams(search: CharacterListSearch, locale: string): URLSearchParams {
+  const params = new URLSearchParams();
+  if (search.page !== undefined && search.page !== DEFAULTS.page) params.set('page', String(search.page));
+  if (search.perPage !== undefined && search.perPage !== DEFAULTS.perPage)
+    params.set('perPage', String(search.perPage));
+  if (search.sort !== undefined && search.sort !== DEFAULTS.sort) params.set('sort', search.sort);
+  if (search.order !== undefined && search.order !== DEFAULTS.order) params.set('order', search.order);
+  if (search.name !== undefined) params.set('name', search.name);
+  if (search.race !== undefined) params.set('race', String(search.race));
+  if (search.class !== undefined) params.set('class', String(search.class));
+  if (search.guildName !== undefined) params.set('guildName', search.guildName);
+  if (search.isBot !== undefined && search.isBot !== DEFAULTS.isBot) params.set('isBot', search.isBot);
+  params.set('locale', locale);
+  return params;
+}
+
+// Clicking a column header: same field flips direction, a new field sorts asc.
+export function toggleSort(search: CharacterListSearch, field: SortField): CharacterListSearch {
+  if (effectiveSort(search) === field) {
+    const current = effectiveOrder(search);
+    return { ...search, sort: field, order: current === 'asc' ? 'desc' : 'asc' };
+  }
+  return { ...search, sort: field, order: 'asc' };
+}
+
+// Any filter change narrows the result set: the user must land back on page 1.
+export function withFilter(search: CharacterListSearch, patch: Partial<CharacterListSearch>): CharacterListSearch {
+  return { ...search, ...patch, page: undefined };
+}
+
+function isFiltered(value: string | number | undefined): boolean {
+  return value !== undefined;
+}
+
+export function hasActiveFilters(search: CharacterListSearch): boolean {
+  return (
+    isFiltered(search.name) ||
+    isFiltered(search.race) ||
+    isFiltered(search.class) ||
+    isFiltered(search.guildName) ||
+    (search.isBot !== undefined && search.isBot !== DEFAULTS.isBot)
+  );
+}

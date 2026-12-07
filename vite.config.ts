@@ -1,9 +1,15 @@
 import tailwindcss from '@tailwindcss/vite';
+import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [
+    tailwindcss(),
+    // File-based routes: regenerates src/routeTree.gen.ts (committed artifact).
+    tanstackRouter({ target: 'react', autoCodeSplitting: false }),
+    react(),
+  ],
   server: {
     host: '127.0.0.1',
     port: 5173,
