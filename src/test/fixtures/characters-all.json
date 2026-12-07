@@ -133,6 +133,19 @@
             }
         },
         {
+            "id": 29,
+            "name": "Zarle",
+            "level": 74,
+            "gender": 1,
+            "genderName": "Female",
+            "race": 10,
+            "raceName": "BloodElf",
+            "faction": "Horde",
+            "class": 9,
+            "className": "Warlock",
+            "isBot": true
+        },
+        {
             "id": 47,
             "name": "Adnin",
             "level": 80,
@@ -694,6 +707,32 @@
             }
         },
         {
+            "id": 468,
+            "name": "Dawu",
+            "level": 80,
+            "gender": 1,
+            "genderName": "Female",
+            "race": 8,
+            "raceName": "Troll",
+            "faction": "Horde",
+            "class": 8,
+            "className": "Mage",
+            "isBot": true
+        },
+        {
+            "id": 469,
+            "name": "Elrothos",
+            "level": 80,
+            "gender": 0,
+            "genderName": "Male",
+            "race": 10,
+            "raceName": "BloodElf",
+            "faction": "Horde",
+            "class": 9,
+            "className": "Warlock",
+            "isBot": true
+        },
+        {
             "id": 491,
             "name": "Bipuwhuwhi",
             "level": 58,
@@ -709,6 +748,19 @@
                 "id": 19,
                 "name": "Soul Wish"
             }
+        },
+        {
+            "id": 506,
+            "name": "Amaneia",
+            "level": 55,
+            "gender": 1,
+            "genderName": "Female",
+            "race": 5,
+            "raceName": "Undead",
+            "faction": "Horde",
+            "class": 6,
+            "className": "DeathKnight",
+            "isBot": true
         },
         {
             "id": 1502,
@@ -743,6 +795,45 @@
                 "id": 21,
                 "name": "Restless Fools"
             }
+        },
+        {
+            "id": 1737,
+            "name": "Paehnan",
+            "level": 80,
+            "gender": 0,
+            "genderName": "Male",
+            "race": 8,
+            "raceName": "Troll",
+            "faction": "Horde",
+            "class": 7,
+            "className": "Shaman",
+            "isBot": true
+        },
+        {
+            "id": 1775,
+            "name": "Pagoka",
+            "level": 80,
+            "gender": 0,
+            "genderName": "Male",
+            "race": 8,
+            "raceName": "Troll",
+            "faction": "Horde",
+            "class": 5,
+            "className": "Priest",
+            "isBot": true
+        },
+        {
+            "id": 1866,
+            "name": "Aukpi",
+            "level": 78,
+            "gender": 1,
+            "genderName": "Female",
+            "race": 6,
+            "raceName": "Tauren",
+            "faction": "Horde",
+            "class": 6,
+            "className": "DeathKnight",
+            "isBot": true
         },
         {
             "id": 2501,
@@ -859,7 +950,7 @@
     "meta": {
         "page": 1,
         "perPage": 100,
-        "total": 51,
+        "total": 58,
         "locale": "enUS",
         "sort": "id",
         "order": "asc"

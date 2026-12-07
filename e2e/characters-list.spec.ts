@@ -1,9 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 
 // These specs run against the live acore-api (seeded testdb, `make run` in
-// ../acore-api). Facts they rely on come from the seed: 51 characters, 44 of
-// them bots, 23 male and 28 female, name "Adnin" matches ?name=adnin, 21 guilds
-// with 48 guilded characters (3 are guildless). ?guildName= is a substring
+// ../acore-api). Facts they rely on come from the seed: 58 characters, 51 of
+// them bots, 26 male and 32 female, name "Adnin" matches ?name=adnin, 21 guilds
+// with 48 guilded characters (10 are guildless). ?guildName= is a substring
 // filter like ?name=: "sturg" finds the two members of Sturgeon Empire, "dyn"
 // spans two guilds (4 characters), "of" spans eight (17 characters), and LIKE
 // wildcards in the term are literal.
@@ -25,7 +25,7 @@ test('root redirects to the character list', async ({ page }) => {
 
 test('shows the first page of the list with totals', async ({ page }) => {
   await openList(page);
-  await expect(page.getByText('51 found')).toBeVisible();
+  await expect(page.getByText('58 found')).toBeVisible();
   await expect(page.getByText('Page 1 of 2')).toBeVisible();
   await expect(dataRows(page)).toHaveCount(50);
 });
@@ -103,18 +103,18 @@ test('the gender select narrows the list, 0 being a real filter', async ({ page 
   await openList(page);
   await page.getByLabel('Gender').selectOption({ label: 'Female' });
   await expect(page).toHaveURL(/gender=1/);
-  await expect(page.getByText('28 found')).toBeVisible();
-  await expect(dataRows(page)).toHaveCount(28);
+  await expect(page.getByText('32 found')).toBeVisible();
+  await expect(dataRows(page)).toHaveCount(32);
 
   await page.getByLabel('Gender').selectOption({ label: 'Male' });
   await expect(page).toHaveURL(/gender=0/);
-  await expect(page.getByText('23 found')).toBeVisible();
-  await expect(dataRows(page)).toHaveCount(23);
+  await expect(page.getByText('26 found')).toBeVisible();
+  await expect(dataRows(page)).toHaveCount(26);
 });
 
 test('a deep link with gender=0 keeps Male and offers to clear it', async ({ page }) => {
   await page.goto('/characters?gender=0');
-  await expect(page.getByText('23 found')).toBeVisible();
+  await expect(page.getByText('26 found')).toBeVisible();
   await expect(page.getByLabel('Gender')).toHaveValue('0');
   await expect(page.getByRole('button', { name: 'Clear filters' })).toBeVisible();
 });
@@ -180,7 +180,7 @@ test('pagination steps through pages without dropping filters', async ({ page })
   await page.getByRole('button', { name: 'Next' }).click();
   await expect(page).toHaveURL(/page=2/);
   await expect(page.getByText('Page 2 of 2')).toBeVisible();
-  await expect(dataRows(page)).toHaveCount(1);
+  await expect(dataRows(page)).toHaveCount(8);
   await page.getByRole('button', { name: 'Previous' }).click();
   await expect(page).toHaveURL(/characters\?sort=name&order=asc/);
 });
@@ -190,7 +190,7 @@ test('clear filters drops every narrowing and re-enables the full list', async (
   await expect(dataRows(page)).toHaveCount(1);
   await page.getByRole('button', { name: 'Clear filters' }).click();
   await expect(page).toHaveURL(/^http:\/\/127\.0\.0\.1:5173\/characters$/);
-  await expect(page.getByText('51 found')).toBeVisible();
+  await expect(page.getByText('58 found')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Clear filters' })).toHaveCount(0);
 });
 
@@ -210,7 +210,7 @@ test('switching the language re-renders the UI and persists', async ({ page }) =
   await openList(page);
   await page.getByLabel('Language').selectOption('ruRU');
   await expect(page.getByRole('heading', { level: 1, name: 'Персонажи' })).toBeVisible();
-  await expect(page.getByText('Найдено: 51')).toBeVisible();
+  await expect(page.getByText('Найдено: 58')).toBeVisible();
   // Header text is UI (translated); the gender value itself comes from the API
   // and is rendered as sent, so it stays English in the Russian tree too.
   await expect(page.getByRole('columnheader', { name: /Пол/ })).toBeVisible();

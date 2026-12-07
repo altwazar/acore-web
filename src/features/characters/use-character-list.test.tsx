@@ -28,8 +28,8 @@ describe('useCharacterList', () => {
       wrapper,
     });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(result.current.data?.meta.total).toBe(51);
-    expect(result.current.data?.data).toHaveLength(51);
+    expect(result.current.data?.meta.total).toBe(58);
+    expect(result.current.data?.data).toHaveLength(58);
   });
 
   it('requests exactly the URL derived from the search params', async () => {

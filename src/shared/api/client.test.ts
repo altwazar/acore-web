@@ -18,12 +18,12 @@ describe('apiGet', () => {
     expect(list.meta).toEqual({
       page: 1,
       perPage: 100,
-      total: 51,
+      total: 58,
       locale: 'enUS',
       sort: 'id',
       order: 'asc',
     });
-    expect(list.data).toHaveLength(51);
+    expect(list.data).toHaveLength(58);
     expect(list.data[0]?.name).toBe('Tatasia');
   });
 

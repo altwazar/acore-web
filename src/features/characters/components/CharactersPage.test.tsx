@@ -109,7 +109,7 @@ describe('CharactersPage', () => {
   it('renders the first page of the list with totals', async () => {
     installFakeApi();
     renderPage();
-    await waitFor(() => expect(screen.getByText('51 found')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('58 found')).toBeInTheDocument());
     expect(screen.getAllByRole('row')).toHaveLength(51); // 50 data rows + header
     expect(screen.getByText('Page 1 of 2')).toBeInTheDocument();
   });
@@ -117,7 +117,7 @@ describe('CharactersPage', () => {
   it('sorts by clicking a column header (URL is the only state)', async () => {
     installFakeApi();
     const onSearchChange = renderPage();
-    await waitFor(() => expect(screen.getByText('51 found')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('58 found')).toBeInTheDocument());
     fireEvent.click(screen.getByRole('button', { name: /Level/i }));
     expect(onSearchChange).toHaveBeenLastCalledWith(
       expect.objectContaining({ sort: 'level', order: 'asc' }),
@@ -127,7 +127,7 @@ describe('CharactersPage', () => {
   it('applies the bots segment to the URL state', async () => {
     installFakeApi();
     const onSearchChange = renderPage();
-    await waitFor(() => expect(screen.getByText('51 found')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('58 found')).toBeInTheDocument());
     fireEvent.click(screen.getByRole('button', { name: 'Bots only' }));
     expect(onSearchChange).toHaveBeenLastCalledWith(expect.objectContaining({ isBot: 'true' }));
   });
@@ -135,7 +135,7 @@ describe('CharactersPage', () => {
   it('applies the gender select to the URL state, keeping 0 as a real filter', async () => {
     installFakeApi();
     const onSearchChange = renderPage(characterListSearchSchema.parse({ page: 3 }));
-    await waitFor(() => expect(screen.getByText('51 found')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('58 found')).toBeInTheDocument());
     const genderSelect = screen.getByRole('combobox', { name: 'Gender' });
     expect(within(genderSelect).getByRole('option', { name: 'Male' })).toBeInTheDocument();
     fireEvent.change(genderSelect, { target: { value: '0' } });
@@ -147,7 +147,7 @@ describe('CharactersPage', () => {
   it('offers the guild directory as suggestions for the guild field', async () => {
     installFakeApi();
     renderPage();
-    await waitFor(() => expect(screen.getByText('51 found')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('58 found')).toBeInTheDocument());
     // Scoped by the input's own list attribute, so a suggestion list of another
     // test on the same page cannot be mistaken for this one.
     const list = await waitFor(() => {
@@ -245,7 +245,7 @@ describe('CharactersPage', () => {
   it('offers clear-filters only when filters are active', async () => {
     installFakeApi();
     renderPage();
-    await waitFor(() => expect(screen.getByText('51 found')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('58 found')).toBeInTheDocument());
     expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument();
 
     renderPage(characterListSearchSchema.parse({ race: '4' }));
