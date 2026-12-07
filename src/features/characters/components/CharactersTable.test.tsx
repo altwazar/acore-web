@@ -1,6 +1,7 @@
-import { render, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import charactersAll from '../../../test/fixtures/characters-all.json';
+import { renderWithRouter } from '../../../test/render-with-router';
 import { CharacterCardSchema } from '../dto';
 import type { SortField, SortOrder } from '../model';
 import { CharactersTable } from './CharactersTable';
@@ -18,7 +19,7 @@ const labels = {
 };
 
 function renderTable(sort: SortField = 'id', order: SortOrder = 'asc', onSort = vi.fn()) {
-  render(
+  renderWithRouter(
     <CharactersTable
       rows={rows.slice(0, 3)}
       labels={labels}
@@ -28,6 +29,7 @@ function renderTable(sort: SortField = 'id', order: SortOrder = 'asc', onSort = 
       order={order}
       onSort={onSort}
     />,
+    { path: '/characters' },
   );
   return onSort;
 }
@@ -44,7 +46,7 @@ describe('CharactersTable', () => {
 
   it('marks bots and uses the placeholder for guildless cards', () => {
     const guildless = rows.filter((c) => c.guild === undefined).slice(0, 1);
-    render(
+    renderWithRouter(
       <CharactersTable
         rows={guildless}
         labels={labels}
@@ -54,6 +56,7 @@ describe('CharactersTable', () => {
         order="asc"
         onSort={vi.fn()}
       />,
+      { path: '/characters' },
     );
     // The badge shows on this guildless fixture row; the guild cell shows the placeholder.
     expect(screen.getByText('bot')).toBeInTheDocument();

@@ -1,16 +1,14 @@
-import { QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
-import { createTestQueryClient } from '../../../app-providers';
 import charactersAll from '../../../test/fixtures/characters-all.json';
 import problem400 from '../../../test/fixtures/problem-400.json';
 import catalogClasses from '../../../test/fixtures/catalog-classes.json';
 import catalogGenders from '../../../test/fixtures/catalog-genders.json';
 import catalogGuilds from '../../../test/fixtures/catalog-guilds.json';
 import catalogRaces from '../../../test/fixtures/catalog-races.json';
+import { renderWithRouter } from '../../../test/render-with-router';
 import { server } from '../../../test/server';
-import { LocaleProvider } from '../../../shared/i18n';
 import type { CharacterCard } from '../dto';
 import { characterListSearchSchema } from '../model';
 import { CharactersPage } from './CharactersPage';
@@ -94,14 +92,10 @@ function installFakeApi() {
 }
 
 function renderPage(search = characterListSearchSchema.parse({}), onSearchChange = vi.fn()) {
-  const client = createTestQueryClient();
-  render(
-    <LocaleProvider>
-      <QueryClientProvider client={client}>
-        <CharactersPage search={search} onSearchChange={onSearchChange} />
-      </QueryClientProvider>
-    </LocaleProvider>,
-  );
+  // The table's names are links now, so the page renders inside the real router.
+  renderWithRouter(<CharactersPage search={search} onSearchChange={onSearchChange} />, {
+    path: '/characters',
+  });
   return onSearchChange;
 }
 

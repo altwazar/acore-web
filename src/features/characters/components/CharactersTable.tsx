@@ -1,5 +1,6 @@
 import type { CharacterCard } from '../dto';
 import { classColor } from '../class-colors';
+import { CharacterNameLink } from './CharacterNameLink';
 import type { SortField, SortOrder } from '../model';
 
 interface CharactersTableProps {
@@ -73,7 +74,7 @@ export function CharactersTable({
           <tr key={card.id} className="border-b border-slate-800/60 hover:bg-slate-900">
             <td className="py-1.5 pr-3 tabular-nums text-slate-500">{card.id}</td>
             <td className="py-1.5 pr-3">
-              <span className="font-medium text-slate-100">{card.name}</span>
+              <CharacterNameLink name={card.name} />
               {card.isBot ? (
                 <span className="ml-2 rounded bg-slate-800 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-slate-400">
                   {botBadge}
