@@ -12,7 +12,8 @@
     "typecheck": "tsc -b",
     "api:gen": "openapi-typescript ../acore-api/openapi.yaml -o src/shared/api/schema.d.ts",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@tanstack/react-query": "5.108.6",
@@ -23,6 +24,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/router-plugin": "1.170.1",
     "@testing-library/jest-dom": "^8.0.0",

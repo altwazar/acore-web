@@ -80,6 +80,20 @@ describe('characterListSearchSchema', () => {
     });
   });
 
+  it('accepts primitives already coerced by the URL parser', () => {
+    // TanStack JSON-parses values: booleans and numbers arrive as such.
+    const parsed = characterListSearchSchema.parse({
+      page: 3,
+      isBot: false,
+      race: 4,
+      name: 25,
+    });
+    expect(parsed.page).toBe(3);
+    expect(parsed.isBot).toBe('false');
+    expect(parsed.race).toBe(4);
+    expect(parsed.name).toBe('25');
+  });
+
   it('applies defaults through the effective* helpers', () => {
     const empty = characterListSearchSchema.parse({});
     expect(effectivePage(empty)).toBe(DEFAULTS.page);

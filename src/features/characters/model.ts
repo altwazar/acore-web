@@ -1,10 +1,10 @@
 import { z } from 'zod';
 
-// URL search-param contract of the character list page. One source of truth:
-// the URL. Every filter/sort/page control reads from and writes to these
-// params, so refresh, sharing and the browser back button work for free.
-// Every key is optional and `.catch()`es to undefined: garbage in a hand-edited
-// URL simply drops the param, and the API/UI apply the defaults below.
+// TanStack's search parsing JSON-parses every URL value, so `?isBot=false`
+// arrives as the boolean false and `?race=4` as the number 4 (a value the
+// parser cannot read stays a string). The schema therefore accepts both
+// shapes per key. `.optional().catch(undefined)`: garbage in a hand-edited URL
+// simply drops the param, and the API/UI apply the defaults below.
 
 // Sort allowlist from the contract (parameters.sort.enum of GET /characters).
 export const SORT_FIELDS = ['id', 'name', 'level', 'gender', 'race', 'class', 'isBot', 'guildName'] as const;
@@ -12,22 +12,45 @@ export const SORT_FIELDS = ['id', 'name', 'level', 'gender', 'race', 'class', 'i
 export const DEFAULTS = { page: 1, perPage: 50, sort: 'id', order: 'asc', isBot: 'all' } as const;
 
 export const characterListSearchSchema = z.object({
-  // `.optional().catch(undefined)` pattern: zod v4 requires the caught value to
-  // be part of the output type, so every key first becomes optional.
   page: z.coerce.number().int().min(1).optional().catch(undefined),
   perPage: z.coerce.number().int().min(1).max(100).optional().catch(undefined),
   sort: z.enum(SORT_FIELDS).optional().catch(undefined),
   order: z.enum(['asc', 'desc']).optional().catch(undefined),
-  name: z.string().trim().min(1).optional().catch(undefined),
+  // z.url's trick: transform runs before refinements, so trim/min/max see the
+  // stringified value even when the URL parser delivered a number.
+  name: z
+    .unknown()
+    // Trim and empty-to-undefined live in the transform: a ZodPipe has no
+    // string refinements after a transform in zod v4.
+    .transform((v) => {
+      if (typeof v !== 'string' && typeof v !== 'number') return undefined;
+      const s = String(v).trim();
+      return s === '' ? undefined : s;
+    })
+    .optional()
+    .catch(undefined),
   race: z.coerce.number().int().min(1).max(21).optional().catch(undefined),
   class: z.coerce.number().int().min(1).max(11).optional().catch(undefined),
-  guildName: z.string().trim().min(1).optional().catch(undefined),
-  isBot: z.enum(['all', 'true', 'false']).optional().catch(undefined),
+  guildName: z
+    .unknown()
+    .transform((v) => {
+      if (typeof v !== 'string' && typeof v !== 'number') return undefined;
+      const s = String(v).trim();
+      return s === '' ? undefined : s;
+    })
+    .optional()
+    .catch(undefined),
+  isBot: z
+    .union([z.enum(['all', 'true', 'false']), z.boolean()])
+    .transform((v): IsBotParam | undefined => (typeof v === 'boolean' ? (v ? 'true' : 'false') : v))
+    .optional()
+    .catch(undefined),
 });
 
 export type CharacterListSearch = z.infer<typeof characterListSearchSchema>;
 export type SortField = (typeof SORT_FIELDS)[number];
 export type SortOrder = 'asc' | 'desc';
+export type IsBotParam = 'all' | 'true' | 'false';
 
 export function effectivePage(search: CharacterListSearch): number {
   return search.page ?? DEFAULTS.page;
@@ -99,11 +122,11 @@ export function withPage(search: CharacterListSearch, page: number): CharacterLi
 // The segmented bots control's three states map onto the API's isBot values.
 export type BotsChoice = 'all' | 'bots' | 'players';
 
-export function botsChoiceToIsBot(choice: BotsChoice): 'all' | 'true' | 'false' {
+export function botsChoiceToIsBot(choice: BotsChoice): IsBotParam {
   return choice === 'bots' ? 'true' : choice === 'players' ? 'false' : 'all';
 }
 
-export function isBotToBotsChoice(isBot: 'all' | 'true' | 'false' | undefined): BotsChoice {
+export function isBotToBotsChoice(isBot: IsBotParam | undefined): BotsChoice {
   if (isBot === 'true') return 'bots';
   if (isBot === 'false') return 'players';
   return 'all';

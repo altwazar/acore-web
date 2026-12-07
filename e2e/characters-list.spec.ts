@@ -1,0 +1,164 @@
+import { expect, test, type Page } from '@playwright/test';
+
+// These specs run against the live acore-api (seeded testdb, `make run` in
+// ../acore-api). Facts they rely on come from the seed: 51 characters, 44 of
+// them bots, name "Adnin" matches ?name=adnin, guild "Sturgeon Empire" has
+// exactly two members.
+
+async function openList(page: Page) {
+  await page.goto('/characters');
+  await expect(page.getByRole('table')).toBeVisible();
+}
+
+function dataRows(page: Page) {
+  return page.locator('table tbody tr');
+}
+
+test('root redirects to the character list', async ({ page }) => {
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/characters$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Characters' })).toBeVisible();
+});
+
+test('shows the first page of the list with totals', async ({ page }) => {
+  await openList(page);
+  await expect(page.getByText('51 found')).toBeVisible();
+  await expect(page.getByText('Page 1 of 2')).toBeVisible();
+  await expect(dataRows(page)).toHaveCount(50);
+});
+
+test('sorting by a column header updates the URL and the table', async ({ page }) => {
+  await openList(page);
+  await page.getByRole('button', { name: 'Level', exact: true }).click();
+  await expect(page).toHaveURL(/\/characters\?sort=level/);
+  await expect(page.getByRole('columnheader', { name: /Level/ })).toHaveAttribute(
+    'aria-sort',
+    'ascending',
+  );
+  await page.getByRole('button', { name: 'Level', exact: true }).click();
+  await expect(page).toHaveURL(/order=desc/);
+  await expect(page.getByRole('columnheader', { name: /Level/ })).toHaveAttribute(
+    'aria-sort',
+    'descending',
+  );
+  // Highest level first; the seed tops out at 80.
+  await expect(page.locator('table tbody tr').first().locator('td').nth(2)).toHaveText('80');
+});
+
+test('a deep link with sort params renders that state after reload', async ({ page }) => {
+  await page.goto('/characters?sort=level&order=desc');
+  await expect(page.getByRole('table')).toBeVisible();
+  await expect(page.getByRole('columnheader', { name: /Level/ })).toHaveAttribute(
+    'aria-sort',
+    'descending',
+  );
+});
+
+test('name search narrows the list and lands in the URL', async ({ page }) => {
+  await openList(page);
+  await page.getByLabel('Name contains').fill('adnin');
+  await expect(page).toHaveURL(/name=adnin/);
+  await expect(dataRows(page)).toHaveCount(1);
+  await expect(page.getByRole('cell', { name: 'Adnin' })).toBeVisible();
+});
+
+test('the name filter works from a deep link', async ({ page }) => {
+  await page.goto('/characters?name=adnin');
+  await expect(page.getByRole('cell', { name: 'Adnin' })).toBeVisible();
+  await expect(dataRows(page)).toHaveCount(1);
+});
+
+test('a search that matches nothing shows the empty state', async ({ page }) => {
+  await page.goto('/characters?name=zzzz-no-such-name');
+  await expect(page.getByText('Nothing found')).toBeVisible();
+  await expect(page.getByRole('table')).toHaveCount(0);
+});
+
+test('the bots segment filters bots out of the list', async ({ page }) => {
+  await openList(page);
+  await page.getByRole('button', { name: 'Players only' }).click();
+  await expect(page).toHaveURL(/isBot=false/);
+  await expect(page.getByText('7 found')).toBeVisible();
+  await expect(dataRows(page)).toHaveCount(7);
+  await expect(page.getByText('bot', { exact: true })).toHaveCount(0);
+});
+
+test('race and guild filters combine', async ({ page }) => {
+  await openList(page);
+  await page.getByLabel('Race').selectOption({ label: 'NightElf' });
+  await expect(page).toHaveURL(/race=4/);
+  await expect(dataRows(page)).not.toHaveCount(0);
+
+  await page.getByLabel('Guild').fill('Sturgeon Empire');
+  await expect(page).toHaveURL(/guildName=Sturgeon/);
+  // Only one Sturgeon Empire member is a Night Elf (the seeded Dalran): the
+  // list narrows to the intersection of both filters.
+  await expect(dataRows(page)).toHaveCount(1);
+  await expect(page.getByRole('cell', { name: 'Dalran' })).toBeVisible();
+});
+
+test('pagination steps through pages without dropping filters', async ({ page }) => {
+  await page.goto('/characters?sort=name&order=asc');
+  await expect(page.getByText('Page 1 of 2')).toBeVisible();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page).toHaveURL(/page=2/);
+  await expect(page.getByText('Page 2 of 2')).toBeVisible();
+  await expect(dataRows(page)).toHaveCount(1);
+  await page.getByRole('button', { name: 'Previous' }).click();
+  await expect(page).toHaveURL(/characters\?sort=name&order=asc/);
+});
+
+test('clear filters drops every narrowing and re-enables the full list', async ({ page }) => {
+  await page.goto('/characters?name=adnin&isBot=true');
+  await expect(dataRows(page)).toHaveCount(1);
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(page).toHaveURL(/^http:\/\/127\.0\.0\.1:5173\/characters$/);
+  await expect(page.getByText('51 found')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Clear filters' })).toHaveCount(0);
+});
+
+test('browser back and forward walk through filter changes', async ({ page }) => {
+  await openList(page);
+  await page.getByLabel('Race').selectOption({ label: 'NightElf' });
+  await page.getByRole('button', { name: 'Bots only' }).click();
+  await expect(page).toHaveURL(/race=4&isBot=true/);
+  await page.goBack();
+  await expect(page).toHaveURL(/race=4/);
+  await expect(page.getByLabel('Race')).toHaveValue('4');
+  await page.goForward();
+  await expect(page).toHaveURL(/race=4&isBot=true/);
+});
+
+test('switching the language re-renders the UI and persists', async ({ page }) => {
+  await openList(page);
+  await page.getByLabel('Language').selectOption('ruRU');
+  await expect(page.getByRole('heading', { level: 1, name: 'Персонажи' })).toBeVisible();
+  await expect(page.getByText('Найдено: 51')).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1, name: 'Персонажи' })).toBeVisible();
+});
+
+test('surfaces an API problem document with a retry button', async ({ page }) => {
+  await page.route('**/api/v1/characters*', (route) =>
+    route.fulfill({
+      status: 400,
+      contentType: 'application/problem+json',
+      body: JSON.stringify({
+        type: 'about:blank',
+        title: 'Bad Request',
+        status: 400,
+        detail: 'simulated validation failure',
+      }),
+    }),
+  );
+  await page.goto('/characters');
+  const alert = page.getByRole('alert');
+  await expect(alert.getByText('simulated validation failure')).toBeVisible();
+  await expect(alert.getByRole('button', { name: 'Retry' })).toBeVisible();
+});
+
+test('surfaces transport failures the same way', async ({ page }) => {
+  await page.route('**/api/v1/characters*', (route) => route.abort('failed'));
+  await page.goto('/characters');
+  await expect(page.getByRole('alert')).toBeVisible();
+});
