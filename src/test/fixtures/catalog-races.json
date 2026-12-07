@@ -1,0 +1,58 @@
+{
+    "data": [
+        {
+            "code": 1,
+            "name": "Human",
+            "faction": "Alliance"
+        },
+        {
+            "code": 2,
+            "name": "Orc",
+            "faction": "Horde"
+        },
+        {
+            "code": 3,
+            "name": "Dwarf",
+            "faction": "Alliance"
+        },
+        {
+            "code": 4,
+            "name": "NightElf",
+            "faction": "Alliance"
+        },
+        {
+            "code": 5,
+            "name": "Undead",
+            "faction": "Horde"
+        },
+        {
+            "code": 6,
+            "name": "Tauren",
+            "faction": "Horde"
+        },
+        {
+            "code": 7,
+            "name": "Gnome",
+            "faction": "Alliance"
+        },
+        {
+            "code": 8,
+            "name": "Troll",
+            "faction": "Horde"
+        },
+        {
+            "code": 10,
+            "name": "BloodElf",
+            "faction": "Horde"
+        },
+        {
+            "code": 11,
+            "name": "Draenei",
+            "faction": "Alliance"
+        }
+    ],
+    "meta": {
+        "total": 10,
+        "locale": "enUS"
+    }
+}

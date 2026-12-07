@@ -1,0 +1,29 @@
+{
+    "data": [
+        {
+            "id": 47,
+            "name": "Adnin",
+            "level": 80,
+            "gender": 0,
+            "genderName": "Male",
+            "race": 11,
+            "raceName": "Draenei",
+            "faction": "Alliance",
+            "class": 7,
+            "className": "Shaman",
+            "isBot": true,
+            "guild": {
+                "id": 3,
+                "name": "Sturgeon Empire"
+            }
+        }
+    ],
+    "meta": {
+        "page": 1,
+        "perPage": 50,
+        "total": 1,
+        "locale": "enUS",
+        "sort": "level",
+        "order": "desc"
+    }
+}

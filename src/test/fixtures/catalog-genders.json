@@ -1,0 +1,16 @@
+{
+    "data": [
+        {
+            "code": 0,
+            "name": "Male"
+        },
+        {
+            "code": 1,
+            "name": "Female"
+        }
+    ],
+    "meta": {
+        "total": 2,
+        "locale": "enUS"
+    }
+}

@@ -1,0 +1,867 @@
+{
+    "data": [
+        {
+            "id": 2,
+            "name": "Tatasia",
+            "level": 80,
+            "gender": 1,
+            "genderName": "Female",
+            "race": 10,
+            "raceName": "BloodElf",
+            "faction": "Horde",
+            "class": 2,
+            "className": "Paladin",
+            "isBot": true,
+            "guild": {
+                "id": 4,
+                "name": "Brotherhood of Twilight"
+            }
+        },
+        {
+            "id": 3,
+            "name": "Oreruk",
+            "level": 80,
+            "gender": 0,
+            "genderName": "Male",
+            "race": 11,
+            "raceName": "Draenei",
+            "faction": "Alliance",
+            "class": 3,
+            "className": "Hunter",
+            "isBot": true
+        },
+        {
+            "id": 9,
+            "name": "Merinna",
+            "level": 80,
+            "gender": 1,
+            "genderName": "Female",
+            "race": 5,
+            "raceName": "Undead",
+            "faction": "Horde",
+            "class": 9,
+            "className": "Warlock",
+            "isBot": true,
+            "guild": {
+                "id": 20,
+                "name": "Coalition of Prodigies"
+            }
+        },
+        {
+            "id": 13,
+            "name": "Becavana",
+            "level": 80,
+            "gender": 1,
+            "genderName": "Female",
+            "race": 4,
+            "raceName": "NightElf",
+            "faction": "Alliance",
+            "class": 3,
+            "className": "Hunter",
+            "isBot": true,
+            "guild": {
+                "id": 14,
+                "name": "Restoration of the Mind"
+            }
+        },
+        {
+            "id": 15,
+            "name": "Ylivoris",
+            "level": 9,
+            "gender": 0,
+            "genderName": "Male",
+            "race": 4,
+            "raceName": "NightElf",
+            "faction": "Alliance",
+            "class": 5,
+            "className": "Priest",
+            "isBot": true,
+            "guild": {
+                "id": 18,
+                "name": "Legion of the Dark"
+            }
+        },
+        {
+            "id": 20,
+            "name": "Gralanai",
+            "level": 80,
+            "gender": 1,
+            "genderName": "Female",
+            "race": 4,
+            "raceName": "NightElf",
+            "faction": "Alliance",
+            "class": 11,
+            "className": "Druid",
+            "isBot": true,
+            "guild": {
+                "id": 13,
+                "name": "Darkside of Initium"
+            }
+        },
+        {
+            "id": 24,
+            "name": "Rastrosdym",
+            "level": 54,
+            "gender": 1,
+            "genderName": "Female",
+            "race": 2,
+            "raceName": "Orc",
+            "faction": "Horde",
+            "class": 4,
+            "className": "Rogue",
+            "isBot": true,
+            "guild": {
+                "id": 4,
+                "name": "Brotherhood of Twilight"
+            }
+        },
+        {
+            "id": 27,
+            "name": "Pihmopon",
+            "level": 80,
+            "gender": 0,
+            "genderName": "Male",
+            "race": 8,
+            "raceName": "Troll",
+            "faction": "Horde",
+            "class": 7,
+            "className": "Shaman",
+            "isBot": true,
+            "guild": {
+                "id": 6,
+                "name": "Border Knights"
+            }
+        },
+        {
+            "id": 47,
+            "name": "Adnin",
+            "level": 80,
+            "gender": 0,
+            "genderName": "Male",
+            "race": 11,
+            "raceName": "Draenei",
+            "faction": "Alliance",
+            "class": 7,
+            "className": "Shaman",
+            "isBot": true,
+            "guild": {
+                "id": 3,
+                "name": "Sturgeon Empire"
+            }
+        },
+        {
+            "id": 57,
+            "name": "Jaerama",
+            "level": 29,
+            "gender": 1,
+            "genderName": "Female",
+            "race": 11,
+            "raceName": "Draenei",
+            "faction": "Alliance",
+            "class": 7,
+            "className": "Shaman",
+            "isBot": true,
+            "guild": {
+                "id": 5,
+                "name": "Dynasty of Winterwood"
+            }
+        },
+        {
+            "id": 77,
+            "name": "Xute",
+            "level": 80,
+            "gender": 0,
+            "genderName": "Male",
+            "race": 8,
+            "raceName": "Troll",
+            "faction": "Horde",
+            "class": 7,
+            "className": "Shaman",
+            "isBot": true,
+            "guild": {
+                "id": 12,
+                "name": "Shattered Legacy"
+            }
+        },
+        {
+            "id": 78,
+            "name": "Konme",
+            "level": 80,
+            "gender": 1,
+            "genderName": "Female",
+            "race": 8,
+            "raceName": "Troll",
+            "faction": "Horde",
+            "class": 8,
+            "className": "Mage",
+            "isBot": true,
+            "guild": {
+                "id": 10,
+                "name": "Nightfall"
+            }
+        },
+        {
+            "id": 83,
+            "name": "Grotaro",
+            "level": 80,
+            "gender": 1,
+            "genderName": "Female",
+            "race": 2,
+            "raceName": "Orc",
+            "faction": "Horde",
+            "class": 3,
+            "className": "Hunter",
+            "isBot": true,
+            "guild": {
+                "id": 12,
+                "name": "Shattered Legacy"
+            }
+        },
+        {
+            "id": 96,
+            "name": "Pumuji",
+            "level": 80,
+            "gender": 1,
+            "genderName": "Female",
+            "race": 8,
+            "raceName": "Troll",
+            "faction": "Horde",
+            "class": 6,
+            "className": "DeathKnight",
+            "isBot": true,
+            "guild": {
+                "id": 19,
+                "name": "Soul Wish"
+            }
+        },
+        {
+            "id": 104,
+            "name": "Luflettli",
+            "level": 80,
+            "gender": 0,
+            "genderName": "Male",
+            "race": 7,
+            "raceName": "Gnome",
+            "faction": "Alliance",
+            "class": 4,
+            "className": "Rogue",
+            "isBot": true,
+            "guild": {
+                "id": 18,
+                "name": "Legion of the Dark"
+            }
+        },
+        {
+            "id": 112,
+            "name": "Idonleron",
+            "level": 74,
+            "gender": 0,
+            "genderName": "Male",
+            "race": 10,
+            "raceName": "BloodElf",
+            "faction": "Horde",
+            "class": 2,
+            "className": "Paladin",
+            "isBot": true,
+            "guild": {
+                "id": 16,
+                "name": "Death Collaboration"
+            }
+        },
+        {
+            "id": 116,
+            "name": "Enrith",
+            "level": 61,
+            "gender": 0,
+            "genderName": "Male",
+            "race": 4,
+            "raceName": "NightElf",
+            "faction": "Alliance",
+            "class": 6,
+            "className": "DeathKnight",
+            "isBot": true,
+            "guild": {
+                "id": 18,
+                "name": "Legion of the Dark"
+            }
+        },
+        {
+            "id": 131,
+            "name": "Threlnerm",
+            "level": 15,
+            "gender": 0,
+            "genderName": "Male",
+            "race": 2,
+            "raceName": "Orc",
+            "faction": "Horde",
+            "class": 1,
+            "className": "Warrior",
+            "isBot": true,
+            "guild": {
+                "id": 16,
+                "name": "Death Collaboration"
+            }
+        },
+        {
+            "id": 132,
+            "name": "Dehoston",
+            "level": 80,
+            "gender": 1,
+            "genderName": "Female",
+            "race": 3,
+            "raceName": "Dwarf",
+            "faction": "Alliance",
+            "class": 2,
+            "className": "Paladin",
+            "isBot": true,
+            "guild": {
+                "id": 17,
+                "name": "White Tower"
+            }
+        },
+        {
+            "id": 137,
+            "name": "Dulat",
+            "level": 80,
+            "gender": 0,
+            "genderName": "Male",
+            "race": 11,
+            "raceName": "Draenei",
+            "faction": "Alliance",
+            "class": 7,
+            "className": "Shaman",
+            "isBot": true,
+            "guild": {
+                "id": 1,
+                "name": "Order of Dusk"
+            }
+        },
+        {
+            "id": 146,
+            "name": "Jaenura",
+            "level": 72,
+            "gender": 1,
+            "genderName": "Female",
+            "race": 11,
+            "raceName": "Draenei",
+            "faction": "Alliance",
+            "class": 6,
+            "className": "DeathKnight",
+            "isBot": true,
+            "guild": {
+                "id": 9,
+                "name": "Shadow Ghosts"
+            }
+        },
+        {
+            "id": 150,
+            "name": "Dalran",
+            "level": 9,
+            "gender": 0,
+            "genderName": "Male",
+            "race": 4,
+            "raceName": "NightElf",
+            "faction": "Alliance",
+            "class": 11,
+            "className": "Druid",
+            "isBot": true,
+            "guild": {
+                "id": 3,
+                "name": "Sturgeon Empire"
+            }
+        },
+        {
+            "id": 151,
+            "name": "Ayrnea",
+            "level": 80,
+            "gender": 1,
+            "genderName": "Female",
+            "race": 4,
+            "raceName": "NightElf",
+            "faction": "Alliance",
+            "class": 1,
+            "className": "Warrior",
+            "isBot": true,
+            "guild": {
+                "id": 17,
+                "name": "White Tower"
+            }
+        },
+        {
+            "id": 157,
+            "name": "Nurama",
+            "level": 80,
+            "gender": 1,
+            "genderName": "Female",
+            "race": 11,
+            "raceName": "Draenei",
+            "faction": "Alliance",
+            "class": 7,
+            "className": "Shaman",
+            "isBot": true,
+            "guild": {
+                "id": 5,
+                "name": "Dynasty of Winterwood"
+            }
+        },
+        {
+            "id": 165,
+            "name": "Neth",
+            "level": 33,
+            "gender": 0,
+            "genderName": "Male",
+            "race": 4,
+            "raceName": "NightElf",
+            "faction": "Alliance",
+            "class": 5,
+            "className": "Priest",
+            "isBot": true,
+            "guild": {
+                "id": 9,
+                "name": "Shadow Ghosts"
+            }
+        },
+        {
+            "id": 211,
+            "name": "Crarush",
+            "level": 80,
+            "gender": 0,
+            "genderName": "Male",
+            "race": 2,
+            "raceName": "Orc",
+            "faction": "Horde",
+            "class": 1,
+            "className": "Warrior",
+            "isBot": true,
+            "guild": {
+                "id": 8,
+                "name": "Apocalyptic Lament"
+            }
+        },
+        {
+            "id": 233,
+            "name": "Erthadys",
+            "level": 37,
+            "gender": 1,
+            "genderName": "Female",
+            "race": 2,
+            "raceName": "Orc",
+            "faction": "Horde",
+            "class": 3,
+            "className": "Hunter",
+            "isBot": true,
+            "guild": {
+                "id": 20,
+                "name": "Coalition of Prodigies"
+            }
+        },
+        {
+            "id": 264,
+            "name": "Kryrgonn",
+            "level": 80,
+            "gender": 0,
+            "genderName": "Male",
+            "race": 3,
+            "raceName": "Dwarf",
+            "faction": "Alliance",
+            "class": 4,
+            "className": "Rogue",
+            "isBot": true,
+            "guild": {
+                "id": 11,
+                "name": "Knights of Fury"
+            }
+        },
+        {
+            "id": 282,
+            "name": "Talirel",
+            "level": 31,
+            "gender": 1,
+            "genderName": "Female",
+            "race": 10,
+            "raceName": "BloodElf",
+            "faction": "Horde",
+            "class": 2,
+            "className": "Paladin",
+            "isBot": true,
+            "guild": {
+                "id": 8,
+                "name": "Apocalyptic Lament"
+            }
+        },
+        {
+            "id": 305,
+            "name": "Puhmi",
+            "level": 26,
+            "gender": 1,
+            "genderName": "Female",
+            "race": 8,
+            "raceName": "Troll",
+            "faction": "Horde",
+            "class": 5,
+            "className": "Priest",
+            "isBot": true,
+            "guild": {
+                "id": 10,
+                "name": "Nightfall"
+            }
+        },
+        {
+            "id": 317,
+            "name": "Hafedine",
+            "level": 80,
+            "gender": 1,
+            "genderName": "Female",
+            "race": 11,
+            "raceName": "Draenei",
+            "faction": "Alliance",
+            "class": 7,
+            "className": "Shaman",
+            "isBot": true,
+            "guild": {
+                "id": 7,
+                "name": "Endless Dynasty"
+            }
+        },
+        {
+            "id": 327,
+            "name": "Fonzy",
+            "level": 26,
+            "gender": 1,
+            "genderName": "Female",
+            "race": 2,
+            "raceName": "Orc",
+            "faction": "Horde",
+            "class": 7,
+            "className": "Shaman",
+            "isBot": true,
+            "guild": {
+                "id": 2,
+                "name": "Pyreborne"
+            }
+        },
+        {
+            "id": 328,
+            "name": "Klelulkok",
+            "level": 7,
+            "gender": 1,
+            "genderName": "Female",
+            "race": 7,
+            "raceName": "Gnome",
+            "faction": "Alliance",
+            "class": 8,
+            "className": "Mage",
+            "isBot": true,
+            "guild": {
+                "id": 7,
+                "name": "Endless Dynasty"
+            }
+        },
+        {
+            "id": 330,
+            "name": "Vahkon",
+            "level": 24,
+            "gender": 0,
+            "genderName": "Male",
+            "race": 6,
+            "raceName": "Tauren",
+            "faction": "Horde",
+            "class": 11,
+            "className": "Druid",
+            "isBot": true,
+            "guild": {
+                "id": 15,
+                "name": "Grey Party"
+            }
+        },
+        {
+            "id": 346,
+            "name": "Zanlatha",
+            "level": 80,
+            "gender": 1,
+            "genderName": "Female",
+            "race": 10,
+            "raceName": "BloodElf",
+            "faction": "Horde",
+            "class": 6,
+            "className": "DeathKnight",
+            "isBot": true,
+            "guild": {
+                "id": 2,
+                "name": "Pyreborne"
+            }
+        },
+        {
+            "id": 369,
+            "name": "Chelessia",
+            "level": 31,
+            "gender": 1,
+            "genderName": "Female",
+            "race": 1,
+            "raceName": "Human",
+            "faction": "Alliance",
+            "class": 9,
+            "className": "Warlock",
+            "isBot": true,
+            "guild": {
+                "id": 14,
+                "name": "Restoration of the Mind"
+            }
+        },
+        {
+            "id": 377,
+            "name": "Bramos",
+            "level": 80,
+            "gender": 0,
+            "genderName": "Male",
+            "race": 11,
+            "raceName": "Draenei",
+            "faction": "Alliance",
+            "class": 7,
+            "className": "Shaman",
+            "isBot": true,
+            "guild": {
+                "id": 11,
+                "name": "Knights of Fury"
+            }
+        },
+        {
+            "id": 381,
+            "name": "Pagia",
+            "level": 59,
+            "gender": 0,
+            "genderName": "Male",
+            "race": 6,
+            "raceName": "Tauren",
+            "faction": "Horde",
+            "class": 1,
+            "className": "Warrior",
+            "isBot": true,
+            "guild": {
+                "id": 6,
+                "name": "Border Knights"
+            }
+        },
+        {
+            "id": 392,
+            "name": "Yatarrin",
+            "level": 78,
+            "gender": 0,
+            "genderName": "Male",
+            "race": 10,
+            "raceName": "BloodElf",
+            "faction": "Horde",
+            "class": 2,
+            "className": "Paladin",
+            "isBot": true,
+            "guild": {
+                "id": 15,
+                "name": "Grey Party"
+            }
+        },
+        {
+            "id": 427,
+            "name": "Aelran",
+            "level": 31,
+            "gender": 1,
+            "genderName": "Female",
+            "race": 11,
+            "raceName": "Draenei",
+            "faction": "Alliance",
+            "class": 7,
+            "className": "Shaman",
+            "isBot": true,
+            "guild": {
+                "id": 13,
+                "name": "Darkside of Initium"
+            }
+        },
+        {
+            "id": 437,
+            "name": "Insera",
+            "level": 26,
+            "gender": 1,
+            "genderName": "Female",
+            "race": 11,
+            "raceName": "Draenei",
+            "faction": "Alliance",
+            "class": 7,
+            "className": "Shaman",
+            "isBot": true,
+            "guild": {
+                "id": 1,
+                "name": "Order of Dusk"
+            }
+        },
+        {
+            "id": 491,
+            "name": "Bipuwhuwhi",
+            "level": 58,
+            "gender": 0,
+            "genderName": "Male",
+            "race": 6,
+            "raceName": "Tauren",
+            "faction": "Horde",
+            "class": 1,
+            "className": "Warrior",
+            "isBot": true,
+            "guild": {
+                "id": 19,
+                "name": "Soul Wish"
+            }
+        },
+        {
+            "id": 1502,
+            "name": "Deraden",
+            "level": 60,
+            "gender": 1,
+            "genderName": "Female",
+            "race": 10,
+            "raceName": "BloodElf",
+            "faction": "Horde",
+            "class": 2,
+            "className": "Paladin",
+            "isBot": true,
+            "guild": {
+                "id": 21,
+                "name": "Restless Fools"
+            }
+        },
+        {
+            "id": 1588,
+            "name": "Kealori",
+            "level": 45,
+            "gender": 1,
+            "genderName": "Female",
+            "race": 10,
+            "raceName": "BloodElf",
+            "faction": "Horde",
+            "class": 8,
+            "className": "Mage",
+            "isBot": true,
+            "guild": {
+                "id": 21,
+                "name": "Restless Fools"
+            }
+        },
+        {
+            "id": 2501,
+            "name": "Auction",
+            "level": 1,
+            "gender": 0,
+            "genderName": "Male",
+            "race": 2,
+            "raceName": "Orc",
+            "faction": "Horde",
+            "class": 4,
+            "className": "Rogue",
+            "isBot": false
+        },
+        {
+            "id": 2503,
+            "name": "Testlure",
+            "level": 1,
+            "gender": 1,
+            "genderName": "Female",
+            "race": 10,
+            "raceName": "BloodElf",
+            "faction": "Horde",
+            "class": 5,
+            "className": "Priest",
+            "isBot": false
+        },
+        {
+            "id": 2504,
+            "name": "Attakone",
+            "level": 10,
+            "gender": 0,
+            "genderName": "Male",
+            "race": 10,
+            "raceName": "BloodElf",
+            "faction": "Horde",
+            "class": 9,
+            "className": "Warlock",
+            "isBot": false,
+            "guild": {
+                "id": 21,
+                "name": "Restless Fools"
+            }
+        },
+        {
+            "id": 2505,
+            "name": "Lurleen",
+            "level": 9,
+            "gender": 1,
+            "genderName": "Female",
+            "race": 10,
+            "raceName": "BloodElf",
+            "faction": "Horde",
+            "class": 3,
+            "className": "Hunter",
+            "isBot": false,
+            "guild": {
+                "id": 21,
+                "name": "Restless Fools"
+            }
+        },
+        {
+            "id": 2506,
+            "name": "Altwazar",
+            "level": 21,
+            "gender": 0,
+            "genderName": "Male",
+            "race": 10,
+            "raceName": "BloodElf",
+            "faction": "Horde",
+            "class": 8,
+            "className": "Mage",
+            "isBot": false,
+            "guild": {
+                "id": 21,
+                "name": "Restless Fools"
+            }
+        },
+        {
+            "id": 2507,
+            "name": "Keles",
+            "level": 31,
+            "gender": 0,
+            "genderName": "Male",
+            "race": 10,
+            "raceName": "BloodElf",
+            "faction": "Horde",
+            "class": 2,
+            "className": "Paladin",
+            "isBot": false,
+            "guild": {
+                "id": 21,
+                "name": "Restless Fools"
+            }
+        },
+        {
+            "id": 2508,
+            "name": "Delena",
+            "level": 31,
+            "gender": 1,
+            "genderName": "Female",
+            "race": 10,
+            "raceName": "BloodElf",
+            "faction": "Horde",
+            "class": 2,
+            "className": "Paladin",
+            "isBot": false,
+            "guild": {
+                "id": 21,
+                "name": "Restless Fools"
+            }
+        }
+    ],
+    "meta": {
+        "page": 1,
+        "perPage": 100,
+        "total": 51,
+        "locale": "enUS",
+        "sort": "id",
+        "order": "asc"
+    }
+}

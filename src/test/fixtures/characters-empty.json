@@ -1,0 +1,11 @@
+{
+    "data": [],
+    "meta": {
+        "page": 1,
+        "perPage": 100,
+        "total": 0,
+        "locale": "enUS",
+        "sort": "id",
+        "order": "asc"
+    }
+}

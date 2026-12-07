@@ -1,0 +1,48 @@
+{
+    "data": [
+        {
+            "code": 1,
+            "name": "Warrior"
+        },
+        {
+            "code": 2,
+            "name": "Paladin"
+        },
+        {
+            "code": 3,
+            "name": "Hunter"
+        },
+        {
+            "code": 4,
+            "name": "Rogue"
+        },
+        {
+            "code": 5,
+            "name": "Priest"
+        },
+        {
+            "code": 6,
+            "name": "DeathKnight"
+        },
+        {
+            "code": 7,
+            "name": "Shaman"
+        },
+        {
+            "code": 8,
+            "name": "Mage"
+        },
+        {
+            "code": 9,
+            "name": "Warlock"
+        },
+        {
+            "code": 11,
+            "name": "Druid"
+        }
+    ],
+    "meta": {
+        "total": 10,
+        "locale": "enUS"
+    }
+}
