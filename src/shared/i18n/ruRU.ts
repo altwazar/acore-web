@@ -19,7 +19,7 @@ export const ruRU = {
       gender: 'Пол',
       bots: 'Боты',
       guild: 'Гильдия',
-      guildPlaceholder: 'Точное имя гильдии',
+      guildPlaceholder: 'Имя гильдии содержит',
       all: 'Все',
       clear: 'Сбросить фильтры',
     },

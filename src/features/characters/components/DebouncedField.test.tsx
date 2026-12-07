@@ -65,4 +65,41 @@ describe('DebouncedField', () => {
     vi.advanceTimersByTime(1000);
     expect(onCommit).not.toHaveBeenCalled();
   });
+
+  it('links suggestions to the input through a datalist', () => {
+    render(
+      <DebouncedField
+        label="Guild"
+        placeholder="ph"
+        value={undefined}
+        onCommit={vi.fn()}
+        listId="guild-options"
+        options={['Sturgeon Empire', 'White Tower']}
+      />,
+    );
+    const input = screen.getByLabelText('Guild');
+    expect(input).toHaveAttribute('list', 'guild-options');
+    const list = document.getElementById('guild-options');
+    expect(list).not.toBeNull();
+    expect(list?.tagName).toBe('DATALIST');
+    expect(list?.querySelectorAll('option')).toHaveLength(2);
+    expect(list?.querySelector('option[value="White Tower"]')).not.toBeNull();
+    // A suggestion list does not change what the field holds or commits.
+    expect(input).toHaveValue('');
+  });
+
+  it('renders no datalist when there is nothing to suggest', () => {
+    render(
+      <DebouncedField
+        label="Guild"
+        placeholder="ph"
+        value={undefined}
+        onCommit={vi.fn()}
+        listId="guild-options"
+        options={[]}
+      />,
+    );
+    expect(screen.getByLabelText('Guild')).not.toHaveAttribute('list');
+    expect(document.getElementById('guild-options')).toBeNull();
+  });
 });

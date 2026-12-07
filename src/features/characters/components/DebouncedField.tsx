@@ -7,6 +7,14 @@ interface DebouncedFieldProps {
   value: string | undefined;
   /** Called with the trimmed term, or undefined when the field is emptied. */
   onCommit: (value: string | undefined) => void;
+  /**
+   * id of the <datalist> rendered below, i.e. the suggestions this field
+   * offers. Without it (or with empty options) no datalist is rendered and the
+   * input stays a plain text box.
+   */
+  listId?: string;
+  /** Suggestion labels; the browser matches them as a substring, case-insensitively. */
+  options?: readonly string[];
 }
 
 const COMMIT_DELAY_MS = 300;
@@ -16,7 +24,14 @@ const COMMIT_DELAY_MS = 300;
 // the user is typing, so external resets (clear filters, back button) show up
 // without effects, refs or re-committing. A draft that races an external
 // change re-commits its own text on the timer — the last edit wins.
-export function DebouncedField({ label, placeholder, value, onCommit }: DebouncedFieldProps) {
+export function DebouncedField({
+  label,
+  placeholder,
+  value,
+  onCommit,
+  listId,
+  options,
+}: DebouncedFieldProps) {
   const [draft, setDraft] = useState<string | undefined>(undefined);
   const [timer, setTimer] = useState<ReturnType<typeof setTimeout> | undefined>(undefined);
   // What the last keystrokes were built on; when the prop moves away from it,
@@ -28,6 +43,10 @@ export function DebouncedField({ label, placeholder, value, onCommit }: Debounce
     setBaseline(value);
     setDraft(undefined);
   }
+
+  // The list attribute and the <datalist> are one promise: offer it only when
+  // there is something to suggest, so the input never points at a missing id.
+  const datalistId = listId && options && options.length > 0 ? listId : undefined;
 
   const commit = (next: string) => {
     clearTimeout(timer);
@@ -41,6 +60,7 @@ export function DebouncedField({ label, placeholder, value, onCommit }: Debounce
         type="text"
         value={draft ?? value ?? ''}
         placeholder={placeholder}
+        list={datalistId}
         onChange={(event) => {
           const next = event.target.value;
           setDraft(next);
@@ -48,6 +68,16 @@ export function DebouncedField({ label, placeholder, value, onCommit }: Debounce
         }}
         className="rounded border border-slate-700 bg-slate-900 px-2 py-1 text-sm text-slate-100 placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
       />
+      {/* A native autocomplete list: matching it is the browser's job, and the
+          match is a substring of the label, case-insensitive — the same rule the
+          API's ?guildName= filter applies, so a suggested label always matches. */}
+      {listId && options && options.length > 0 ? (
+        <datalist id={listId}>
+          {options.map((option) => (
+            <option key={option} value={option} />
+          ))}
+        </datalist>
+      ) : null}
     </label>
   );
 }

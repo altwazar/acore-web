@@ -20,7 +20,7 @@ export const enUS = {
       gender: 'Gender',
       bots: 'Bots',
       guild: 'Guild',
-      guildPlaceholder: 'Exact guild name',
+      guildPlaceholder: 'Guild name contains',
       all: 'All',
       clear: 'Clear filters',
     },

@@ -7,6 +7,7 @@ import charactersAll from '../../../test/fixtures/characters-all.json';
 import problem400 from '../../../test/fixtures/problem-400.json';
 import catalogClasses from '../../../test/fixtures/catalog-classes.json';
 import catalogGenders from '../../../test/fixtures/catalog-genders.json';
+import catalogGuilds from '../../../test/fixtures/catalog-guilds.json';
 import catalogRaces from '../../../test/fixtures/catalog-races.json';
 import { server } from '../../../test/server';
 import { LocaleProvider } from '../../../shared/i18n';
@@ -16,11 +17,18 @@ import { CharactersPage } from './CharactersPage';
 
 // A miniature of the API contract: filters, search, sorting and paging over
 // the fixture, close enough for component-level integration tests.
-function installFakeApi() {
+function installCatalogHandlers() {
   server.use(
     http.get('/api/v1/catalog/races', () => HttpResponse.json(catalogRaces)),
     http.get('/api/v1/catalog/classes', () => HttpResponse.json(catalogClasses)),
     http.get('/api/v1/catalog/genders', () => HttpResponse.json(catalogGenders)),
+    http.get('/api/v1/catalog/guilds', () => HttpResponse.json(catalogGuilds)),
+  );
+}
+
+function installFakeApi() {
+  installCatalogHandlers();
+  server.use(
     http.get('/api/v1/characters', ({ request }) => {
       const params = new URL(request.url).searchParams;
       let rows = [...(charactersAll.data as CharacterCard[])];
@@ -38,7 +46,11 @@ function installFakeApi() {
       if (isBot === 'true') rows = rows.filter((c) => c.isBot);
       if (isBot === 'false') rows = rows.filter((c) => !c.isBot);
       const guildName = params.get('guildName');
-      if (guildName) rows = rows.filter((c) => c.guild?.name === guildName);
+      // The live filter is a case-insensitive substring, not a whole-name match.
+      if (guildName)
+        rows = rows.filter((c) =>
+          (c.guild?.name ?? '').toLowerCase().includes(guildName.toLowerCase()),
+        );
 
       const sort = params.get('sort') ?? 'id';
       const order = params.get('order') === 'desc' ? -1 : 1;
@@ -132,14 +144,90 @@ describe('CharactersPage', () => {
     );
   });
 
-  it('shows the empty state when a search matches nothing', async () => {
+  it('offers the guild directory as suggestions for the guild field', async () => {
     installFakeApi();
+    renderPage();
+    await waitFor(() => expect(screen.getByText('51 found')).toBeInTheDocument());
+    // Scoped by the input's own list attribute, so a suggestion list of another
+    // test on the same page cannot be mistaken for this one.
+    const list = await waitFor(() => {
+      const id = screen.getByLabelText('Guild').getAttribute('list');
+      expect(id).toBe('guild-options');
+      const element = document.getElementById(id as string);
+      expect(element?.tagName).toBe('DATALIST');
+      expect(element?.querySelectorAll('option')).toHaveLength(21); // the 21 seeded guilds
+      return element as HTMLElement;
+    });
+    expect(list.querySelector('option[value="Sturgeon Empire"]')).not.toBeNull();
+  });
+
+  it('keeps the guild field a plain box when the directory fails', async () => {
+    // The filter is the API's job, the directory only suggests: its failure must
+    // neither break the list nor hide the field. The body is the 500 problem the
+    // guilds handler answers (internal/guilds/handler.go), details stay server side.
+    server.use(
+      http.get('/api/v1/catalog/races', () => HttpResponse.json(catalogRaces)),
+      http.get('/api/v1/catalog/classes', () => HttpResponse.json(catalogClasses)),
+      http.get('/api/v1/catalog/genders', () => HttpResponse.json(catalogGenders)),
+      http.get('/api/v1/catalog/guilds', () =>
+        HttpResponse.json(
+          {
+            type: 'about:blank',
+            title: 'Internal Server Error',
+            status: 500,
+            detail: 'Справочник гильдий недоступен, попробуйте позже',
+            instance: '/api/v1/catalog/guilds',
+          },
+          { status: 500, headers: { 'content-type': 'application/problem+json' } },
+        ),
+      ),
+      http.get('/api/v1/characters', ({ request }) => {
+        const params = new URL(request.url).searchParams;
+        const term = params.get('guildName');
+        const rows = (charactersAll.data as CharacterCard[]).filter((c) =>
+          term ? (c.guild?.name ?? '').toLowerCase().includes(term.toLowerCase()) : true,
+        );
+        return HttpResponse.json({
+          data: rows.slice(0, 50),
+          meta: {
+            page: 1,
+            perPage: 50,
+            total: rows.length,
+            locale: 'enUS',
+            sort: 'id',
+            order: 'asc',
+          },
+        });
+      }),
+    );
+    renderPage(characterListSearchSchema.parse({ guildName: 'sturg' }));
+    await waitFor(() => expect(screen.getByText('2 found')).toBeInTheDocument());
+    expect(screen.getByLabelText('Guild')).toHaveValue('sturg');
+    // Nothing to suggest, so the input does not point at an empty datalist...
+    expect(document.getElementById('guild-options')).toBeNull();
+    // ...and the failed directory is not the list's error: no alert, the rows are there.
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('row')).toHaveLength(3);
+  });
+
+  it('filters by a partial guild term, ignoring case (URL deep link)', async () => {
+    installFakeApi();
+    renderPage(characterListSearchSchema.parse({ guildName: 'STURG' }));
+    // 'STURG' is not a guild name: only a substring filter finds Sturgeon Empire.
+    await waitFor(() => expect(screen.getByText('2 found')).toBeInTheDocument());
+    expect(screen.getAllByRole('row')).toHaveLength(3); // 2 data rows + header
+    // Both rows carry the same guild: the term matched the name, not an exact one.
+    expect(screen.getAllByRole('cell', { name: 'Sturgeon Empire' })).toHaveLength(2);
+  });
+
+  it('shows the empty state when a search matches nothing', async () => {    installFakeApi();
     renderPage(characterListSearchSchema.parse({ name: 'zzzz-no-such-name' }));
     await waitFor(() => expect(screen.getByText('Nothing found')).toBeInTheDocument());
     expect(screen.queryByRole('row')).not.toBeInTheDocument();
   });
 
   it('shows the API problem detail and a retry button on failure', async () => {
+    installCatalogHandlers();
     server.use(
       http.get('/api/v1/characters', () =>
         HttpResponse.json(problem400, {
@@ -147,9 +235,6 @@ describe('CharactersPage', () => {
           headers: { 'content-type': 'application/problem+json' },
         }),
       ),
-      http.get('/api/v1/catalog/races', () => HttpResponse.json(catalogRaces)),
-      http.get('/api/v1/catalog/classes', () => HttpResponse.json(catalogClasses)),
-      http.get('/api/v1/catalog/genders', () => HttpResponse.json(catalogGenders)),
     );
     renderPage();
     const alert = await screen.findByRole('alert');

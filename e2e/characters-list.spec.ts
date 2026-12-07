@@ -2,8 +2,11 @@ import { expect, test, type Page } from '@playwright/test';
 
 // These specs run against the live acore-api (seeded testdb, `make run` in
 // ../acore-api). Facts they rely on come from the seed: 51 characters, 44 of
-// them bots, 23 male and 28 female, name "Adnin" matches ?name=adnin, guild
-// "Sturgeon Empire" has exactly two members.
+// them bots, 23 male and 28 female, name "Adnin" matches ?name=adnin, 21 guilds
+// with 48 guilded characters (3 are guildless). ?guildName= is a substring
+// filter like ?name=: "sturg" finds the two members of Sturgeon Empire, "dyn"
+// spans two guilds (4 characters), "of" spans eight (17 characters), and LIKE
+// wildcards in the term are literal.
 
 async function openList(page: Page) {
   await page.goto('/characters');
@@ -128,6 +131,47 @@ test('race and guild filters combine', async ({ page }) => {
   // list narrows to the intersection of both filters.
   await expect(dataRows(page)).toHaveCount(1);
   await expect(page.getByRole('cell', { name: 'Dalran' })).toBeVisible();
+});
+
+test('a partial guild term narrows the list and ignores case', async ({ page }) => {
+  // The seeded roster has no other guild whose name contains "sturg".
+  await page.goto('/characters?guildName=sturg');
+  await expect(page.getByText('2 found')).toBeVisible();
+  await expect(dataRows(page)).toHaveCount(2);
+
+  await page.goto('/characters?guildName=STURG');
+  await expect(dataRows(page)).toHaveCount(2);
+  await expect(page.getByRole('cell', { name: 'Sturgeon Empire' })).toHaveCount(2);
+});
+
+test('one guild term can span several guilds', async ({ page }) => {
+  // "dyn" is inside Dynasty of Winterwood and Endless Dynasty: 4 characters.
+  await page.goto('/characters?guildName=dyn');
+  await expect(page.getByText('4 found')).toBeVisible();
+  await expect(dataRows(page)).toHaveCount(4);
+  await expect(page.getByRole('cell', { name: 'Dynasty of Winterwood' })).toHaveCount(2);
+  await expect(page.getByRole('cell', { name: 'Endless Dynasty' })).toHaveCount(2);
+});
+
+test('LIKE wildcards in a guild term search literally', async ({ page }) => {
+  // Otherwise % would read as "every guilded character" instead of a broken term.
+  await page.goto('/characters?guildName=%25');
+  await expect(page.getByText('Nothing found')).toBeVisible();
+  await expect(page.getByRole('table')).toHaveCount(0);
+});
+
+test('the guild field is autocompleted from the guild directory', async ({ page }) => {
+  await openList(page);
+  const guildInput = page.getByLabel('Guild');
+  await expect(guildInput).toHaveAttribute('list', 'guild-options');
+  // The 21 seeded guilds; the directory is only a suggestion list, the filter
+  // itself is the API's, so a term typed by hand works the same way.
+  await expect(page.locator('#guild-options option')).toHaveCount(21);
+  await expect(page.locator('#guild-options option[value="Sturgeon Empire"]')).toHaveCount(1);
+
+  await guildInput.fill('sturg');
+  await expect(page).toHaveURL(/guildName=sturg/);
+  await expect(dataRows(page)).toHaveCount(2);
 });
 
 test('pagination steps through pages without dropping filters', async ({ page }) => {

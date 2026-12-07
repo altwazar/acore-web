@@ -1,4 +1,4 @@
-import { useClasses, useGenders, useRaces } from '../../catalog/use-catalog';
+import { useClasses, useGenders, useGuilds, useRaces } from '../../catalog/use-catalog';
 import { useCharacterList } from '../use-character-list';
 import { ApiError } from '../../../shared/api/problem';
 import { format, useLocale } from '../../../shared/i18n';
@@ -36,6 +36,7 @@ export function CharactersPage({ search, onSearchChange }: CharactersPageProps) 
   const races = useRaces();
   const classes = useClasses();
   const genders = useGenders();
+  const guilds = useGuilds();
 
   const meta = list.data?.meta;
   const page = effectivePage(search);
@@ -106,11 +107,16 @@ export function CharactersPage({ search, onSearchChange }: CharactersPageProps) 
           onChange={(choice) => onSearchChange(withFilter(search, { isBot: botsChoiceToIsBot(choice) }))}
         />
 
+        {/* /catalog/guilds only suggests labels: the filter itself stays the
+            substring ?guildName=, so a hand-typed term works too and the URL
+            stays readable. A failed directory leaves the field a plain box. */}
         <DebouncedField
           label={ui.characters.filters.guild}
           placeholder={ui.characters.filters.guildPlaceholder}
           value={search.guildName}
           onCommit={(guildName) => onSearchChange(withFilter(search, { guildName }))}
+          listId="guild-options"
+          options={(guilds.data?.data ?? []).map((guild) => guild.name)}
         />
 
         {hasActiveFilters(search) ? (

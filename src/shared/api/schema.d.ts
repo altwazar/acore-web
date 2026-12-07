@@ -101,9 +101,9 @@ export interface paths {
          *     расы, колонки фракции в базе нет. Правило бота — `account.username LIKE
          *     'rndbot%'` (регистр не важен). Фильтры, прошедшие проверку, но не нашедшие
          *     строк (race=9 — NPC-раса, guildId=999), дают пустой список с total=0, а не 400;
-         *     значения вне игрового диапазона id — 400. `?name=` — подстрочный регистронезависимый
-         *     поиск по `characters.name`; `meta.total` описывает ровно ту же отфильтрованную
-         *     выборку, что и страница.
+         *     значения вне игрового диапазона id — 400. `?name=` и `?guildName=` — подстрочные
+         *     регистронезависимые поиски по `characters.name` и `guild.name`; `meta.total`
+         *     описывает ровно ту же отфильтрованную выборку, что и страница.
          */
         get: {
             parameters: {
@@ -127,7 +127,20 @@ export interface paths {
                     gender?: 0 | 1;
                     /** @description точный id гильдии (guild.guildid) */
                     guildId?: number;
-                    /** @description точное имя гильдии (без LIKE) */
+                    /**
+                     * @description подстрока имени гильдии, регистронезависимо; раньше этот параметр требовал
+                     *     совпадения имени целиком, теперь набранное целиком имя — частный случай поиска,
+                     *     а ровно одна гильдия по-прежнему задаёт `guildId`. `guild.name` лежит в коллации
+                     *     `utf8mb4_unicode_ci` (`varchar(24)`), поэтому в отличие от имени персонажа
+                     *     поиск нечувствителен и к ударениям: `cafe` находит гильдию `Café`. Как и в
+                     *     поиске по имени, запрос приводит к нижнему регистру обе стороны LIKE.
+                     *     спецсимволы LIKE (`%`, `_`, `\`) — часть термина и экранируются: `?guildName=%`
+                     *     находит пустой список, а не весь ростер. Термин длиннее 24 символов
+                     *     (`varchar(24)`) не может совпасть — это пустой список с `total = 0`, а не 400.
+                     *     Персонажа без гильдии фильтр не отдаёт никогда: у него `g.name` равен `NULL`.
+                     *     Не путать со значением `guildName` параметра `sort`: сортировка упорядочивает по
+                     *     имени гильдии и существует независимо от фильтра.
+                     */
                     guildName?: string;
                     /**
                      * @description подстрока имени персонажа, регистронезависимо. `characters.name` лежит в
@@ -328,6 +341,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/catalog/guilds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * справочник гильдий (автодополнение фронта)
+         * @description В отличие от статичных словарей этот справочник читает таблицу
+         *     `acore_characters.guild` на каждый запрос, поэтому у него бывает и 500.
+         *     Полный список гильдий парами `{id, name}` — без фильтров и без пагинации:
+         *     это источник автодополнения для фильтров списка персонажей
+         *     `?guildName=`/`?guildId=`, а не карточка гильдии (численность, фракция,
+         *     герб и дата основания — дело будущего endpoint-а `/guilds/{id}`, полей
+         *     карточки здесь нет намеренно). Порядок — `guild.name`
+         *     (utf8mb4_unicode_ci: регистр и ударения не важны), вторичный ключ —
+         *     `guildid` (на имя нет UNIQUE-индекса, два гильдии могут называться
+         *     одинаково). Имена гильдий нигде не локализуемы, `?locale=` проверяется и
+         *     возвращается в `meta.locale`.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /**
+                     * @description локаль ответа; в списке персонажей ничего не локализуется, параметр входит в
+                     *     контракт и возвращается в meta.locale. Умолчание — API_DEFAULT_LOCALE (enUS).
+                     */
+                    locale?: components["parameters"]["Locale"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description полный список гильдий */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["CatalogGuild"][];
+                            meta: components["schemas"]["CatalogMeta"];
+                        };
+                    };
+                };
+                400: components["responses"]["BadRequest"];
+                500: components["responses"]["InternalError"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -380,6 +453,13 @@ export interface components {
             /** @description значение для фильтра (например `?class=`) */
             code: number;
             /** @description ключ словаря, на английском */
+            name: string;
+        };
+        /** @description запись справочника гильдий (автодополнение фильтров списка персонажей) */
+        CatalogGuild: {
+            /** @description guild.guildid, значение для фильтра `?guildId=` */
+            id: number;
+            /** @description guild.name, значение для подстрочного фильтра `?guildName=` */
             name: string;
         };
         /** @description meta справочника; пагинации нет — список всегда полный */

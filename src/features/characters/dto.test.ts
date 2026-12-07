@@ -1,4 +1,5 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
+import type { CatalogGuild } from '../catalog/dto';
 import type { components, paths } from '../../shared/api/schema';
 import charactersAll from '../../test/fixtures/characters-all.json';
 import charactersSearch from '../../test/fixtures/characters-search.json';
@@ -44,8 +45,13 @@ describe('character DTO schemas', () => {
     expect(CharacterCardSchema.safeParse({ ...card, isBot: undefined }).success).toBe(false);
   });
 
-  it('require the full meta envelope', () => {
-    const meta = structuredClone(charactersAll.meta);
+  it('give the guild block of a card the same shape as a directory entry', () => {
+    // Type level: one list feeds both ?guildName= and ?guildId=, so the card's
+    // reference and the directory entry must not drift apart.
+    expectTypeOf<NonNullable<CharacterCard['guild']>>().toEqualTypeOf<CatalogGuild>();
+  });
+
+  it('require the full meta envelope', () => {    const meta = structuredClone(charactersAll.meta);
     expect(ListMetaSchema.safeParse(meta).success).toBe(true);
     expect(ListMetaSchema.safeParse({ ...meta, order: 'asc' }).success).toBe(true);
     expect(ListMetaSchema.safeParse({ ...meta, order: 'DESC' }).success).toBe(false);

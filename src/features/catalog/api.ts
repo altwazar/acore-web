@@ -1,5 +1,12 @@
 import { apiGet } from '../../shared/api/client';
-import { RaceListSchema, SimpleListSchema, type RaceList, type SimpleList } from './dto';
+import {
+  GuildListSchema,
+  RaceListSchema,
+  SimpleListSchema,
+  type GuildList,
+  type RaceList,
+  type SimpleList,
+} from './dto';
 
 // Catalog references are static dictionaries of the API (no pagination).
 export function fetchRaces(locale: string, signal?: AbortSignal): Promise<RaceList> {
@@ -12,4 +19,11 @@ export function fetchClasses(locale: string, signal?: AbortSignal): Promise<Simp
 
 export function fetchGenders(locale: string, signal?: AbortSignal): Promise<SimpleList> {
   return apiGet(`/api/v1/catalog/genders?locale=${locale}`, SimpleListSchema, { signal });
+}
+
+// Unlike the dictionaries above this one reads the guild table, so it can fail
+// with 500; the caller treats it as an optional enhancement. The response is the
+// whole table (no pagination), ordered by guild.name then guildid.
+export function fetchGuilds(locale: string, signal?: AbortSignal): Promise<GuildList> {
+  return apiGet(`/api/v1/catalog/guilds?locale=${locale}`, GuildListSchema, { signal });
 }

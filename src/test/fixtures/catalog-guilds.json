@@ -1,0 +1,92 @@
+{
+    "data": [
+        {
+            "id": 8,
+            "name": "Apocalyptic Lament"
+        },
+        {
+            "id": 6,
+            "name": "Border Knights"
+        },
+        {
+            "id": 4,
+            "name": "Brotherhood of Twilight"
+        },
+        {
+            "id": 20,
+            "name": "Coalition of Prodigies"
+        },
+        {
+            "id": 13,
+            "name": "Darkside of Initium"
+        },
+        {
+            "id": 16,
+            "name": "Death Collaboration"
+        },
+        {
+            "id": 5,
+            "name": "Dynasty of Winterwood"
+        },
+        {
+            "id": 7,
+            "name": "Endless Dynasty"
+        },
+        {
+            "id": 15,
+            "name": "Grey Party"
+        },
+        {
+            "id": 11,
+            "name": "Knights of Fury"
+        },
+        {
+            "id": 18,
+            "name": "Legion of the Dark"
+        },
+        {
+            "id": 10,
+            "name": "Nightfall"
+        },
+        {
+            "id": 1,
+            "name": "Order of Dusk"
+        },
+        {
+            "id": 2,
+            "name": "Pyreborne"
+        },
+        {
+            "id": 21,
+            "name": "Restless Fools"
+        },
+        {
+            "id": 14,
+            "name": "Restoration of the Mind"
+        },
+        {
+            "id": 9,
+            "name": "Shadow Ghosts"
+        },
+        {
+            "id": 12,
+            "name": "Shattered Legacy"
+        },
+        {
+            "id": 19,
+            "name": "Soul Wish"
+        },
+        {
+            "id": 3,
+            "name": "Sturgeon Empire"
+        },
+        {
+            "id": 17,
+            "name": "White Tower"
+        }
+    ],
+    "meta": {
+        "total": 21,
+        "locale": "enUS"
+    }
+}

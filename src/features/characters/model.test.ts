@@ -158,8 +158,28 @@ describe('searchToApiParams', () => {
   });
 });
 
-describe('toggleSort', () => {
-  const base = characterListSearchSchema.parse({});
+describe('the guild search term', () => {
+  // ?guildName= is a substring filter now (the contract says so), so the URL
+  // layer must treat it exactly like ?name=: a term, not a whole guild name.
+  it('passes a partial term through to the API untouched', () => {
+    const parsed = characterListSearchSchema.parse({ guildName: '  sturg' });
+    expect(parsed.guildName).toBe('sturg');
+    expect(searchToApiParams(parsed, 'enUS').get('guildName')).toBe('sturg');
+  });
+
+  it('keeps spaces inside a term, so a two-word guild stays searchable', () => {
+    const parsed = characterListSearchSchema.parse({ guildName: 'sturgeon emp' });
+    expect(searchToApiParams(parsed, 'enUS').get('guildName')).toBe('sturgeon emp');
+  });
+
+  it('treats a term of only spaces as unset, like the name term', () => {
+    expect(characterListSearchSchema.parse({ guildName: '   ' }).guildName).toBeUndefined();
+    const params = searchToApiParams(characterListSearchSchema.parse({ guildName: '' }), 'enUS');
+    expect(params.has('guildName')).toBe(false);
+  });
+});
+
+describe('toggleSort', () => {  const base = characterListSearchSchema.parse({});
 
   it('picks a new field asc', () => {
     expect(toggleSort(base, 'level')).toMatchObject({ sort: 'level', order: 'asc' });
