@@ -27,3 +27,7 @@ test-watch:
 
 test-e2e:
 	pnpm test:e2e
+
+# Regenerates src/shared/api/schema.d.ts from the acore-api OpenAPI contract.
+api-gen:
+	pnpm api:gen

@@ -5,7 +5,13 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
+    host: '127.0.0.1',
     port: 5173,
+    proxy: {
+      // acore-api listens on 127.0.0.1:8090 locally (../acore-api/.env API_PORT);
+      // the frontend always calls relative /api/v1/..., so there is no CORS.
+      '/api': { target: 'http://127.0.0.1:8090', changeOrigin: true },
+    },
   },
   test: {
     environment: 'jsdom',

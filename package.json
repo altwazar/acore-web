@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "typecheck": "tsc -b",
+    "api:gen": "openapi-typescript ../acore-api/openapi.yaml -o src/shared/api/schema.d.ts",
     "test": "vitest run",
     "test:watch": "vitest"
   },
@@ -29,6 +30,7 @@
     "eslint": "^9.39.5",
     "eslint-plugin-react-hooks": "^7.1.1",
     "jsdom": "^31.0.1",
+    "openapi-typescript": "7.13.0",
     "tailwindcss": "^4.3.5",
     "typescript": "5.9.3",
     "typescript-eslint": "^8.74.0",
