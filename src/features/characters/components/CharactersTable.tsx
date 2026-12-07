@@ -13,8 +13,6 @@ interface CharactersTableProps {
     class: string;
     guild: string;
   };
-  /** Localized genderName: the API keeps Male/Female in every locale. */
-  genderLabels: Record<string, string>;
   botBadge: string;
   guildless: string;
   sort: SortField;
@@ -37,7 +35,6 @@ const COLUMNS: Array<{ field: SortField; labelKey: keyof CharactersTableProps['l
 export function CharactersTable({
   rows,
   labels,
-  genderLabels,
   botBadge,
   guildless,
   sort,
@@ -84,7 +81,8 @@ export function CharactersTable({
               ) : null}
             </td>
             <td className="py-1.5 pr-3 tabular-nums">{card.level}</td>
-            <td className="py-1.5 pr-3">{genderLabels[card.genderName] ?? card.genderName}</td>
+            {/* genderName is a value the API returns, so it is printed as sent. */}
+            <td className="py-1.5 pr-3">{card.genderName}</td>
             <td className="py-1.5 pr-3">
               <span className={card.faction === 'Horde' ? 'text-red-400' : 'text-sky-400'}>
                 {card.raceName}

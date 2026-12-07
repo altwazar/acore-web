@@ -38,14 +38,6 @@ export const ruRU = {
       guild: 'Гильдия',
       bots: 'Боты',
     },
-    genderValues: {
-      Male: 'Мужской',
-      Female: 'Женский',
-    },
-    faction: {
-      Alliance: 'Альянс',
-      Horde: 'Орда',
-    },
     guildless: '—',
     botBadge: 'бот',
     pagination: {

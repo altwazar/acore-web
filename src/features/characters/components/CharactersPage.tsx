@@ -37,10 +37,6 @@ export function CharactersPage({ search, onSearchChange }: CharactersPageProps) 
   const classes = useClasses();
   const genders = useGenders();
 
-  // The API's genderName is a closed set (Male/Female) that it never localizes,
-  // so the dictionary is looked up by that string; widened to Record to index it.
-  const genderLabels: Record<string, string> = ui.characters.genderValues;
-
   const meta = list.data?.meta;
   const page = effectivePage(search);
   const perPage = meta?.perPage ?? effectivePerPage(search);
@@ -88,15 +84,15 @@ export function CharactersPage({ search, onSearchChange }: CharactersPageProps) 
           }
         />
 
-        {/* Gender codes come from /catalog/genders; its names are untranslated
-            by the API, so the option labels use the frontend dictionary. */}
+        {/* Gender codes come from /catalog/genders, and its names are rendered
+            as the API sends them, like races and classes above. */}
         <FilterSelect
           label={ui.characters.filters.gender}
           allLabel={ui.characters.filters.all}
           value={search.gender !== undefined ? String(search.gender) : ''}
           options={(genders.data?.data ?? []).map((entry) => ({
             value: String(entry.code),
-            label: genderLabels[entry.name] ?? entry.name,
+            label: entry.name,
           }))}
           disabled={genders.isPending}
           onChange={(value) =>
@@ -162,7 +158,6 @@ export function CharactersPage({ search, onSearchChange }: CharactersPageProps) 
           <CharactersTable
             rows={list.data.data}
             labels={ui.characters.table}
-            genderLabels={ui.characters.genderValues}
             botBadge={ui.characters.botBadge}
             guildless={ui.characters.guildless}
             sort={effectiveSort(search)}

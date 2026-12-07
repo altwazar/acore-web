@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import charactersAll from '../../../test/fixtures/characters-all.json';
 import { CharacterCardSchema } from '../dto';
@@ -17,14 +17,11 @@ const labels = {
   guild: 'Guild',
 };
 
-const genderLabels = { Male: 'Male', Female: 'Female' };
-
 function renderTable(sort: SortField = 'id', order: SortOrder = 'asc', onSort = vi.fn()) {
   render(
     <CharactersTable
       rows={rows.slice(0, 3)}
       labels={labels}
-      genderLabels={genderLabels}
       botBadge="bot"
       guildless="—"
       sort={sort}
@@ -51,7 +48,6 @@ describe('CharactersTable', () => {
       <CharactersTable
         rows={guildless}
         labels={labels}
-        genderLabels={genderLabels}
         botBadge="bot"
         guildless="—"
         sort="id"
@@ -65,11 +61,12 @@ describe('CharactersTable', () => {
     expect(row?.lastElementChild?.textContent).toBe('—');
   });
 
-  it('renders the gender column using the localized labels', () => {
+  it('renders the gender column with the values the API sends', () => {
     renderTable();
-    // Fixture genders are localized via genderLabels; the column exists and is sortable.
     expect(screen.getByRole('columnheader', { name: /Gender/i })).toHaveAttribute('aria-sort', 'none');
-    expect(screen.getAllByText('Male').length).toBeGreaterThan(0);
+    // Not a dictionary lookup: the fixture card Tatasia carries genderName 'Female'.
+    const row = screen.getByRole('row', { name: /Tatasia/ });
+    expect(within(row).getByText('Female')).toBeInTheDocument();
   });
 
   it('exposes the active sort column via aria-sort and calls back on click', () => {

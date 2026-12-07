@@ -29,6 +29,9 @@ export const enUS = {
       bots: 'Bots only',
       players: 'Players only',
     },
+    // Column headers are UI text; the values under them (genderName, raceName,
+    // className, guild name) come from the API and are rendered exactly as sent,
+    // even when the seed data is not localized.
     table: {
       id: 'ID',
       name: 'Name',
@@ -38,16 +41,6 @@ export const enUS = {
       class: 'Class',
       guild: 'Guild',
       bots: 'Bots',
-    },
-    // The API sends genderName untranslated (Male/Female) in every locale, so
-    // these are frontend-side labels keyed by the contract's values.
-    genderValues: {
-      Male: 'Male',
-      Female: 'Female',
-    },
-    faction: {
-      Alliance: 'Alliance',
-      Horde: 'Horde',
     },
     guildless: '—',
     botBadge: 'bot',

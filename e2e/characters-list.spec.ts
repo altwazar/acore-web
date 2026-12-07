@@ -167,8 +167,10 @@ test('switching the language re-renders the UI and persists', async ({ page }) =
   await page.getByLabel('Language').selectOption('ruRU');
   await expect(page.getByRole('heading', { level: 1, name: 'Персонажи' })).toBeVisible();
   await expect(page.getByText('Найдено: 51')).toBeVisible();
-  // Gender names are translated on the frontend: the API always says Male/Female.
+  // Header text is UI (translated); the gender value itself comes from the API
+  // and is rendered as sent, so it stays English in the Russian tree too.
   await expect(page.getByRole('columnheader', { name: /Пол/ })).toBeVisible();
+  await expect(dataRows(page).first().locator('td').nth(3)).toHaveText('Female');
   await page.reload();
   await expect(page.getByRole('heading', { level: 1, name: 'Персонажи' })).toBeVisible();
 });
