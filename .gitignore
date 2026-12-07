@@ -1,0 +1,16 @@
+# Dependencies and build artifacts
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Test and tool outputs
+coverage/
+test-results/
+playwright-report/
+
+# Secrets and local settings
+.env
+*.env.local
+
+# Working plans, not for the repository (see AGENTS.md)
+/plan.md
