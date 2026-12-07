@@ -9,6 +9,13 @@ export const messagesByLocale = { enUS, ruRU } as const;
 export type Locale = keyof typeof messagesByLocale;
 export const defaultLocale: Locale = 'enUS';
 
+// BCP 47 tags for the Intl formatters. The locale keys follow the API's `?locale=`
+// names; the browser formatters want tags, so every Intl call goes through here.
+export const intlTag: Record<Locale, string> = {
+  enUS: 'en-US',
+  ruRU: 'ru-RU',
+};
+
 // Shares the API's `?locale=` name space for the locales we actually support.
 export function isLocale(value: unknown): value is Locale {
   return typeof value === 'string' && value in messagesByLocale;

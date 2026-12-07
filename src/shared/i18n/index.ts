@@ -5,6 +5,7 @@ export {
   format,
   defaultLocale,
   messagesByLocale,
+  intlTag,
   type Locale,
   type LocaleContextValue,
 } from './i18n';
