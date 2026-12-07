@@ -40,14 +40,19 @@ Frontend поверх acore-api (../acore-api). Список персонаже�
 ## Структура
 
 - `src/routes/` — тонкий слой роутера: валидация search-параметров и проброс
-  их в компоненты фич; никакой логики
+  их в компоненты фич; никакой логики. Маршруты: `/` редиректит на
+  `/characters`, `/characters` — список, `/characters/$name` — карточка одного
+  персонажа (`GET /api/v1/characters/by-name/{name}`), открытая вкладка — `?tab=`
 - `src/features/<feature>/` — `model.ts` (чистые функции без React: URL <->
   параметры API, сортировка, фильтры), `dto.ts` (zod-схемы ответов, прибинчены
   к типам контракта через `expectTypeOf`), `api.ts`, хуки Query,
   `components/` (презентационные компоненты, всё через props)
 - `src/shared/` — `api/` (сгенерированный контракт, клиент `apiGet`,
-  обработка RFC 9457 problem+json), `i18n/`
-- `src/test/` — MSW-сервер и фикстуры, снятые с живого API
+  обработка RFC 9457 problem+json), `i18n/` (словари и `intlTag`), `format/`
+  (даты в UTC, числа по локали, длительности и деньги)
+- `src/test/` — MSW-сервер и фикстуры, снятые с живого API;
+  `render-with-router.tsx` — рендер в memory-history роутере поверх
+  `routeTree.gen.ts`, нужен компонентам с `Link`
 - `e2e/` — Playwright-спеки
 
 Принципы:
@@ -63,6 +68,26 @@ Frontend поверх acore-api (../acore-api). Список персонаже�
   справочник кэшируется на 5 минут (`staleTime` — он читает таблицу гильдий, в
   отличие от статичных словарей) и при ошибке молча отсутствует, поле становится
   обычным вводом.
+
+## Карточка персонажа
+
+- Вкладки `Обзор · Арена · Таланты · Навыки` существуют только если в ответе есть
+  блок за ними (`availableTabs(detail)` в `model.ts`). Вкладка из URL без данных
+  показывает Обзор, адрес при этом не переписывается; дефолтная вкладка в URL не
+  пишется. Имя в пути регистронезависимо, заголовок печатает `data.name`.
+- Имя вне `^[A-Za-z]{1,12}$` к API не уходит вовсе (`enabled` у запроса) — страница
+  отвечает своей подписью `character.invalidName`; `404` — подписью
+  `character.notFound`, а не detail'ом problem-документа: бэк отдаёт его по-русски
+  при любой `?locale=`.
+- Идентичность и гильдия — в шапке над вкладками; значения (кроме фракции) — ссылки
+  в список с фильтром: `?race=`, `?class=`, `?gender=`, `?guildName=<точное имя>`.
+- Коды внешнего вида (`skin`, `face`, `hairStyle`, `hairColor`, `facialStyle`) в
+  DTO есть, на экран не выводятся: словаря названий у бэка нет, выдумывать его на
+  фронте нечего. Тот же приём у неизвестных словарю `bracket`, `treeName`,
+  `skillName` — показываем число, которое лежит в базе.
+- Секунды (`totaltime`, `leveltime`) и медь (`money`) режут форматтеры
+  `src/shared/format/`, слова единиц — из словаря; timestamp'ы печатаются в UTC
+  (`Intl.DateTimeFormat` с явным `timeZone: 'UTC'`).
 
 ## Локали
 
@@ -95,3 +120,13 @@ Frontend поверх acore-api (../acore-api). Список персонаже�
   гильдий), `sturg` + `race=4` — 1 (`Dalran`), `%`/`_` — 0 (спецсимволы — часть
   термина), `/api/v1/catalog/guilds` — те же 21 гильдия. Если seed поменяется —
   поправить спеки и фикстуры.
+- Факты карточек (`GET /api/v1/characters/by-name/{name}`, спека
+  `e2e/character-card.spec.ts`): `Tatasia` — 4 вкладки, `2049 gold 70 silver 12
+  copper`, `3 d 14 h 50 m`, 35 229 чести, 31/305 достижений, гильдия
+  `Brotherhood of Twilight` ранга `Veteran`, треи `Protection` 21 и `Retribution`
+  7; `Auction` — только `Overview` и `Навыки`, `0 copper`; `Keles` — `Guild Master`
+  с меткой `leader`; `Zanlatha` — 3 арена-тима (2 с меткой `captain`) и личные
+  рейтинги по всем брекетам; `Nosuchchar` — `404`, своей подписью
+  `character.notFound`; `Adnin2` — не ходит на API и даёт `character.invalidName`.
+  Кросс-ссылки из карточки в список: `class=2` — 8, `race=10` — 15,
+  `guildName=Brotherhood of Twilight` — 2.
