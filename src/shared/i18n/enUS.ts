@@ -17,6 +17,7 @@ export const enUS = {
       heading: 'Filters',
       race: 'Race',
       class: 'Class',
+      gender: 'Gender',
       bots: 'Bots',
       guild: 'Guild',
       guildPlaceholder: 'Exact guild name',
@@ -32,10 +33,17 @@ export const enUS = {
       id: 'ID',
       name: 'Name',
       level: 'Level',
+      gender: 'Gender',
       race: 'Race',
       class: 'Class',
       guild: 'Guild',
       bots: 'Bots',
+    },
+    // The API sends genderName untranslated (Male/Female) in every locale, so
+    // these are frontend-side labels keyed by the contract's values.
+    genderValues: {
+      Male: 'Male',
+      Female: 'Female',
     },
     faction: {
       Alliance: 'Alliance',

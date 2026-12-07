@@ -6,6 +6,7 @@ import { createTestQueryClient } from '../../../app-providers';
 import charactersAll from '../../../test/fixtures/characters-all.json';
 import problem400 from '../../../test/fixtures/problem-400.json';
 import catalogClasses from '../../../test/fixtures/catalog-classes.json';
+import catalogGenders from '../../../test/fixtures/catalog-genders.json';
 import catalogRaces from '../../../test/fixtures/catalog-races.json';
 import { server } from '../../../test/server';
 import { LocaleProvider } from '../../../shared/i18n';
@@ -19,6 +20,7 @@ function installFakeApi() {
   server.use(
     http.get('/api/v1/catalog/races', () => HttpResponse.json(catalogRaces)),
     http.get('/api/v1/catalog/classes', () => HttpResponse.json(catalogClasses)),
+    http.get('/api/v1/catalog/genders', () => HttpResponse.json(catalogGenders)),
     http.get('/api/v1/characters', ({ request }) => {
       const params = new URL(request.url).searchParams;
       let rows = [...(charactersAll.data as CharacterCard[])];
@@ -28,6 +30,10 @@ function installFakeApi() {
       if (race) rows = rows.filter((c) => String(c.race) === race);
       const klass = params.get('class');
       if (klass) rows = rows.filter((c) => String(c.class) === klass);
+      const gender = params.get('gender');
+      // '0' is falsy as a string only in JS terms if compared loosely; gender
+      // codes start at 0, so this filter must not use the truthiness shortcut.
+      if (gender !== null) rows = rows.filter((c) => String(c.gender) === gender);
       const isBot = params.get('isBot');
       if (isBot === 'true') rows = rows.filter((c) => c.isBot);
       if (isBot === 'false') rows = rows.filter((c) => !c.isBot);
@@ -114,6 +120,18 @@ describe('CharactersPage', () => {
     expect(onSearchChange).toHaveBeenLastCalledWith(expect.objectContaining({ isBot: 'true' }));
   });
 
+  it('applies the gender select to the URL state, keeping 0 as a real filter', async () => {
+    installFakeApi();
+    const onSearchChange = renderPage(characterListSearchSchema.parse({ page: 3 }));
+    await waitFor(() => expect(screen.getByText('51 found')).toBeInTheDocument());
+    const genderSelect = screen.getByRole('combobox', { name: 'Gender' });
+    expect(within(genderSelect).getByRole('option', { name: 'Male' })).toBeInTheDocument();
+    fireEvent.change(genderSelect, { target: { value: '0' } });
+    expect(onSearchChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ gender: 0, page: undefined }),
+    );
+  });
+
   it('shows the empty state when a search matches nothing', async () => {
     installFakeApi();
     renderPage(characterListSearchSchema.parse({ name: 'zzzz-no-such-name' }));
@@ -131,6 +149,7 @@ describe('CharactersPage', () => {
       ),
       http.get('/api/v1/catalog/races', () => HttpResponse.json(catalogRaces)),
       http.get('/api/v1/catalog/classes', () => HttpResponse.json(catalogClasses)),
+      http.get('/api/v1/catalog/genders', () => HttpResponse.json(catalogGenders)),
     );
     renderPage();
     const alert = await screen.findByRole('alert');

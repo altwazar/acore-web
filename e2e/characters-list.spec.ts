@@ -2,8 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 
 // These specs run against the live acore-api (seeded testdb, `make run` in
 // ../acore-api). Facts they rely on come from the seed: 51 characters, 44 of
-// them bots, name "Adnin" matches ?name=adnin, guild "Sturgeon Empire" has
-// exactly two members.
+// them bots, 23 male and 28 female, name "Adnin" matches ?name=adnin, guild
+// "Sturgeon Empire" has exactly two members.
 
 async function openList(page: Page) {
   await page.goto('/characters');
@@ -83,6 +83,39 @@ test('the bots segment filters bots out of the list', async ({ page }) => {
   await expect(page.getByText('bot', { exact: true })).toHaveCount(0);
 });
 
+test('the gender column renders and sorts', async ({ page }) => {
+  await openList(page);
+  await expect(page.getByRole('columnheader', { name: /Gender/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Gender', exact: true }).click();
+  await expect(page).toHaveURL(/sort=gender/);
+  await expect(page.getByRole('columnheader', { name: /Gender/ })).toHaveAttribute(
+    'aria-sort',
+    'ascending',
+  );
+  // gender 0 (Male) comes first; gender is the fourth column.
+  await expect(dataRows(page).first().locator('td').nth(3)).toHaveText('Male');
+});
+
+test('the gender select narrows the list, 0 being a real filter', async ({ page }) => {
+  await openList(page);
+  await page.getByLabel('Gender').selectOption({ label: 'Female' });
+  await expect(page).toHaveURL(/gender=1/);
+  await expect(page.getByText('28 found')).toBeVisible();
+  await expect(dataRows(page)).toHaveCount(28);
+
+  await page.getByLabel('Gender').selectOption({ label: 'Male' });
+  await expect(page).toHaveURL(/gender=0/);
+  await expect(page.getByText('23 found')).toBeVisible();
+  await expect(dataRows(page)).toHaveCount(23);
+});
+
+test('a deep link with gender=0 keeps Male and offers to clear it', async ({ page }) => {
+  await page.goto('/characters?gender=0');
+  await expect(page.getByText('23 found')).toBeVisible();
+  await expect(page.getByLabel('Gender')).toHaveValue('0');
+  await expect(page.getByRole('button', { name: 'Clear filters' })).toBeVisible();
+});
+
 test('race and guild filters combine', async ({ page }) => {
   await openList(page);
   await page.getByLabel('Race').selectOption({ label: 'NightElf' });
@@ -134,6 +167,8 @@ test('switching the language re-renders the UI and persists', async ({ page }) =
   await page.getByLabel('Language').selectOption('ruRU');
   await expect(page.getByRole('heading', { level: 1, name: 'Персонажи' })).toBeVisible();
   await expect(page.getByText('Найдено: 51')).toBeVisible();
+  // Gender names are translated on the frontend: the API always says Male/Female.
+  await expect(page.getByRole('columnheader', { name: /Пол/ })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('heading', { level: 1, name: 'Персонажи' })).toBeVisible();
 });

@@ -1,4 +1,4 @@
-import { useClasses, useRaces } from '../../catalog/use-catalog';
+import { useClasses, useGenders, useRaces } from '../../catalog/use-catalog';
 import { useCharacterList } from '../use-character-list';
 import { ApiError } from '../../../shared/api/problem';
 import { format, useLocale } from '../../../shared/i18n';
@@ -35,6 +35,11 @@ export function CharactersPage({ search, onSearchChange }: CharactersPageProps) 
   const list = useCharacterList(search);
   const races = useRaces();
   const classes = useClasses();
+  const genders = useGenders();
+
+  // The API's genderName is a closed set (Male/Female) that it never localizes,
+  // so the dictionary is looked up by that string; widened to Record to index it.
+  const genderLabels: Record<string, string> = ui.characters.genderValues;
 
   const meta = list.data?.meta;
   const page = effectivePage(search);
@@ -80,6 +85,22 @@ export function CharactersPage({ search, onSearchChange }: CharactersPageProps) 
           disabled={classes.isPending}
           onChange={(value) =>
             onSearchChange(withFilter(search, { class: value === '' ? undefined : Number(value) }))
+          }
+        />
+
+        {/* Gender codes come from /catalog/genders; its names are untranslated
+            by the API, so the option labels use the frontend dictionary. */}
+        <FilterSelect
+          label={ui.characters.filters.gender}
+          allLabel={ui.characters.filters.all}
+          value={search.gender !== undefined ? String(search.gender) : ''}
+          options={(genders.data?.data ?? []).map((entry) => ({
+            value: String(entry.code),
+            label: genderLabels[entry.name] ?? entry.name,
+          }))}
+          disabled={genders.isPending}
+          onChange={(value) =>
+            onSearchChange(withFilter(search, { gender: value === '' ? undefined : Number(value) }))
           }
         />
 
@@ -141,6 +162,7 @@ export function CharactersPage({ search, onSearchChange }: CharactersPageProps) 
           <CharactersTable
             rows={list.data.data}
             labels={ui.characters.table}
+            genderLabels={ui.characters.genderValues}
             botBadge={ui.characters.botBadge}
             guildless={ui.characters.guildless}
             sort={effectiveSort(search)}

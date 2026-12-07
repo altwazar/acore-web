@@ -77,5 +77,5 @@ Frontend поверх acore-api (../acore-api). Список персонаже�
   браузер Playwright (`pnpm exec playwright install chromium`). Vite-сервер
   speки поднимают сами (webServer в playwright.config.ts).
 - Ожидаемые факты seed-БД, на которые опираются E2E: 51 персонаж, 44 бота,
-  имя `Adnin` ищется по `?name=adnin`, гильдия `Sturgeon Empire` — 2 члена.
-  Если seed поменяется — поправить спеки и фикстуры.
+  23 мужских и 28 женских, имя `Adnin` ищется по `?name=adnin`, гильдия
+  `Sturgeon Empire` — 2 члена. Если seed поменяется — поправить спеки и фикстуры.

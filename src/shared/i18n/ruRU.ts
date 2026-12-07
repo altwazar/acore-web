@@ -16,6 +16,7 @@ export const ruRU = {
       heading: 'Фильтры',
       race: 'Раса',
       class: 'Класс',
+      gender: 'Пол',
       bots: 'Боты',
       guild: 'Гильдия',
       guildPlaceholder: 'Точное имя гильдии',
@@ -31,10 +32,15 @@ export const ruRU = {
       id: 'ID',
       name: 'Имя',
       level: 'Уровень',
+      gender: 'Пол',
       race: 'Раса',
       class: 'Класс',
       guild: 'Гильдия',
       bots: 'Боты',
+    },
+    genderValues: {
+      Male: 'Мужской',
+      Female: 'Женский',
     },
     faction: {
       Alliance: 'Альянс',

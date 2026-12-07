@@ -25,6 +25,7 @@ describe('characterListSearchSchema', () => {
       name: undefined,
       race: undefined,
       class: undefined,
+      gender: undefined,
       guildName: undefined,
       isBot: undefined,
     });
@@ -39,6 +40,7 @@ describe('characterListSearchSchema', () => {
       name: '  ork  ',
       race: '4',
       class: '9',
+      gender: '1',
       guildName: 'Sturgeon Empire',
       isBot: 'false',
     });
@@ -50,6 +52,7 @@ describe('characterListSearchSchema', () => {
       name: 'ork',
       race: 4,
       class: 9,
+      gender: 1,
       guildName: 'Sturgeon Empire',
       isBot: 'false',
     });
@@ -63,6 +66,7 @@ describe('characterListSearchSchema', () => {
       order: 'sideways',
       race: '9999',
       class: '-3',
+      gender: '2',
       name: '',
       guildName: '   ',
       isBot: 'maybe',
@@ -75,9 +79,18 @@ describe('characterListSearchSchema', () => {
       name: undefined,
       race: undefined,
       class: undefined,
+      gender: undefined,
       guildName: undefined,
       isBot: undefined,
     });
+  });
+
+  it('keeps gender=0 (Male) as a real filter and treats an empty value as unset', () => {
+    // Gender codes start at 0, so "no filter" cannot be expressed by 0.
+    expect(characterListSearchSchema.parse({ gender: '0' }).gender).toBe(0);
+    expect(characterListSearchSchema.parse({ gender: '' }).gender).toBeUndefined();
+    expect(characterListSearchSchema.parse({ gender: 'female' }).gender).toBeUndefined();
+    expect(hasActiveFilters(characterListSearchSchema.parse({ gender: '0' }))).toBe(true);
   });
 
   it('accepts primitives already coerced by the URL parser', () => {
@@ -126,6 +139,7 @@ describe('searchToApiParams', () => {
       name: 'Экс',
       race: 4,
       class: 3,
+      gender: 0,
       guildName: 'Килька',
       isBot: 'true',
     });
@@ -137,6 +151,7 @@ describe('searchToApiParams', () => {
     expect(params.get('name')).toBe('Экс');
     expect(params.get('race')).toBe('4');
     expect(params.get('class')).toBe('3');
+    expect(params.get('gender')).toBe('0');
     expect(params.get('guildName')).toBe('Килька');
     expect(params.get('isBot')).toBe('true');
     expect(params.get('locale')).toBe('ruRU');
@@ -188,6 +203,7 @@ describe('hasActiveFilters', () => {
     expect(hasActiveFilters(characterListSearchSchema.parse({ name: 'x' }))).toBe(true);
     expect(hasActiveFilters(characterListSearchSchema.parse({ guildName: 'g' }))).toBe(true);
     expect(hasActiveFilters(characterListSearchSchema.parse({ isBot: 'true' }))).toBe(true);
+    expect(hasActiveFilters(characterListSearchSchema.parse({ gender: 1 }))).toBe(true);
   });
 });
 
@@ -208,6 +224,7 @@ describe('withoutFilters', () => {
       name: 'x',
       race: 4,
       class: 3,
+      gender: 1,
       guildName: 'g',
       isBot: 'true',
     });

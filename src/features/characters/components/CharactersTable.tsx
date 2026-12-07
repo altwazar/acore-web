@@ -4,7 +4,17 @@ import type { SortField, SortOrder } from '../model';
 
 interface CharactersTableProps {
   rows: CharacterCard[];
-  labels: { id: string; name: string; level: string; race: string; class: string; guild: string };
+  labels: {
+    id: string;
+    name: string;
+    level: string;
+    gender: string;
+    race: string;
+    class: string;
+    guild: string;
+  };
+  /** Localized genderName: the API keeps Male/Female in every locale. */
+  genderLabels: Record<string, string>;
   botBadge: string;
   guildless: string;
   sort: SortField;
@@ -17,6 +27,7 @@ const COLUMNS: Array<{ field: SortField; labelKey: keyof CharactersTableProps['l
   { field: 'id', labelKey: 'id' },
   { field: 'name', labelKey: 'name' },
   { field: 'level', labelKey: 'level' },
+  { field: 'gender', labelKey: 'gender' },
   { field: 'race', labelKey: 'race' },
   { field: 'class', labelKey: 'class' },
   { field: 'guildName', labelKey: 'guild' },
@@ -26,6 +37,7 @@ const COLUMNS: Array<{ field: SortField; labelKey: keyof CharactersTableProps['l
 export function CharactersTable({
   rows,
   labels,
+  genderLabels,
   botBadge,
   guildless,
   sort,
@@ -72,6 +84,7 @@ export function CharactersTable({
               ) : null}
             </td>
             <td className="py-1.5 pr-3 tabular-nums">{card.level}</td>
+            <td className="py-1.5 pr-3">{genderLabels[card.genderName] ?? card.genderName}</td>
             <td className="py-1.5 pr-3">
               <span className={card.faction === 'Horde' ? 'text-red-400' : 'text-sky-400'}>
                 {card.raceName}

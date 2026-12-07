@@ -11,16 +11,20 @@ const labels = {
   id: 'ID',
   name: 'Name',
   level: 'Level',
+  gender: 'Gender',
   race: 'Race',
   class: 'Class',
   guild: 'Guild',
 };
+
+const genderLabels = { Male: 'Male', Female: 'Female' };
 
 function renderTable(sort: SortField = 'id', order: SortOrder = 'asc', onSort = vi.fn()) {
   render(
     <CharactersTable
       rows={rows.slice(0, 3)}
       labels={labels}
+      genderLabels={genderLabels}
       botBadge="bot"
       guildless="—"
       sort={sort}
@@ -47,6 +51,7 @@ describe('CharactersTable', () => {
       <CharactersTable
         rows={guildless}
         labels={labels}
+        genderLabels={genderLabels}
         botBadge="bot"
         guildless="—"
         sort="id"
@@ -58,6 +63,13 @@ describe('CharactersTable', () => {
     expect(screen.getByText('bot')).toBeInTheDocument();
     const row = screen.getByText('Oreruk').closest('tr');
     expect(row?.lastElementChild?.textContent).toBe('—');
+  });
+
+  it('renders the gender column using the localized labels', () => {
+    renderTable();
+    // Fixture genders are localized via genderLabels; the column exists and is sortable.
+    expect(screen.getByRole('columnheader', { name: /Gender/i })).toHaveAttribute('aria-sort', 'none');
+    expect(screen.getAllByText('Male').length).toBeGreaterThan(0);
   });
 
   it('exposes the active sort column via aria-sort and calls back on click', () => {

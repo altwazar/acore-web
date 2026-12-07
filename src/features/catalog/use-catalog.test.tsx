@@ -4,11 +4,12 @@ import { http, HttpResponse } from 'msw';
 import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 import catalogClasses from '../../test/fixtures/catalog-classes.json';
+import catalogGenders from '../../test/fixtures/catalog-genders.json';
 import catalogRaces from '../../test/fixtures/catalog-races.json';
 import { createTestQueryClient } from '../../app-providers';
 import { LocaleProvider } from '../../shared/i18n';
 import { server } from '../../test/server';
-import { useClasses, useRaces } from './use-catalog';
+import { useClasses, useGenders, useRaces } from './use-catalog';
 
 function wrapper({ children }: { children: ReactNode }) {
   return (
@@ -37,6 +38,14 @@ describe('catalog hooks', () => {
     expect(result.current.data?.data.map((c) => c.code)).toEqual([
       1, 2, 3, 4, 5, 6, 7, 8, 9, 11,
     ]);
+  });
+
+  it('useGenders loads the gender dictionary', async () => {
+    server.use(http.get('/api/v1/catalog/genders', () => HttpResponse.json(catalogGenders)));
+    const { result } = renderHook(() => useGenders(), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    // Unlike races and classes, gender codes start at 0.
+    expect(result.current.data?.data.map((g) => g.code)).toEqual([0, 1]);
   });
 
   it('shares one request between components (query cache)', async () => {

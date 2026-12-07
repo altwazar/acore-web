@@ -11,35 +11,33 @@ export const SORT_FIELDS = ['id', 'name', 'level', 'gender', 'race', 'class', 'i
 
 export const DEFAULTS = { page: 1, perPage: 50, sort: 'id', order: 'asc', isBot: 'all' } as const;
 
+// URL/transform helpers: transform runs before refinements, and a ZodPipe has
+// no string refinements after a transform in zod v4, so trimming and
+// empty-to-undefined live inside the transform.
+function textParam(v: unknown): string | undefined {
+  if (typeof v !== 'string' && typeof v !== 'number') return undefined;
+  const s = String(v).trim();
+  return s === '' ? undefined : s;
+}
+
+// Contract enum [0, 1]: 0 is a legitimate value, so "unset" must stay undefined
+// — coercion alone would turn `?gender=` into the Male filter.
+function genderParam(v: unknown): number | undefined {
+  if (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 1) return v;
+  if (v === '0' || v === '1') return Number(v);
+  return undefined;
+}
+
 export const characterListSearchSchema = z.object({
   page: z.coerce.number().int().min(1).optional().catch(undefined),
   perPage: z.coerce.number().int().min(1).max(100).optional().catch(undefined),
   sort: z.enum(SORT_FIELDS).optional().catch(undefined),
   order: z.enum(['asc', 'desc']).optional().catch(undefined),
-  // z.url's trick: transform runs before refinements, so trim/min/max see the
-  // stringified value even when the URL parser delivered a number.
-  name: z
-    .unknown()
-    // Trim and empty-to-undefined live in the transform: a ZodPipe has no
-    // string refinements after a transform in zod v4.
-    .transform((v) => {
-      if (typeof v !== 'string' && typeof v !== 'number') return undefined;
-      const s = String(v).trim();
-      return s === '' ? undefined : s;
-    })
-    .optional()
-    .catch(undefined),
+  name: z.unknown().transform(textParam).optional().catch(undefined),
   race: z.coerce.number().int().min(1).max(21).optional().catch(undefined),
   class: z.coerce.number().int().min(1).max(11).optional().catch(undefined),
-  guildName: z
-    .unknown()
-    .transform((v) => {
-      if (typeof v !== 'string' && typeof v !== 'number') return undefined;
-      const s = String(v).trim();
-      return s === '' ? undefined : s;
-    })
-    .optional()
-    .catch(undefined),
+  gender: z.unknown().transform(genderParam).optional().catch(undefined),
+  guildName: z.unknown().transform(textParam).optional().catch(undefined),
   isBot: z
     .union([z.enum(['all', 'true', 'false']), z.boolean()])
     .transform((v): IsBotParam | undefined => (typeof v === 'boolean' ? (v ? 'true' : 'false') : v))
@@ -79,6 +77,7 @@ export function searchToApiParams(search: CharacterListSearch, locale: string): 
   if (search.name !== undefined) params.set('name', search.name);
   if (search.race !== undefined) params.set('race', String(search.race));
   if (search.class !== undefined) params.set('class', String(search.class));
+  if (search.gender !== undefined) params.set('gender', String(search.gender));
   if (search.guildName !== undefined) params.set('guildName', search.guildName);
   if (search.isBot !== undefined && search.isBot !== DEFAULTS.isBot) params.set('isBot', search.isBot);
   params.set('locale', locale);
@@ -108,6 +107,7 @@ export function hasActiveFilters(search: CharacterListSearch): boolean {
     isFiltered(search.name) ||
     isFiltered(search.race) ||
     isFiltered(search.class) ||
+    isFiltered(search.gender) ||
     isFiltered(search.guildName) ||
     (search.isBot !== undefined && search.isBot !== DEFAULTS.isBot)
   );
@@ -142,6 +142,7 @@ export function withoutFilters(search: CharacterListSearch): CharacterListSearch
     name: undefined,
     race: undefined,
     class: undefined,
+    gender: undefined,
     guildName: undefined,
     isBot: undefined,
   };
