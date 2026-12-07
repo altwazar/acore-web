@@ -113,8 +113,11 @@ export interface paths {
                     /** @description строк на странице; потолок — ошибка, а не незаметное ограничение */
                     perPage?: components["parameters"]["PerPage"];
                     /**
-                     * @description локаль ответа; в списке персонажей ничего не локализуется, параметр входит в
-                     *     контракт и возвращается в meta.locale. Умолчание — API_DEFAULT_LOCALE (enUS).
+                     * @description локаль ответа; в списке персонажей и в карточке ничего не локализуется — имена
+                     *     рас, классов, бригад, навыков и веток талантов берутся из словарей Go, у них одна
+                     *     варианта. Параметр входит в контракт и возвращается в meta.locale у списков;
+                     *     у карточки (объект без meta) он не на что не влияет.
+                     *     Умолчание — API_DEFAULT_LOCALE (enUS).
                      */
                     locale?: components["parameters"]["Locale"];
                     /** @description поле сортировки; вторичный ключ — id в том же направлении */
@@ -185,6 +188,139 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/characters/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * карточка персонажа по id
+         * @description Семь отдельных запросов, а не один joined-запрос (discovery/endpoint/api/v1/
+         *     characters/07-card.sql): база у каждого блока своя, блоки один-ко-многим.
+         *     Карточка — объект без `meta`: у единственной строки нет ни страницы, ни сортировки.
+         *     Блока нет вовсе, если данных нет: `guild` у персонажа без гильдии, `achievements`
+         *     без строк в `character_achievement`, `arena` когда нет ни команд, ни рейтингов,
+         *     `talents` когда талантов не изучено, `botType` когда у аккаунта нет строки
+         *     `playerbots_account_type`. Исключение — `lastSeenAt`: `logout_time = 0` читается
+         *     как `null`. `skills` есть всегда: и у персонажа 1-го уровня есть строчки оружия
+         *     и языков.
+         *     Имена блоков (`raceName`, `skillName`, `categoryName`, `bracket`, `treeName`,
+         *     `botTypeName`) берутся из словарей Go (`internal/catalog`), не из текстов `aowow`:
+         *     из справочника `aowow` читаются только числа — `points` ачивок и `tab` талантов.
+         *     Неизвестный код остаётся в ответе кодом без имени.
+         *     `?locale=` на карточку не влияет: у словарей одна варианта текста, переводов этих
+         *     строк серверная база для карточки не содержит.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /**
+                     * @description локаль ответа; в списке персонажей и в карточке ничего не локализуется — имена
+                     *     рас, классов, бригад, навыков и веток талантов берутся из словарей Go, у них одна
+                     *     варианта. Параметр входит в контракт и возвращается в meta.locale у списков;
+                     *     у карточки (объект без meta) он не на что не влияет.
+                     *     Умолчание — API_DEFAULT_LOCALE (enUS).
+                     */
+                    locale?: components["parameters"]["Locale"];
+                };
+                header?: never;
+                path: {
+                    /** @description characters.guid */
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description карточка персонажа */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["CharacterDetail"];
+                        };
+                    };
+                };
+                400: components["responses"]["BadRequest"];
+                404: components["responses"]["NotFound"];
+                500: components["responses"]["InternalError"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/characters/by-name/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * карточка персонажа по полному имени
+         * @description Тот же ответ, что и у `/api/v1/characters/{id}`: имя ищется совпадением целиком,
+         *     `LOWER(c.name) = LOWER(?)`, а не подстрокой — регистр набранного имени не важен,
+         *     `Keles`, `kElEs` и `KELES` находят одного и того же персонажа. Имена в базе
+         *     уникальны и без регистра (2507 имен — 2507 различных), поэтому запрос всегда
+         *     `:one`. Подстрочный поиск — у списка (`?name=`), здесь он дал бы лишних персонажей.
+         *     Сегмент пути проверяется как игровое правило имени: одна-двенадцать латинских
+         *     букв (`^[A-Za-z]{1,12}$`, `varchar(12)`). Цифра, дефис, кириллица или имя из
+         *     тринадцати букв — 400, неизвестное имя из букв — 404.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /**
+                     * @description локаль ответа; в списке персонажей и в карточке ничего не локализуется — имена
+                     *     рас, классов, бригад, навыков и веток талантов берутся из словарей Go, у них одна
+                     *     варианта. Параметр входит в контракт и возвращается в meta.locale у списков;
+                     *     у карточки (объект без meta) он не на что не влияет.
+                     *     Умолчание — API_DEFAULT_LOCALE (enUS).
+                     */
+                    locale?: components["parameters"]["Locale"];
+                };
+                header?: never;
+                path: {
+                    /** @description полное имя персонажа, регистр не важен */
+                    name: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description карточка персонажа */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["CharacterDetail"];
+                        };
+                    };
+                };
+                400: components["responses"]["BadRequest"];
+                404: components["responses"]["NotFound"];
+                500: components["responses"]["InternalError"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/catalog/races": {
         parameters: {
             query?: never;
@@ -206,8 +342,11 @@ export interface paths {
             parameters: {
                 query?: {
                     /**
-                     * @description локаль ответа; в списке персонажей ничего не локализуется, параметр входит в
-                     *     контракт и возвращается в meta.locale. Умолчание — API_DEFAULT_LOCALE (enUS).
+                     * @description локаль ответа; в списке персонажей и в карточке ничего не локализуется — имена
+                     *     рас, классов, бригад, навыков и веток талантов берутся из словарей Go, у них одна
+                     *     варианта. Параметр входит в контракт и возвращается в meta.locale у списков;
+                     *     у карточки (объект без meta) он не на что не влияет.
+                     *     Умолчание — API_DEFAULT_LOCALE (enUS).
                      */
                     locale?: components["parameters"]["Locale"];
                 };
@@ -257,8 +396,11 @@ export interface paths {
             parameters: {
                 query?: {
                     /**
-                     * @description локаль ответа; в списке персонажей ничего не локализуется, параметр входит в
-                     *     контракт и возвращается в meta.locale. Умолчание — API_DEFAULT_LOCALE (enUS).
+                     * @description локаль ответа; в списке персонажей и в карточке ничего не локализуется — имена
+                     *     рас, классов, бригад, навыков и веток талантов берутся из словарей Go, у них одна
+                     *     варианта. Параметр входит в контракт и возвращается в meta.locale у списков;
+                     *     у карточки (объект без meta) он не на что не влияет.
+                     *     Умолчание — API_DEFAULT_LOCALE (enUS).
                      */
                     locale?: components["parameters"]["Locale"];
                 };
@@ -307,8 +449,11 @@ export interface paths {
             parameters: {
                 query?: {
                     /**
-                     * @description локаль ответа; в списке персонажей ничего не локализуется, параметр входит в
-                     *     контракт и возвращается в meta.locale. Умолчание — API_DEFAULT_LOCALE (enUS).
+                     * @description локаль ответа; в списке персонажей и в карточке ничего не локализуется — имена
+                     *     рас, классов, бригад, навыков и веток талантов берутся из словарей Go, у них одна
+                     *     варианта. Параметр входит в контракт и возвращается в meta.locale у списков;
+                     *     у карточки (объект без meta) он не на что не влияет.
+                     *     Умолчание — API_DEFAULT_LOCALE (enUS).
                      */
                     locale?: components["parameters"]["Locale"];
                 };
@@ -366,8 +511,11 @@ export interface paths {
             parameters: {
                 query?: {
                     /**
-                     * @description локаль ответа; в списке персонажей ничего не локализуется, параметр входит в
-                     *     контракт и возвращается в meta.locale. Умолчание — API_DEFAULT_LOCALE (enUS).
+                     * @description локаль ответа; в списке персонажей и в карточке ничего не локализуется — имена
+                     *     рас, классов, бригад, навыков и веток талантов берутся из словарей Go, у них одна
+                     *     варианта. Параметр входит в контракт и возвращается в meta.locale у списков;
+                     *     у карточки (объект без meta) он не на что не влияет.
+                     *     Умолчание — API_DEFAULT_LOCALE (enUS).
                      */
                     locale?: components["parameters"]["Locale"];
                 };
@@ -430,6 +578,200 @@ export interface components {
                 name: string;
             };
         };
+        /**
+         * @description Карточка персонажа: сверка списка (`CharacterCard`) плюс внешность, время,
+         *     экономика, счётчики PvP, ачивки, арена, навыки и таланты. Длительности — секунды
+         *     как их хранит сервер, деньги — медь. Числа внешности (`skin`, `face`, `hairStyle`,
+         *     `hairColor`, `facialStyle`) — сырые коды отображения, имён в базе нет.
+         */
+        CharacterDetail: {
+            /** @description characters.guid */
+            id: number;
+            /** @description characters.name, в написании сервера */
+            name: string;
+            level: number;
+            /** @description 0 male, 1 female */
+            gender: number;
+            /** @enum {string} */
+            genderName: "Male" | "Female";
+            race: number;
+            /** @description ключ словаря (Human, BloodElf, ...); отсутствует, если код не знаком */
+            raceName: string;
+            /**
+             * @description выводится из расы, колонки фракции в базе нет
+             * @enum {string}
+             */
+            faction: "Alliance" | "Horde";
+            class: number;
+            className: string;
+            skin: number;
+            face: number;
+            hairStyle: number;
+            hairColor: number;
+            facialStyle: number;
+            /**
+             * Format: date-time
+             * @description characters.creation_date; читается как UNIX_TIMESTAMP и отдаётся RFC3339 в UTC —
+             *     TIMESTAMP-колонка зависит от часовой сессии, а DSN сервиса её не задаёт
+             */
+            creationDate: string;
+            /** @description characters.online, на момент запроса */
+            online: boolean;
+            /**
+             * Format: date-time
+             * @description characters.logout_time (unix); 0 означает «нет записи о выходе» и отдаётся как
+             *     null — единственное поле карточки, которое пишется null, а не опускается
+             */
+            lastSeenAt: string | null;
+            /** @description characters.totaltime */
+            timePlayedSeconds: number;
+            /** @description characters.leveltime, время на текущем уровне */
+            levelTimeSeconds: number;
+            /** @description characters.money, медь */
+            moneyCopper: number;
+            pvp: components["schemas"]["PvPCounters"];
+            /** @description отсутствует, если у персонажа нет ни одной строки character_achievement */
+            achievements?: components["schemas"]["AchievementsSummary"];
+            /** @description отсутствует у персонажа без гильдии */
+            guild?: components["schemas"]["GuildDetail"];
+            /** @description отсутствует, если нет ни команд, ни рейтингов */
+            arena?: components["schemas"]["ArenaCard"];
+            /**
+             * @description все строки character_skills, сгруппированы по категории справочника (по коду
+             *     категории), внутри категории — по id навыка; у словаря нет порядка «важнее»,
+             *     потому что его нет и в базе
+             */
+            skills: components["schemas"]["CharacterSkill"][];
+            /** @description отсутствует, если таланты не изучены */
+            talents?: components["schemas"]["TalentsSummary"];
+            /** @description аккаунт `LIKE 'rndbot%'`; имя персонажа на роль бота не влияет */
+            isBot: boolean;
+            /**
+             * @description playerbots_account_type.account_type; отсутствует, если у аккаунта нет такой
+             *     строки (обычные игроки — тоже)
+             */
+            botType?: number;
+            /** @enum {string} */
+            botTypeName?: "Unassigned" | "RNDbot" | "AddClass";
+        };
+        /**
+         * @description счётчики characters; блок есть у каждого персонажа, нули — тоже счётчики.
+         *     Служебные колонки движка в той же таблице (arenaPoints, chosenTitle, knownTitles,
+         *     yesterdayHonorPoints, yesterdayKills) в ответ не читаются
+         */
+        PvPCounters: {
+            /** @description totalHonorPoints */
+            honorPoints: number;
+            /** @description todayHonorPoints */
+            honorPointsToday: number;
+            /** @description totalKills */
+            kills: number;
+            /** @description todayKills */
+            killsToday: number;
+        };
+        /**
+         * @description только сводка: число строк character_achievement и их вес. Очковый справочник —
+         *     aowow.aowow_achievement (в acore_world нет пригодного каталога ачивок); ачивку,
+         *     которой в справочнике нет, считают без очков
+         */
+        AchievementsSummary: {
+            count: number;
+            points: number;
+        };
+        /** @description блок гильдии карточки — тот же, что у списка, плюс ранг и его ярлык */
+        GuildDetail: {
+            id: number;
+            name: string;
+            /** @description guild_member.rank (rid) */
+            rank: number;
+            /**
+             * @description guild_rank.rname этого ранга; отсутствует только если участник ссылается на
+             *     несуществующую строку ранга
+             */
+            rankName?: string;
+            /** @description guild.leaderguid = characters.guid */
+            isLeader: boolean;
+        };
+        /**
+         * @description обе половины арены; каждая отсутствует сама по себе — рейтинг без команды (распущенная
+         *     команда) и команда без рейтинга (новый состав) в базе есть
+         */
+        ArenaCard: {
+            /** @description участники arena_team_member, по типу команды и её id */
+            teams?: components["schemas"]["ArenaTeamCard"][];
+            /** @description строки character_arena_stats по слотам 0, 1, 2 */
+            brackets?: components["schemas"]["BracketRating"][];
+        };
+        ArenaTeamCard: {
+            /** @description arena_team.arenaTeamId */
+            id: number;
+            name: string;
+            /** @description код арены arena_team.type */
+            type: number;
+            /**
+             * @description ключ словаря для type; отсутствует при незнакомом коде
+             * @enum {string}
+             */
+            bracket?: "2v2" | "3v3" | "5v5";
+            /** @description рейтинг команды */
+            rating: number;
+            /** @description arena_team.captainGuid = персонаж */
+            isCaptain: boolean;
+        };
+        /**
+         * @description личный рейтинг персонажа в слоте character_arena_stats. Соответствие слота бригаде
+         *     — справочник, а не арифметика: type 2/3/5 ↔ slot 0/1/2 (08-dictionaries.sql, 1)
+         */
+        BracketRating: {
+            /** @description код character_arena_stats.slot */
+            slot: number;
+            /**
+             * @description ключ словаря для slot; отсутствует при незнакомом коде
+             * @enum {string}
+             */
+            bracket?: "2v2" | "3v3" | "5v5";
+            /** @description matchMakerRating */
+            mmr: number;
+            /** @description maxMMR за сезон */
+            maxMmr: number;
+        };
+        /**
+         * @description строка character_skills, имя и категория — из словаря aowow_skillline
+         *     (dbc_skillline расходится с ним по двум категориям, см. 08-dictionaries.sql, 3)
+         */
+        CharacterSkill: {
+            /** @description character_skills.skill */
+            skill: number;
+            /** @description имя строки справочника; отсутствует при неизвестном id */
+            skillName?: string;
+            /** @description код категории справочника */
+            category?: number;
+            /** @enum {string} */
+            categoryName?: "Weapons" | "Class" | "Armor" | "Secondary" | "Languages" | "Professions" | "Generic";
+            value: number;
+            max: number;
+        };
+        /**
+         * @description разбивка по веткам, детальное содержание веток — следующий этап. total считает все
+         *     строки character_talent, включая те, которых нет в aowow_talents, поэтому он может
+         *     быть больше суммы деревьев
+         */
+        TalentsSummary: {
+            /** @description сколько различных талантов изучено */
+            total: number;
+            trees?: components["schemas"]["TalentTree"][];
+        };
+        TalentTree: {
+            /**
+             * @description номер ветки внутри класса, от 0 (aowow_talents.tab); имя ветки даёт словарь
+             *     пары (class, tab)
+             */
+            tab: number;
+            /** @description имя ветки (Arms, Protection, ...); отсутствует при незнакомой паре */
+            treeName?: string;
+            /** @description сколько различных заклинаний этой ветки знает персонаж */
+            spells: number;
+        };
         ListMeta: {
             page: number;
             perPage: number;
@@ -483,8 +825,17 @@ export interface components {
         };
     };
     responses: {
-        /** @description параметр вне диапазона или вне allowlist */
+        /** @description параметр или сегмент пути вне allowlist (имя персонажа — не одна-двенадцать латинских букв) */
         BadRequest: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description персонажа с таким id или именем нет */
+        NotFound: {
             headers: {
                 [name: string]: unknown;
             };
@@ -517,8 +868,11 @@ export interface components {
         /** @description строк на странице; потолок — ошибка, а не незаметное ограничение */
         PerPage: number;
         /**
-         * @description локаль ответа; в списке персонажей ничего не локализуется, параметр входит в
-         *     контракт и возвращается в meta.locale. Умолчание — API_DEFAULT_LOCALE (enUS).
+         * @description локаль ответа; в списке персонажей и в карточке ничего не локализуется — имена
+         *     рас, классов, бригад, навыков и веток талантов берутся из словарей Go, у них одна
+         *     варианта. Параметр входит в контракт и возвращается в meta.locale у списков;
+         *     у карточки (объект без meta) он не на что не влияет.
+         *     Умолчание — API_DEFAULT_LOCALE (enUS).
          */
         Locale: "enUS" | "deDE" | "esES" | "esMX" | "frFR" | "koKR" | "ruRU" | "zhCN" | "zhTW";
     };
