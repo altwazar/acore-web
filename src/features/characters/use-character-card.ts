@@ -1,5 +1,6 @@
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import { fetchCharacterCard } from './api';
+import { isCharacterName } from './model';
 
 // The card of one character, keyed by the name as it was typed: the server
 // matches the name case-insensitively, so /characters/keles and /characters/Keles
@@ -15,5 +16,10 @@ export function characterCardOptions(name: string) {
 }
 
 export function useCharacterCard(name: string) {
-  return useQuery(characterCardOptions(name));
+  return useQuery({
+    ...characterCardOptions(name),
+    // A name that cannot exist is not worth a request the server would answer
+    // with 400; the page says so instead.
+    enabled: isCharacterName(name),
+  });
 }

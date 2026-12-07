@@ -6,8 +6,8 @@ import { LocaleProvider } from './shared/i18n';
 // Plain, human-shareable query strings (?sort=level&race=4) instead of the
 // router's default JSON quoting (?isBot=%22true%22): everything is passed as a
 // bare string and the route's zod schema coerces and validates it.
-const parseSearch = parseSearchWith((value) => value);
-const stringifySearch = stringifySearchWith((value) =>
+export const parseSearch = parseSearchWith((value) => value);
+export const stringifySearch = stringifySearchWith((value) =>
   typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'
     ? String(value)
     : JSON.stringify(value),
