@@ -30,12 +30,18 @@ Frontend поверх acore-api (../acore-api). Список персонаже�
 
 - `make install` — установка зависимостей
 - `make dev` — dev-сервер на http://127.0.0.1:5173, проксирует `/api` на
-  `http://127.0.0.1:8090` (acore-api)
+  `http://127.0.0.1:8090` (acore-api); адрес проксируется переменной
+  `API_PROXY_TARGET` из `.env` (образец — `.env.example`, секреты только там).
+  В бандл переменная не попадает: фронт всегда зовёт относительные `/api/...`
+- `make build` / `make preview` — прод-сборка в `dist/` и её локальный показ
 - `make lint` / `make typecheck` / `make test` / `make test-watch`
 - `make test-e2e` — Playwright (требования ниже)
 - `make api-gen` — перегенерировать `src/shared/api/schema.d.ts` из
   `../acore-api/openapi.yaml` (openapi-typescript). Коммитить вместе с
   изменением контракта.
+- `make record-gifs` — перезаписать гифки README (`docs/img/`); те же
+  требования, что у E2E, плюс `ffmpeg` в PATH. Скрипт —
+  `scripts/record-gifs.ts` (Node ≥ 23 сам стирает типы).
 
 ## Структура
 
@@ -54,6 +60,11 @@ Frontend поверх acore-api (../acore-api). Список персонаже�
   `render-with-router.tsx` — рендер в memory-history роутере поверх
   `routeTree.gen.ts`, нужен компонентам с `Link`
 - `e2e/` — Playwright-спеки
+- `deploy/nginx.conf` — пример продакшн-развёртывания: nginx раздаёт `dist/` с
+  SPA-fallback и проксирует `/api` на acore-api (адрес бэкенда — только здесь,
+  фронт к нему не привязан)
+- `scripts/` — вспомогательные скрипты (`record-gifs.ts` — запись GIF-демок
+  для README, результат в `docs/img/`)
 
 Принципы:
 
