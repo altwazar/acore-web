@@ -1,12 +1,16 @@
-import { createRootRoute, Link, Outlet } from '@tanstack/react-router';
+import { createRootRoute, Link, Outlet, useNavigate } from '@tanstack/react-router';
+import { AccountControls } from '../features/auth/components/AccountControls';
 import { LocaleSwitcher } from '../shared/i18n/LocaleSwitcher';
 import { useLocale } from '../shared/i18n';
 
 export const Route = createRootRoute({ component: RootLayout });
 
-// App chrome: header with app title, navigation and language switcher.
+// App chrome: header with app title, navigation, account block and language
+// switcher. Signed-out visitors see only the title and the switcher — every
+// page behind them belongs to the login.
 function RootLayout() {
   const { ui } = useLocale();
+  const navigate = useNavigate();
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
       <header className="border-b border-slate-800 bg-slate-900">
@@ -21,6 +25,9 @@ function RootLayout() {
             >
               {ui.app.nav.characters}
             </Link>
+            <AccountControls
+              onSignedOut={() => void navigate({ to: '/login', search: {} })}
+            />
             <LocaleSwitcher />
           </nav>
         </div>

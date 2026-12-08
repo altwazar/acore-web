@@ -25,6 +25,10 @@ export function renderWithRouter(ui: ReactNode, { path = '/' }: RenderWithRouter
     parseSearch,
     stringifySearch,
   });
+  // What RouterProvider's Transitioner does: a raw history.push only reaches
+  // the router when something routes it into router.load. Without this, a
+  // component under test could navigate and the router state would sit still.
+  router.history.subscribe((update) => void router.load(update));
   const utils = render(
     <LocaleProvider>
       <QueryClientProvider client={createTestQueryClient()}>

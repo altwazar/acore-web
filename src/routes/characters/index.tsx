@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
+import { requireSession } from '../../features/auth/guard';
 import { CharactersPage } from '../../features/characters/components/CharactersPage';
 import { characterListSearchSchema } from '../../features/characters/model';
 
@@ -10,6 +11,9 @@ import { characterListSearchSchema } from '../../features/characters/model';
 export const Route = createFileRoute('/characters/')({
   validateSearch: (searchParams: Record<string, unknown>) =>
     characterListSearchSchema.parse(searchParams),
+  // Without a live session the list does not exist: the guard bounces to the
+  // login page with this address in ?next=.
+  beforeLoad: ({ location }) => requireSession(location),
   component: CharactersRoute,
 });
 

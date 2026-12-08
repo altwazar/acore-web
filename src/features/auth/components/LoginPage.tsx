@@ -46,37 +46,47 @@ export function LoginPage({ next }: { next?: string }) {
       </h1>
       <p className="mt-1 text-sm text-slate-400">{ui.auth.subtitle}</p>
       <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-4" noValidate>
-        <label className="flex flex-col gap-1 text-sm">
-          <span className="text-slate-300">{ui.auth.username}</span>
+        <div className="flex flex-col gap-1 text-sm">
+          <label htmlFor="login-username" className="text-slate-300">
+            {ui.auth.username}
+          </label>
           <input
+            id="login-username"
             name="username"
             value={username}
             onChange={(event) => setUsername(event.target.value)}
             autoComplete="username"
+            aria-invalid={invalid.username === true}
+            aria-describedby={invalid.username ? 'login-username-error' : undefined}
             className="rounded border border-slate-700 bg-slate-900 px-3 py-2 text-slate-100"
           />
           {invalid.username && (
-            <span role="alert" className="text-red-400">
+            <span id="login-username-error" role="alert" className="text-red-400">
               {ui.auth.badUsername}
             </span>
           )}
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          <span className="text-slate-300">{ui.auth.password}</span>
+        </div>
+        <div className="flex flex-col gap-1 text-sm">
+          <label htmlFor="login-password" className="text-slate-300">
+            {ui.auth.password}
+          </label>
           <input
+            id="login-password"
             name="password"
             type="password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             autoComplete="current-password"
+            aria-invalid={invalid.password === true}
+            aria-describedby={invalid.password ? 'login-password-error' : undefined}
             className="rounded border border-slate-700 bg-slate-900 px-3 py-2 text-slate-100"
           />
           {invalid.password && (
-            <span role="alert" className="text-red-400">
+            <span id="login-password-error" role="alert" className="text-red-400">
               {ui.auth.badPassword}
             </span>
           )}
-        </label>
+        </div>
         {refusal !== null && (
           <p role="alert" className="text-sm text-red-400">
             {refusal}

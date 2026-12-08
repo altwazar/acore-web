@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
+import { requireSession } from '../../features/auth/guard';
 import { CharacterPage } from '../../features/characters/components/CharacterPage';
 import { characterCardSearchSchema, DEFAULT_TAB } from '../../features/characters/model';
 
@@ -8,6 +9,7 @@ import { characterCardSearchSchema, DEFAULT_TAB } from '../../features/character
 export const Route = createFileRoute('/characters/$name')({
   validateSearch: (searchParams: Record<string, unknown>) =>
     characterCardSearchSchema.parse(searchParams),
+  beforeLoad: ({ location }) => requireSession(location),
   component: CharacterRoute,
 });
 

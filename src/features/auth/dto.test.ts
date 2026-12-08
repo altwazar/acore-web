@@ -45,7 +45,8 @@ describe('auth DTO schemas', () => {
 
   it('require every field of a card and the Bearer literal', () => {
     const card = TokenResponseSchema.parse(authToken).data;
-    const { tokenType: _dropped, ...withoutType } = card;
+    const withoutType: Record<string, unknown> = { ...card };
+    delete withoutType.tokenType;
     expect(TokenCardSchema.safeParse(withoutType).success).toBe(false);
     expect(TokenCardSchema.safeParse({ ...card, tokenType: 'Basic' }).success).toBe(false);
   });
