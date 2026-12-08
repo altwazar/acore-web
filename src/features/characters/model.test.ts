@@ -7,15 +7,18 @@ import {
 } from './dto';
 import characterFull from '../../test/fixtures/character-full.json';
 import characterPlain from '../../test/fixtures/character-plain.json';
+import characterGuildLeader from '../../test/fixtures/character-guild-leader.json';
 import characterArenaTeams from '../../test/fixtures/character-arena-teams.json';
 import characterArenaRatings from '../../test/fixtures/character-arena-ratings.json';
 import {
+  activeSpecOf,
   availableTabs,
   botsChoiceToIsBot,
   characterCardSearchSchema,
   characterListSearchSchema,
   DEFAULTS,
   DEFAULT_TAB,
+  dominantTree,
   effectiveOrder,
   effectivePage,
   effectiveSort,
@@ -23,10 +26,13 @@ import {
   hasActiveFilters,
   isBotToBotsChoice,
   isCharacterName,
+  resolveSpec,
   resolveTab,
   searchToApiParams,
   sortBrackets,
+  talentSpecs,
   toggleSort,
+  treeLabel,
   withoutFilters,
   withFilter,
   withPage,
@@ -340,8 +346,22 @@ describe('availableTabs', () => {
 
   it('drops the talents tab when the block holds nothing learned', () => {
     const card = structuredClone(characterFull) as { data: Record<string, unknown> };
-    card.data.talents = { total: 0, trees: [] };
+    card.data.talents = { specs: [] };
     expect(availableTabs(CharacterDetailResponseSchema.parse(card).data)).not.toContain('talents');
+  });
+
+  it('keeps the talents tab for a second build that is open but spent nothing', () => {
+    // The server drops a build without talent rows, so this state arrives as
+    // hasSecondBuild with no block to back it — and the page can say it out loud.
+    const card = structuredClone(characterFull) as { data: Record<string, unknown> };
+    delete card.data.talents;
+    card.data.hasSecondBuild = true;
+    const detail = CharacterDetailResponseSchema.parse(card).data;
+    expect(availableTabs(detail)).toContain('talents');
+    expect(talentSpecs(detail)).toEqual([
+      { spec: 1, points: 0 },
+      { spec: 2, points: 0 },
+    ]);
   });
 });
 
@@ -353,6 +373,90 @@ describe('resolveTab', () => {
   it('shows the overview for a tab the card has no data for', () => {
     expect(resolveTab('arena', ['overview', 'skills'])).toBe(DEFAULT_TAB);
     expect(resolveTab(undefined, ['overview', 'arena'])).toBe(DEFAULT_TAB);
+  });
+});
+
+describe('talent builds', () => {
+  // 2 Tatasia spent her 71 points in one build; 2507 Keles is the only seed
+  // character with the second build open, standing in it.
+  const oneBuild = CharacterDetailResponseSchema.parse(characterFull).data;
+  const twoBuilds = CharacterDetailResponseSchema.parse(characterGuildLeader).data;
+
+  it('knows the active build only when the server named one', () => {
+    expect(activeSpecOf(oneBuild)).toBeUndefined();
+    expect(activeSpecOf(twoBuilds)).toBe(2);
+  });
+
+  it('lists the builds the character can open, in bit order', () => {
+    expect(talentSpecs(oneBuild).map((s) => s.spec)).toEqual([1]);
+    expect(talentSpecs(twoBuilds).map((s) => s.spec)).toEqual([1, 2]);
+    expect(talentSpecs(twoBuilds).map((s) => s.points)).toEqual([28, 13]);
+  });
+
+  it('adds back the open build the server dropped for holding no points', () => {
+    const card = structuredClone(characterGuildLeader) as { data: Record<string, unknown> };
+    card.data.talents = {
+      specs: [{ spec: 1, points: 28, trees: [{ tab: 1, treeName: 'Holy', points: 7 }] }],
+    };
+    const detail = CharacterDetailResponseSchema.parse(card).data;
+    expect(talentSpecs(detail)).toEqual([
+      ...detail.talents!.specs,
+      { spec: 2, points: 0 },
+    ]);
+  });
+
+  it('leaves a closed second build out of the offer entirely', () => {
+    const card = structuredClone(characterGuildLeader) as { data: Record<string, unknown> };
+    card.data.hasSecondBuild = false;
+    delete card.data.activeSpec;
+    const detail = CharacterDetailResponseSchema.parse(card).data;
+    expect(talentSpecs(detail).map((s) => s.spec)).toEqual([1, 2]);
+    // Closed here means the fixture shape, not the server's: the server would
+    // have dropped the second build from specs as well. What must not happen is
+    // inventing a third one or marking anything active.
+    expect(activeSpecOf(detail)).toBeUndefined();
+  });
+
+  it('shows the active build by default and keeps a choice that still exists', () => {
+    const specs = talentSpecs(twoBuilds);
+    expect(resolveSpec(null, specs, 2)).toEqual({ spec: 2, active: 2, switchable: true });
+    expect(resolveSpec(1, specs, 2).spec).toBe(1);
+  });
+
+  it('falls back when the remembered build is not on offer', () => {
+    const one = talentSpecs(oneBuild);
+    expect(resolveSpec(2, one, undefined)).toEqual({ spec: 1, active: undefined, switchable: false });
+    // Nothing on offer at all: no build to show, and no switcher to draw.
+    expect(resolveSpec(null, [], undefined)).toEqual({
+      spec: 1,
+      active: undefined,
+      switchable: false,
+    });
+  });
+
+  it('names the specialization by the tree the build spent most points in', () => {
+    const [first, second] = talentSpecs(twoBuilds);
+    expect(dominantTree(first!)?.treeName).toBe('Retribution'); // 7/5/16
+    expect(dominantTree(second!)?.treeName).toBe('Holy'); // 10/2/1
+    expect(dominantTree(talentSpecs(oneBuild)[0]!)?.treeName).toBe('Protection'); // 53/18
+  });
+
+  it('breaks a tie toward the earlier tree and shows an unnamed tree as a number', () => {
+    const spec = {
+      spec: 1 as const,
+      points: 8,
+      trees: [
+        { tab: 3, points: 4 },
+        { tab: 2, treeName: 'Frost', points: 4 },
+      ],
+    };
+    expect(dominantTree(spec)?.tab).toBe(2);
+    expect(treeLabel(dominantTree(spec)!)).toBe('Frost');
+    expect(treeLabel({ tab: 3, points: 4 })).toBe('3');
+  });
+
+  it('has no specialization for a build without trees', () => {
+    expect(dominantTree({ spec: 2, points: 0 })).toBeUndefined();
   });
 });
 

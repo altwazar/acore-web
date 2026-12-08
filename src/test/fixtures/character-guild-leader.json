@@ -313,20 +313,53 @@
             }
         ],
         "talents": {
-            "total": 9,
-            "trees": [
+            "specs": [
                 {
-                    "tab": 1,
-                    "treeName": "Protection",
-                    "spells": 1
+                    "spec": 1,
+                    "points": 28,
+                    "trees": [
+                        {
+                            "tab": 0,
+                            "treeName": "Holy",
+                            "points": 7
+                        },
+                        {
+                            "tab": 1,
+                            "treeName": "Protection",
+                            "points": 5
+                        },
+                        {
+                            "tab": 2,
+                            "treeName": "Retribution",
+                            "points": 16
+                        }
+                    ]
                 },
                 {
-                    "tab": 2,
-                    "treeName": "Retribution",
-                    "spells": 8
+                    "spec": 2,
+                    "points": 13,
+                    "trees": [
+                        {
+                            "tab": 0,
+                            "treeName": "Holy",
+                            "points": 10
+                        },
+                        {
+                            "tab": 1,
+                            "treeName": "Protection",
+                            "points": 2
+                        },
+                        {
+                            "tab": 2,
+                            "treeName": "Retribution",
+                            "points": 1
+                        }
+                    ]
                 }
             ]
         },
+        "hasSecondBuild": true,
+        "activeSpec": 2,
         "isBot": false
     }
 }

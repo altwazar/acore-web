@@ -1,7 +1,15 @@
 import { Link } from '@tanstack/react-router';
 import { ApiError } from '../../../shared/api/problem';
 import { useLocale } from '../../../shared/i18n';
-import { isCharacterName, resolveTab, availableTabs, type CharacterCardSearch, type CharacterTab } from '../model';
+import {
+  isCharacterName,
+  resolveTab,
+  availableTabs,
+  activeSpecOf,
+  talentSpecs,
+  type CharacterCardSearch,
+  type CharacterTab,
+} from '../model';
 import { useCharacterCard } from '../use-character-card';
 import { CharacterArenaPanel } from './CharacterArenaPanel';
 import { CharacterHeader } from './CharacterHeader';
@@ -114,9 +122,10 @@ export function CharacterPage({ name, search, onTabChange }: CharacterPageProps)
             {active === 'arena' && detail.arena ? (
               <CharacterArenaPanel arena={detail.arena} labels={ui.character.arena} locale={locale} />
             ) : null}
-            {active === 'talents' && detail.talents ? (
+            {active === 'talents' ? (
               <CharacterTalentsPanel
-                talents={detail.talents}
+                specs={talentSpecs(detail)}
+                active={activeSpecOf(detail)}
                 labels={ui.character.talents}
                 locale={locale}
               />

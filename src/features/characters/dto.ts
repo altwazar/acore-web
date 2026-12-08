@@ -111,15 +111,33 @@ export const CharacterSkillSchema = z.object({
   max: z.number(),
 });
 
+// The two talent groups a character may own. The bit of character_talent.specMask
+// is their only stable id: the database holds no build names, and the API says so
+// (acore-api discovery/endpoint/api/v1/characters/03-spec.sql), so the frontend
+// never invents one — it labels a build by the bit and names a specialization by
+// the tree that build spent most points in.
+export const TALENT_SPEC_BITS = [1, 2] as const;
+const specBit = z.union([z.literal(TALENT_SPEC_BITS[0]), z.literal(TALENT_SPEC_BITS[1])]);
+export type TalentSpecBit = z.infer<typeof specBit>;
+
 export const TalentTreeSchema = z.object({
   tab: z.number(),
   treeName: z.string().optional(),
-  spells: z.number(),
+  // Points, not spells: the answer sums aowow_talents.rank, so a talent bought
+  // twice weighs twice.
+  points: z.number(),
+});
+
+export const TalentSpecSchema = z.object({
+  spec: specBit,
+  points: z.number(),
+  // A tree the build spent no point in is dropped, and a build without trees is
+  // dropped whole — so a build here always has something to show.
+  trees: z.array(TalentTreeSchema).optional(),
 });
 
 export const TalentsSummarySchema = z.object({
-  total: z.number(),
-  trees: z.array(TalentTreeSchema).optional(),
+  specs: z.array(TalentSpecSchema),
 });
 
 // The card. A block is absent when there are no rows for it (guild, achievements,
@@ -151,6 +169,10 @@ export const CharacterDetailSchema = z.object({
   // Skills are never empty: even a level-1 character holds weapon and language rows.
   skills: z.array(CharacterSkillSchema),
   talents: TalentsSummarySchema.optional(),
+  hasSecondBuild: z.boolean(),
+  // Only answered when the second build is open at all: with one build the value
+  // would be 1 for every character on the server and say nothing about this one.
+  activeSpec: specBit.optional(),
   isBot: z.boolean(),
   botType: z.number().optional(),
   botTypeName: z.enum(['Unassigned', 'RNDbot', 'AddClass']).optional(),
@@ -176,6 +198,7 @@ export type BracketRating = z.infer<typeof BracketRatingSchema>;
 export type ArenaCard = z.infer<typeof ArenaCardSchema>;
 export type CharacterSkill = z.infer<typeof CharacterSkillSchema>;
 export type TalentTree = z.infer<typeof TalentTreeSchema>;
+export type TalentSpec = z.infer<typeof TalentSpecSchema>;
 export type TalentsSummary = z.infer<typeof TalentsSummarySchema>;
 export type CharacterDetail = z.infer<typeof CharacterDetailSchema>;
 export type CharacterDetailResponse = z.infer<typeof CharacterDetailResponseSchema>;

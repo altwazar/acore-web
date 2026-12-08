@@ -101,9 +101,13 @@ export const ruRU = {
       maxMmr: 'Лучший MMR',
     },
     talents: {
-      total: 'Изучено талантов',
+      builds: 'Сборки талантов',
+      build: 'Сборка {n}',
+      active: 'активная',
+      spec: 'Специализация',
       tree: 'Ветка',
-      spells: 'Заклинаний',
+      points: 'Очки',
+      open: 'Сборка открыта, но очки в неё не потрачены',
     },
     skills: {
       name: 'Навык',

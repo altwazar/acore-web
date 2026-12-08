@@ -2,9 +2,13 @@ import { z } from 'zod';
 import {
   ARENA_BRACKETS,
   SKILL_CATEGORIES,
+  TALENT_SPEC_BITS,
   type BracketRating,
   type CharacterDetail,
   type CharacterSkill,
+  type TalentSpec,
+  type TalentSpecBit,
+  type TalentTree,
 } from './dto';
 
 // TanStack's search parsing JSON-parses every URL value, so `?isBot=false`
@@ -198,10 +202,10 @@ function tabHasData(tab: CharacterTab, detail: CharacterDetail): boolean {
       );
     }
     case 'talents':
-      return (
-        detail.talents !== undefined &&
-        (detail.talents.total > 0 || (detail.talents.trees?.length ?? 0) > 0)
-      );
+      // The talents block is absent when the character holds no talent row, but
+      // hasSecondBuild is a column of its own: the second build can be unlocked
+      // while nothing anywhere was spent, and that is something the panel can say.
+      return (detail.talents?.specs.length ?? 0) > 0 || detail.hasSecondBuild;
     case 'skills':
       return detail.skills.length > 0;
   }
@@ -217,6 +221,89 @@ export function availableTabs(detail: CharacterDetail): CharacterTab[] {
 // else's address bar under them.
 export function resolveTab(tab: CharacterTab | undefined, available: CharacterTab[]): CharacterTab {
   return tab !== undefined && available.includes(tab) ? tab : DEFAULT_TAB;
+}
+
+// --- Talents: which builds exist, and what the page calls them ---------------
+
+// The build the character is standing in. The server leaves the field out when
+// the second build is not unlocked — with a single build "active" would be 1 for
+// everybody and say nothing about this one — so the page marks the active build
+// only when the server named one.
+export function activeSpecOf(detail: CharacterDetail): TalentSpecBit | undefined {
+  return detail.activeSpec;
+}
+
+/**
+ * Builds to offer, in bit order (the order of specMask), whether or not the
+ * answer carries numbers for them. A build that spent no point anywhere is
+ * dropped from the answer, so an unlocked second build has to be added back:
+ * showing it empty and saying so is the character's state, not a gap. A build
+ * the character cannot open is never offered, and that is what `hasSecondBuild`
+ * says.
+ */
+export function talentSpecs(detail: CharacterDetail): TalentSpec[] {
+  const returned = detail.talents?.specs ?? [];
+  if (!detail.hasSecondBuild) return returned;
+  return TALENT_SPEC_BITS.map(
+    (bit) => returned.find((s) => s.spec === bit) ?? { spec: bit, points: 0 },
+  );
+}
+
+export type SpecChoice = {
+  /** The build to show. */
+  spec: TalentSpecBit;
+  /** The build the character stands in, when the server named one. */
+  active: TalentSpecBit | undefined;
+  /** Whether a switcher earns its place: two builds to choose between. */
+  switchable: boolean;
+};
+
+/**
+ * Which build to show: the remembered choice while it exists, otherwise the
+ * active one, otherwise the only one there is. Computed from the data on every
+ * render, so a choice that stopped matching (refetch, another character) falls
+ * back instead of showing a build that is not there.
+ */
+export function resolveSpec(
+  selected: TalentSpecBit | null,
+  specs: TalentSpec[],
+  active: TalentSpecBit | undefined,
+): SpecChoice {
+  const chosen =
+    specs.find((s) => s.spec === selected) ?? specs.find((s) => s.spec === active);
+  return {
+    spec: chosen?.spec ?? specs[0]?.spec ?? TALENT_SPEC_BITS[0],
+    active,
+    switchable: specs.length > 1,
+  };
+}
+
+/**
+ * Specialization of a build: the tree it spent the most points in, ties to the
+ * earlier tree (lower tab — the order the rows are rendered in). The database
+ * keeps no build names, and the backend's own note (acore-api
+ * discovery/endpoint/api/v1/characters/03-spec.sql) says points alone disagree
+ * with the class' real spec marker often enough that a spec name should not be
+ * stated as a fact; the page therefore calls it a specialization of the build,
+ * not the build. A build without trees has none to name.
+ */
+export function dominantTree(spec: TalentSpec): TalentTree | undefined {
+  let best: TalentTree | undefined;
+  for (const tree of spec.trees ?? []) {
+    if (
+      !best ||
+      tree.points > best.points ||
+      (tree.points === best.points && tree.tab < best.tab)
+    ) {
+      best = tree;
+    }
+  }
+  return best;
+}
+
+/** Name of a tree from the dictionary; an unknown code is shown as its number. */
+export function treeLabel(tree: TalentTree): string {
+  return tree.treeName ?? String(tree.tab);
 }
 
 // Skills arrive in the order of the skill ids, which interleaves the categories,

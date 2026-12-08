@@ -227,25 +227,31 @@
             }
         ],
         "talents": {
-            "total": 26,
-            "trees": [
+            "specs": [
                 {
-                    "tab": 0,
-                    "treeName": "Affliction",
-                    "spells": 2
-                },
-                {
-                    "tab": 1,
-                    "treeName": "Demonology",
-                    "spells": 2
-                },
-                {
-                    "tab": 2,
-                    "treeName": "Destruction",
-                    "spells": 22
+                    "spec": 1,
+                    "points": 71,
+                    "trees": [
+                        {
+                            "tab": 0,
+                            "treeName": "Affliction",
+                            "points": 5
+                        },
+                        {
+                            "tab": 1,
+                            "treeName": "Demonology",
+                            "points": 5
+                        },
+                        {
+                            "tab": 2,
+                            "treeName": "Destruction",
+                            "points": 61
+                        }
+                    ]
                 }
             ]
         },
+        "hasSecondBuild": false,
         "isBot": true,
         "botType": 1,
         "botTypeName": "RNDbot"

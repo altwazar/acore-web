@@ -209,6 +209,7 @@
                 "max": 275
             }
         ],
+        "hasSecondBuild": false,
         "isBot": true,
         "botType": 2,
         "botTypeName": "AddClass"

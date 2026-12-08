@@ -208,7 +208,8 @@ export interface paths {
          *     и языков.
          *     Имена блоков (`raceName`, `skillName`, `categoryName`, `bracket`, `treeName`,
          *     `botTypeName`) берутся из словарей Go (`internal/catalog`), не из текстов `aowow`:
-         *     из справочника `aowow` читаются только числа — `points` ачивок и `tab` талантов.
+         *     из справочника `aowow` читаются только числа — `points` ачивок и `tab` и `rank`
+         *     талантов (цена таланта в очках).
          *     Неизвестный код остаётся в ответе кодом без имени.
          *     `?locale=` на карточку не влияет: у словарей одна варианта текста, переводов этих
          *     строк серверная база для карточки не содержит.
@@ -642,8 +643,24 @@ export interface components {
              *     потому что его нет и в базе
              */
             skills: components["schemas"]["CharacterSkill"][];
-            /** @description отсутствует, если таланты не изучены */
+            /** @description отсутствует, если у персонажа нет ни одной строки character_talent */
             talents?: components["schemas"]["TalentsSummary"];
+            /**
+             * @description characters.talentGroupsCount > 1 — открыта ли у персонажа вторая сборка вообще.
+             *     Поле есть у каждого персонажа, false — тоже ответ. Оно не зависит от блока
+             *     `talents`: колонки characters есть и у того, кто не изучил ни одного таланта
+             */
+            hasSecondBuild: boolean;
+            /**
+             * @description сборка, в которой персонаж стоит сейчас, в той же нумерации, что
+             *     `talents.specs[].spec` (бит маски: 1 — первая сборка, 2 — вторая); это
+             *     characters.activeTalentGroup + 1. Отсутствует, если вторая сборка не открыта:
+             *     при одной сборке ответ одинаков у всех персонажей сервера и ничего не говорит
+             *     о персонаже. Открытая вторая сборка может не содержать очков — тогда `specs`
+             *     короче, чем позволяет это поле
+             * @enum {integer}
+             */
+            activeSpec?: 1 | 2;
             /** @description аккаунт `LIKE 'rndbot%'`; имя персонажа на роль бота не влияет */
             isBot: boolean;
             /**
@@ -752,13 +769,29 @@ export interface components {
             max: number;
         };
         /**
-         * @description разбивка по веткам, детальное содержание веток — следующий этап. total считает все
-         *     строки character_talent, включая те, которых нет в aowow_talents, поэтому он может
-         *     быть больше суммы деревьев
+         * @description сборки персонажа и очки, которые каждая потратила в своих ветках; детальное
+         *     содержание веток — следующий этап. Очки берутся из `aowow_talents.rank` строк
+         *     character_talent и делятся по битам `specMask`, поэтому персонаж с двумя сборками
+         *     показывает обе; непотраченные очки не отдаются — на этой базе у всех одна сборка,
+         *     и делить остаток между двумя не по чему
          */
         TalentsSummary: {
-            /** @description сколько различных талантов изучено */
-            total: number;
+            specs: components["schemas"]["TalentSpec"][];
+        };
+        /**
+         * @description одна сборка (talent group). spec — бит поля character_talent.specMask: 1 у первой,
+         *     2 у второй. Имен сборок в базе нет, а character_action нумерует их от 0, поэтому
+         *     бит и есть единственный устойчивый идентификатор. Ветка, в которой сборка не
+         *     потратила ни очка, из списка убрана; сборка без деревьев убрана целиком
+         */
+        TalentSpec: {
+            /**
+             * @description бит specMask — 1 первая сборка, 2 вторая
+             * @enum {integer}
+             */
+            spec: 1 | 2;
+            /** @description сумма aowow_talents.rank строк этой сборки, то есть потраченные очки */
+            points: number;
             trees?: components["schemas"]["TalentTree"][];
         };
         TalentTree: {
@@ -769,8 +802,8 @@ export interface components {
             tab: number;
             /** @description имя ветки (Arms, Protection, ...); отсутствует при незнакомой паре */
             treeName?: string;
-            /** @description сколько различных заклинаний этой ветки знает персонаж */
-            spells: number;
+            /** @description очки, которые эта сборка потратила в этой ветке */
+            points: number;
         };
         ListMeta: {
             page: number;

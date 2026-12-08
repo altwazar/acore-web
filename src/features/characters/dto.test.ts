@@ -27,6 +27,7 @@ import {
   type ListMeta,
   type PvPCounters,
   type TalentsSummary,
+  type TalentSpec,
   type TalentTree,
 } from './dto';
 
@@ -88,6 +89,7 @@ describe('character card DTO types', () => {
     expectTypeOf<BracketRating>().toEqualTypeOf<components['schemas']['BracketRating']>();
     expectTypeOf<CharacterSkill>().toEqualTypeOf<components['schemas']['CharacterSkill']>();
     expectTypeOf<TalentsSummary>().toEqualTypeOf<components['schemas']['TalentsSummary']>();
+    expectTypeOf<TalentSpec>().toEqualTypeOf<components['schemas']['TalentSpec']>();
     expectTypeOf<TalentTree>().toEqualTypeOf<components['schemas']['TalentTree']>();
   });
 
@@ -124,7 +126,12 @@ describe('character card DTO schemas', () => {
     expect(parsed.data.achievements).toEqual({ count: 31, points: 305 });
     expect(parsed.data.arena?.teams).toHaveLength(1);
     expect(parsed.data.arena?.brackets).toHaveLength(1);
-    expect(parsed.data.talents?.trees).toHaveLength(2);
+    // One build: no second build, so no activeSpec either — the server keeps the
+    // field out when there is nothing to choose between.
+    expect(parsed.data.hasSecondBuild).toBe(false);
+    expect(parsed.data.activeSpec).toBeUndefined();
+    expect(parsed.data.talents?.specs).toHaveLength(1);
+    expect(parsed.data.talents?.specs[0]?.trees).toHaveLength(2);
     expect(parsed.data.botType).toBe(1);
     expect(parsed.data.botTypeName).toBe('RNDbot');
     expect(parsed.data.skills.length).toBeGreaterThan(0);
@@ -151,6 +158,21 @@ describe('character card DTO schemas', () => {
     });
     expect(leader.botType).toBeUndefined(); // a player account has no bot-type row
     expect(Object.keys(leader)).not.toContain('arena');
+  });
+
+  it('read the two builds of the only seed character that unlocked the second', () => {
+    const leader = CharacterDetailResponseSchema.parse(characterGuildLeader).data;
+    expect(leader.hasSecondBuild).toBe(true);
+    expect(leader.activeSpec).toBe(2);
+    expect(leader.talents?.specs.map((spec) => spec.spec)).toEqual([1, 2]);
+    expect(leader.talents?.specs.map((spec) => spec.points)).toEqual([28, 13]);
+  });
+
+  it('refuse a build bit outside the specMask bits', () => {
+    // The contract closes the enum to 1 and 2; anything else is not this column.
+    const card = structuredClone(characterGuildLeader) as { data: Record<string, unknown> };
+    (card.data.talents as { specs: Array<Record<string, unknown>> }).specs[0]!.spec = 3;
+    expect(CharacterDetailResponseSchema.safeParse(card).success).toBe(false);
   });
 
   it('read the bot type of a bot account', () => {
@@ -203,7 +225,15 @@ describe('character card DTO schemas', () => {
   });
 
   it('require the blocks that are never dropped', () => {
-    for (const key of ['pvp', 'skills', 'creationDate', 'online', 'lastSeenAt', 'moneyCopper']) {
+    for (const key of [
+      'pvp',
+      'skills',
+      'creationDate',
+      'online',
+      'lastSeenAt',
+      'moneyCopper',
+      'hasSecondBuild',
+    ]) {
       const card = structuredClone(characterFull) as { data: Record<string, unknown> };
       delete card.data[key];
       expect(CharacterDetailResponseSchema.safeParse(card).success).toBe(false);

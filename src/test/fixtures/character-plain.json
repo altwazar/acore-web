@@ -141,6 +141,7 @@
                 "max": 5
             }
         ],
+        "hasSecondBuild": false,
         "isBot": false
     }
 }

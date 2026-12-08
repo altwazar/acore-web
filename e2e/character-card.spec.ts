@@ -5,12 +5,15 @@ import { expect, test, type Page } from '@playwright/test';
 //   Tatasia (id 2)  — level 80 Female BloodElf Paladin of the Horde, bot (RNDbot),
 //                     guild Brotherhood of Twilight, rank Veteran, 20497012 copper,
 //                     312600 s of play time, 35229 honor, 31 achievements / 305 points,
-//                     talents Protection 21 + Retribution 7, 38 skills;
+//                     71 talent points in one build (Protection 53, Retribution 18),
+//                     38 skills;
 //   Zanlatha (346)  — 3 arena teams (captain of Azeroth Athletes and Victorious)
 //                     and personal ratings of all three brackets;
 //   Auction (2501)  — level 1, no guild, no arena, no talents, no achievements,
 //                     0 copper and 0 seconds of play time;
-//   Keles (2507)    — guild master of Restless Fools.
+//   Keles (2507)    — guild master of Restless Fools, and the only seed character
+//                     with the second talent build open: he stands in it (13 points,
+//                     Holy 10), while build 1 holds 28 (Retribution 16).
 // The lookup by name ignores case, a name that is not one to twelve Latin letters is
 // a 400, and a well-formed name that is absent is a 404 whose problem document the
 // page replaces with its own message (the server writes the detail in Russian).
@@ -116,11 +119,37 @@ test('the arena panel shows the teams and the personal ratings', async ({ page }
   await expect(page.getByRole('row', { name: /^3v3/ }).last()).toContainText('1,500');
 });
 
-test('the talents panel shows the total and every tree', async ({ page }) => {
+test('the talents panel of a one-build character names its specialization', async ({ page }) => {
   await page.goto('/characters/Tatasia?tab=talents');
-  await expect(page.getByText('Talents learned')).toBeVisible();
-  await expect(page.getByRole('row', { name: /Protection/ })).toContainText('21');
-  await expect(page.getByRole('row', { name: /Retribution/ })).toContainText('7');
+  // Nothing to switch between: no build buttons at all.
+  await expect(page.getByRole('button', { name: /^Build/ })).toHaveCount(0);
+  await expect(page.getByText('Build 1 · 71 Points')).toBeVisible();
+  await expect(page.getByRole('row', { name: /Protection/ })).toContainText('53');
+  await expect(page.getByRole('row', { name: /Retribution/ })).toContainText('18');
+  // The tree the build spent most points in — the only spec name the page can give.
+  await expect(page.getByText('Specialization').locator('xpath=following-sibling::dd')).toHaveText(
+    'Protection',
+  );
+});
+
+test('the talents panel switches between the two builds of Keles', async ({ page }) => {
+  await page.goto('/characters/Keles?tab=talents');
+  // He stands in build 2: it opens by default and is marked active.
+  await expect(page.getByRole('button', { name: /Build 2/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByText('Build 2 · 13 Points')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Build 1/ })).not.toContainText('active');
+  await expect(page.getByText('Specialization').locator('xpath=following-sibling::dd')).toHaveText(
+    'Holy',
+  );
+
+  await page.getByRole('button', { name: /Build 1/ }).click();
+  await expect(page.getByText('Build 1 · 28 Points')).toBeVisible();
+  await expect(page.getByRole('row', { name: /Retribution/ })).toContainText('16');
+  await expect(page.getByText('Specialization').locator('xpath=following-sibling::dd')).toHaveText(
+    'Retribution',
+  );
+  // The switcher is the page's own state: it never touches the URL.
+  await expect(page).toHaveURL('/characters/Keles?tab=talents');
 });
 
 test('the skills panel groups the rows under the categories of the answer', async ({ page }) => {

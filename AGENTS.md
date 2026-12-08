@@ -104,6 +104,16 @@ Frontend поверх acore-api (../acore-api). Список персонаже�
   при любой `?locale=`.
 - Идентичность и гильдия — в шапке над вкладками; значения (кроме фракции) — ссылки
   в список с фильтром: `?race=`, `?class=`, `?gender=`, `?guildName=<точное имя>`.
+- Таланты: `talents.specs[]` — сборки, бит `specMask` (`spec: 1|2`) — их единственный
+  id, названий сборок в базе нет, поэтому подписи «Сборка 1/2» — наши. `points` —
+  сумма рангов талантов, а не число заклинаний. Вкладка есть и когда `talents`
+  нет, но `hasSecondBuild: true` — пустая вторая сборка показывается с нулём очков
+  и подписью `talents.open` (`talentSpecs` доставляет её в model.ts). Переключение
+  сборок — локальный `useState` панели, в URL не идёт; дефолт — активная
+  (`activeSpec`, которого нет у односборочных). «Специализация» (`talents.spec`) —
+  ветка с наибольшим числом очков активной показываемой сборки, это вывод фронта,
+  а не факт бэка (см. acore-api discovery/…/03-spec.sql); у сборки без веток
+  строки нет.
 - Коды внешнего вида (`skin`, `face`, `hairStyle`, `hairColor`, `facialStyle`) в
   DTO есть, на экран не выводятся: словаря названий у бэка нет, выдумывать его на
   фронте нечего. Тот же приём у неизвестных словарю `bracket`, `treeName`,
@@ -146,9 +156,13 @@ Frontend поверх acore-api (../acore-api). Список персонаже�
 - Факты карточек (`GET /api/v1/characters/by-name/{name}`, спека
   `e2e/character-card.spec.ts`): `Tatasia` — 4 вкладки, `2049 gold 70 silver 12
   copper`, `3 d 14 h 50 m`, 35 229 чести, 31/305 достижений, гильдия
-  `Brotherhood of Twilight` ранга `Veteran`, треи `Protection` 21 и `Retribution`
-  7; `Auction` — только `Overview` и `Навыки`, `0 copper`; `Keles` — `Guild Master`
-  с меткой `leader`; `Zanlatha` — 3 арена-тима (2 с меткой `captain`) и личные
+  `Brotherhood of Twilight` ранга `Veteran`, одна сборка талантов на 71 очко
+  (`Protection` 53, `Retribution` 18, специализация `Protection`); `Auction` —
+  только `Overview` и `Навыки`, `0 copper`; `Keles` — `Guild Master`
+  с меткой `leader` и вторая сборка талантов открыта (`activeSpec: 2`): по
+  умолчанию вкладка показывает сборку 2 (13 очков, `Holy` 10), переключение на
+  сборку 1 даёт 28 очков и `Retribution` 16; `Zanlatha` — 3 арена-тима (2 с меткой
+  `captain`) и личные
   рейтинги по всем брекетам; `Nosuchchar` — `404`, своей подписью
   `character.notFound`; `Adnin2` — не ходит на API и даёт `character.invalidName`.
   Кросс-ссылки из карточки в список: `class=2` — 8, `race=10` — 15,

@@ -109,9 +109,16 @@ export const enUS = {
       maxMmr: 'Best MMR',
     },
     talents: {
-      total: 'Talents learned',
+      // {n} is the specMask bit — the only id a build has, the database keeps no
+      // build names (acore-api discovery/endpoint/api/v1/characters/03-spec.sql).
+      builds: 'Talent builds',
+      build: 'Build {n}',
+      active: 'active',
+      spec: 'Specialization',
       tree: 'Tree',
-      spells: 'Spells',
+      points: 'Points',
+      // A build the server reports as open but with no talent rows anywhere.
+      open: 'The build is open, but no points were spent in it',
     },
     skills: {
       name: 'Skill',

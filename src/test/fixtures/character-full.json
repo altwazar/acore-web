@@ -365,20 +365,26 @@
             }
         ],
         "talents": {
-            "total": 28,
-            "trees": [
+            "specs": [
                 {
-                    "tab": 1,
-                    "treeName": "Protection",
-                    "spells": 21
-                },
-                {
-                    "tab": 2,
-                    "treeName": "Retribution",
-                    "spells": 7
+                    "spec": 1,
+                    "points": 71,
+                    "trees": [
+                        {
+                            "tab": 1,
+                            "treeName": "Protection",
+                            "points": 53
+                        },
+                        {
+                            "tab": 2,
+                            "treeName": "Retribution",
+                            "points": 18
+                        }
+                    ]
                 }
             ]
         },
+        "hasSecondBuild": false,
         "isBot": true,
         "botType": 1,
         "botTypeName": "RNDbot"
