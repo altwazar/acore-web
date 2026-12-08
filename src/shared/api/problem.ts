@@ -15,11 +15,15 @@ export type Problem = z.infer<typeof ProblemSchema>;
 export class ApiError extends Error {
   readonly status: number;
   readonly problem: Problem;
+  // `Retry-After` in seconds, when the server sent one (the login throttle
+  // answers 429 with it); undefined otherwise.
+  readonly retryAfterSeconds?: number;
 
-  constructor(status: number, problem: Problem) {
+  constructor(status: number, problem: Problem, retryAfterSeconds?: number) {
     super(problem.detail ?? problem.title);
     this.name = 'ApiError';
     this.status = status;
     this.problem = problem;
+    this.retryAfterSeconds = retryAfterSeconds;
   }
 }

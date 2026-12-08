@@ -6,15 +6,15 @@ import charactersAll from '../../test/fixtures/characters-all.json';
 import charactersEmpty from '../../test/fixtures/characters-empty.json';
 import problem400 from '../../test/fixtures/problem-400.json';
 import { server } from '../../test/server';
-import { apiGet, TransportError } from './client';
+import { apiRequest, TransportError } from './client';
 import { ApiError } from './problem';
 
 const CHARACTERS = '/api/v1/characters';
 
-describe('apiGet', () => {
+describe('apiRequest', () => {
   it('unwraps a successful envelope and validates it against the schema', async () => {
     server.use(http.get(CHARACTERS, () => HttpResponse.json(charactersAll)));
-    const list = await apiGet(CHARACTERS, CharacterListSchema);
+    const list = await apiRequest(CHARACTERS, CharacterListSchema);
     expect(list.meta).toEqual({
       page: 1,
       perPage: 100,
@@ -29,7 +29,7 @@ describe('apiGet', () => {
 
   it('parses an empty filtered list', async () => {
     server.use(http.get(CHARACTERS, () => HttpResponse.json(charactersEmpty)));
-    const list = await apiGet(CHARACTERS, CharacterListSchema);
+    const list = await apiRequest(CHARACTERS, CharacterListSchema);
     expect(list.data).toEqual([]);
     expect(list.meta.total).toBe(0);
   });
@@ -45,7 +45,7 @@ describe('apiGet', () => {
           }),
       ),
     );
-    await expect(apiGet(CHARACTERS, CharacterListSchema)).rejects.toSatisfy((err: unknown) => {
+    await expect(apiRequest(CHARACTERS, CharacterListSchema)).rejects.toSatisfy((err: unknown) => {
       expect(err).toBeInstanceOf(ApiError);
       const apiErr = err as ApiError;
       expect(apiErr.status).toBe(400);
@@ -66,7 +66,7 @@ describe('apiGet', () => {
           }),
       ),
     );
-    const err = await apiGet(CHARACTERS, CharacterListSchema).catch((e: unknown) => e);
+    const err = await apiRequest(CHARACTERS, CharacterListSchema).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(ApiError);
     const apiErr = err as ApiError;
     expect(apiErr.status).toBe(502);
@@ -75,20 +75,73 @@ describe('apiGet', () => {
 
   it('wraps a failed transport into TransportError', async () => {
     server.use(http.get(CHARACTERS, () => HttpResponse.error()));
-    await expect(apiGet(CHARACTERS, CharacterListSchema)).rejects.toBeInstanceOf(TransportError);
+    await expect(apiRequest(CHARACTERS, CharacterListSchema)).rejects.toBeInstanceOf(TransportError);
   });
 
   it('surfaces contract drift as a ZodError', async () => {
     server.use(http.get(CHARACTERS, () => HttpResponse.json({ data: [], meta: { page: 1 } })));
-    await expect(apiGet(CHARACTERS, CharacterListSchema)).rejects.toBeInstanceOf(z.ZodError);
+    await expect(apiRequest(CHARACTERS, CharacterListSchema)).rejects.toBeInstanceOf(z.ZodError);
   });
 
   it('re-throws AbortError untouched when the caller aborts', async () => {
     server.use(http.get(CHARACTERS, () => HttpResponse.json(charactersAll)));
     const controller = new AbortController();
     controller.abort();
-    await expect(apiGet(CHARACTERS, CharacterListSchema, { signal: controller.signal })).rejects.toSatisfy(
-      (err: unknown) => err instanceof Error && err.name === 'AbortError',
+    await expect(
+      apiRequest(CHARACTERS, CharacterListSchema, { signal: controller.signal }),
+    ).rejects.toSatisfy((err: unknown) => err instanceof Error && err.name === 'AbortError');
+  });
+
+  it('sends a POST body as JSON and extra headers as given', async () => {
+    const schema = z.object({ echoed: z.unknown() });
+    server.use(
+      http.post('/api/echo', async ({ request }) =>
+        HttpResponse.json({
+          echoed: {
+            contentType: request.headers.get('content-type'),
+            authorization: request.headers.get('authorization'),
+            body: await request.json(),
+          },
+        }),
+      ),
     );
+    const sent = await apiRequest('/api/echo', schema, {
+      method: 'POST',
+      body: { username: 'TESTUSER', password: 'passuser' },
+      headers: { authorization: 'Bearer t0ken' },
+    });
+    expect(sent.echoed).toEqual({
+      contentType: 'application/json',
+      authorization: 'Bearer t0ken',
+      body: { username: 'TESTUSER', password: 'passuser' },
+    });
+  });
+
+  it('carries Retry-After of a failure as whole seconds', async () => {
+    server.use(
+      http.get(CHARACTERS, () =>
+        new HttpResponse(JSON.stringify(problem400), {
+          status: 429,
+          headers: { 'content-type': 'application/problem+json', 'retry-after': '42' },
+        }),
+      ),
+    );
+    const err = await apiRequest(CHARACTERS, CharacterListSchema).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ApiError);
+    expect((err as ApiError).status).toBe(429);
+    expect((err as ApiError).retryAfterSeconds).toBe(42);
+  });
+
+  it('leaves Retry-After unknown when it is not a number of seconds', async () => {
+    server.use(
+      http.get(CHARACTERS, () =>
+        new HttpResponse(JSON.stringify(problem400), {
+          status: 429,
+          headers: { 'content-type': 'application/problem+json', 'retry-after': 'Wed, 21 Oct 2026 07:28:00 GMT' },
+        }),
+      ),
+    );
+    const err = await apiRequest(CHARACTERS, CharacterListSchema).catch((e: unknown) => e);
+    expect((err as ApiError).retryAfterSeconds).toBeUndefined();
   });
 });
