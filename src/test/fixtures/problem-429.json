@@ -1,0 +1,1 @@
+{"type":"about:blank","title":"Too Many Requests","status":429,"detail":"Too many sign-in attempts, try again later","instance":"/api/v1/auth/token"}

@@ -87,6 +87,117 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * токен доступа по логину и паролю игрового аккаунта
+         * @description Открытый маршрут — он и выдаёт токен. Пары имя/пароль проверяются по
+         *     `acore_auth.account`: имя ищется без учёта регистра (колонка `utf8mb4_unicode_ci`),
+         *     пароль пересчётом SRP6-верификатора — `verifier = g^x mod N`, где
+         *     `x = H(salt | H(upper(name) | ":" | upper(password)))` и H — SHA1. Ни пароля, ни его
+         *     обратимой формы в базе нет (discovery/endpoint/api/v1/auth/README.md).
+         *
+         *     Порядок проверок: бан адреса → пароль → блокировка аккаунта → признак бота → бан
+         *     аккаунта. Ответы про блокировку, бан и бота звучат только после верного пароля, чтобы
+         *     перебор имён без паролей ничего не узнавал. Неверное имя и неверный пароль — один и
+         *     тот же 401 с тем же временем ответа (для неизвестного имени считается тот же SRP6).
+         *
+         *     Бот-аккаунты (`account.username LIKE 'rndbot%'`) токен не получают: войти в API
+         *     должен человек, а не модуль playerbots.
+         *
+         *     Норма попыток входа — `API_AUTH_LOGIN_RATE` (по умолчанию `10-M`), считаем отдельно на
+         *     адрес клиента и на имя аккаунта; превышение отвечает 429 с `Retry-After`. Счётчики
+         *     живут в памяти процесса.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["LoginRequest"];
+                };
+            };
+            responses: {
+                /** @description токен выдан */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["TokenCard"];
+                        };
+                    };
+                };
+                400: components["responses"]["BadRequest"];
+                401: components["responses"]["Unauthorized"];
+                403: components["responses"]["Forbidden"];
+                429: components["responses"]["TooManyRequests"];
+                500: components["responses"]["InternalError"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * карточка аккаунта, названного токеном
+         * @description Читает строку аккаунта заново, а не копию из токена: изменённый уровень доступа или
+         *     локаль видны сразу. Если аккаунта больше нет (его удалили в игре), токен всё ещё
+         *     подписан правильно, но отвечает 401 — нужен новый вход.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description карточка аккаунта */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["AccountCard"];
+                        };
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                500: components["responses"]["InternalError"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/characters": {
         parameters: {
             query?: never;
@@ -177,6 +288,7 @@ export interface paths {
                     };
                 };
                 400: components["responses"]["BadRequest"];
+                401: components["responses"]["Unauthorized"];
                 500: components["responses"]["InternalError"];
             };
         };
@@ -247,6 +359,7 @@ export interface paths {
                     };
                 };
                 400: components["responses"]["BadRequest"];
+                401: components["responses"]["Unauthorized"];
                 404: components["responses"]["NotFound"];
                 500: components["responses"]["InternalError"];
             };
@@ -310,6 +423,7 @@ export interface paths {
                     };
                 };
                 400: components["responses"]["BadRequest"];
+                401: components["responses"]["Unauthorized"];
                 404: components["responses"]["NotFound"];
                 500: components["responses"]["InternalError"];
             };
@@ -844,14 +958,107 @@ export interface components {
             /** @description echo локали запроса, на имена записей не влияет */
             locale: string;
         };
-        /** @description RFC 9457, application/problem+json */
+        /**
+         * @description Логин и пароль игрового аккаунта. Имя — не длиннее 32 символов (`account.username`);
+         *     регистр не важен ни имени, ни паролю: сервер создаёт хеш от заглавных букв обеих
+         *     половин, как и клиент этого поколения.
+         */
+        LoginRequest: {
+            /** @example TESTUSER */
+            username: string;
+            /** @example passuser */
+            password: string;
+        };
+        /** @description выданный токен и аккаунт, к которому он относится */
+        TokenCard: {
+            /** @description подпись для заголовка `Authorization: Bearer <token>` */
+            token: string;
+            /**
+             * @description схема, с которой токен нужно вернуть
+             * @constant
+             */
+            tokenType: "Bearer";
+            /**
+             * Format: date-time
+             * @description момент входа (RFC3339, UTC)
+             */
+            issuedAt: string;
+            /**
+             * Format: date-time
+             * @description момент, после которого токен не принимается
+             */
+            expiresAt: string;
+            /**
+             * @description аккаунт, которому выдан токен. `joinDate`, `lastLoginDate` и `timePlayedSeconds`
+             *     из AccountCard вход не отдаёт — строку аккаунта для входа читают без этих
+             *     колонок; их возвращает только `GET /api/v1/auth/me`, где строка перечитывается
+             *     заново (там же видны изменённые `gmlevel` и локаль).
+             */
+            account: components["schemas"]["AccountCard"];
+        };
+        /**
+         * @description Строка `acore_auth.account` в том виде, в каком её показывает API. Коды полей — из
+         *     базы, `*Name` — словари internal/catalog; для неизвестного кода имя отсутствует, код
+         *     остаётся. Ни соли, ни верификатора, ни `session_key`, ни почты в ответе нет.
+         */
+        AccountCard: {
+            /** @description account.id */
+            id: number;
+            /** @description account.username, как он записан в строке */
+            username: string;
+            /**
+             * @description высший grant из `account_access` для реала API (`RealmID IN (-1, API_AUTH_REALM_ID)`);
+             *     0, если строк доступа нет
+             */
+            gmlevel: number;
+            /**
+             * @description ключ кода gmlevel; отсутствует для кода вне 0-4
+             * @enum {string}
+             */
+            gmlevelName?: "Player" | "Moderator" | "GameMaster" | "Administrator" | "Console";
+            /** @description аккаунт модуля playerbots (`username LIKE 'rndbot%'`) */
+            isBot: boolean;
+            /** @description account.locale — локаль игрового клиента аккаунта */
+            locale: string;
+            /** @description account.expansion */
+            expansion: number;
+            /**
+             * @description ключ кода expansion; отсутствует для кода вне 0-2
+             * @enum {string}
+             */
+            expansionName?: "Vanilla" | "BurningCrusade" | "WrathOfTheLichKing";
+            /**
+             * Format: date-time
+             * @description account.joindate; поля нет, если счётчик равен 0
+             */
+            joinDate?: string;
+            /**
+             * Format: date-time
+             * @description account.last_login; поля нет, если аккаунт ни разу не входил (NULL в базе)
+             */
+            lastLoginDate?: string;
+            /** @description account.totaltime; поля нет для 0 */
+            timePlayedSeconds?: number;
+        };
+        /**
+         * @description RFC 9457, application/problem+json. `detail` пишется по-английски: это текст
+         *     контракта, его читает клиент API; русским остаётся вывод процесса (логи, `--help`,
+         *     сообщения скриптов).
+         * @example {
+         *       "type": "about:blank",
+         *       "title": "Not Found",
+         *       "status": 404,
+         *       "detail": "Character with id 42 not found",
+         *       "instance": "/api/v1/characters/42"
+         *     }
+         */
         Problem: {
             /** @default about:blank */
             type: string;
             /** @description текст статуса HTTP (Not Found, Bad Request, ...) */
             title: string;
             status: number;
-            /** @description человекочитаемое объяснение на русском */
+            /** @description человекочитаемое объяснение конкретной ошибки, на английском */
             detail?: string;
             /** @description запросённый путь */
             instance?: string;
@@ -888,6 +1095,49 @@ export interface components {
         /** @description внутренняя ошибка сервиса; подробности только в логе */
         InternalError: {
             headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /**
+         * @description токена нет, он просрочен, подписан другим ключом, назван другим издателем или
+         *     алгоритмом, или аккаунт из токена больше не существует; в ответе есть
+         *     `WWW-Authenticate` со схемой и `error` по RFC 7235 — `invalid_request`, когда токена
+         *     нет или прислана другая схема, `invalid_token`, когда токен прислан, но не принят;
+         *     маршрут входа называет `invalid_request` и непройденную пару имя/пароль
+         */
+        Unauthorized: {
+            headers: {
+                /** @description схема доступа и причина отказа */
+                "WWW-Authenticate"?: string;
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /**
+         * @description аккаунт или адрес не пускают в API: `account.locked`, действующий бан
+         *     (`account_banned`/`ip_banned`), или это бот-аккаунт модуля playerbots
+         */
+        Forbidden: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /**
+         * @description превышена норма попыток входа (API_AUTH_LOGIN_RATE, считаем на адрес и на имя);
+         *     `Retry-After` говорит, сколько секунд осталось до конца окна
+         */
+        TooManyRequests: {
+            headers: {
+                /** @description секунд до начала нового окна */
+                "Retry-After"?: number;
                 [name: string]: unknown;
             };
             content: {
