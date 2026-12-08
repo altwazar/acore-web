@@ -1,0 +1,30 @@
+# One web service: the frontend image, nginx serving dist/ and proxying /api.
+# The API is expected outside compose — by default on the docker/podman host
+# (host.containers.internal:8090, matching ../acore-api's local API_PORT).
+# To co-locate an API container, add it as a service and set
+# NGINX-independent API_UPSTREAM at build time to `<service>:<port>`.
+#
+# Alternative to the quadlet units in ../systemd — manage the container via
+# one or the other, not both (they would clash on name and port).
+#
+#   podman compose -f deploy/docker/docker-compose.yml up --build -d
+#   (with docker installed, the plain `docker compose` works the same)
+
+services:
+  web:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile
+      args:
+        # Rebuild with this argument to point /api elsewhere. Note that an API
+        # on the docker host must listen on an interface reachable from the
+        # container (API_HOST=0.0.0.0), not only on 127.0.0.1.
+        API_UPSTREAM: ${API_UPSTREAM:-host.containers.internal:8090}
+    image: acore-web:latest
+    container_name: acore-web
+    ports:
+      # Override the host port if 8081 is taken: ACORE_WEB_PORT=9090 docker compose up
+      - '${ACORE_WEB_PORT:-8081}:8081'
+    extra_hosts:
+      - 'host.containers.internal:host-gateway'
+    restart: unless-stopped

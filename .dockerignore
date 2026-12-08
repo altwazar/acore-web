@@ -1,0 +1,22 @@
+# Everything the image build does not need. Sources that `pnpm build` reads
+# (src, configs, lockfiles) are deliberately not listed.
+node_modules
+dist
+test-results
+playwright-report
+coverage
+.git
+.tanstack
+*.tsbuildinfo
+.env
+*.env.local
+docs
+e2e/README.md
+
+# Deployment files themselves; the Dockerfile COPYs what it needs explicitly.
+deploy/docker/docker-compose.yml
+deploy/nginx.conf
+deploy/systemd
+plan.md
+README.md
+AGENTS.md
