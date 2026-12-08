@@ -2,6 +2,9 @@
 // the e2e suite: seeded acore-api (`make run` in ../acore-api) and a frontend
 // server (`make dev`, or the nginx deployment from deploy/nginx.conf). The GIF
 // conversion shells out to ffmpeg (palettegen/paletteuse); it must be on PATH.
+// Like the e2e suite the script signs in once (TESTUSER/passuser) — the app
+// shows the login form instead of the list when signed out — and starts every
+// recording with that session in localStorage.
 //
 // Usage: node scripts/record-gifs.ts [--base-url http://127.0.0.1:5173]
 // (Node >= 23 strips the types itself; no build step is involved.)
@@ -65,11 +68,46 @@ async function recordCard(page: Page) {
   }
 }
 
+// One login for all recordings — the route is throttled, and the token lives
+// an hour, longer than a recording run.
+async function signedInState() {
+  const res = await fetch(`${baseUrl}/api/v1/auth/token`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ username: 'TESTUSER', password: 'passuser' }),
+  });
+  if (!res.ok) {
+    throw new Error(`record-gifs: sign-in for TESTUSER failed with ${res.status} — is acore-api running?`);
+  }
+  const { data } = (await res.json()) as {
+    data: { token: string; expiresAt: string; account: { username: string } };
+  };
+  return {
+    cookies: [],
+    origins: [
+      {
+        origin: baseUrl,
+        localStorage: [
+          {
+            name: 'acore-web.auth',
+            value: JSON.stringify({
+              token: data.token,
+              username: data.account.username,
+              expiresAt: data.expiresAt,
+            }),
+          },
+        ],
+      },
+    ],
+  };
+}
+
 async function record(name: string, scene: (page: Page) => Promise<void>) {
   console.log(`recording ${name} from ${baseUrl}`);
   const context = await browser.newContext({
     viewport: { width: 1280, height: 720 },
     recordVideo: { dir: videoDir, size: { width: 1280, height: 720 } },
+    storageState: await signedInState(),
   });
   const page = await context.newPage();
   await scene(page);

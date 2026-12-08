@@ -8,6 +8,9 @@ coverage/
 test-results/
 playwright-report/
 
+# e2e storage state (the signed-in session of global-setup)
+.auth/
+
 # Secrets and local settings
 .env
 *.env.local
