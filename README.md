@@ -10,6 +10,12 @@ any view is shareable, bookmarkable and survives a reload. UI strings come
 from frontend dictionaries (enUS default, ruRU), and the chosen locale is
 passed to the API.
 
+The app signs visitors in with their game account: acore-api issues a short
+Bearer token from `POST /api/v1/auth/token` (the password is verified against
+the SRP6 verifier in `acore_auth`, so it is not stored anywhere), the
+frontend keeps the session in localStorage and answers protected addresses
+with the login page until the token is live.
+
 Characters list — typing a name, sorting by level, combining the race and
 guild filters:
 
@@ -47,6 +53,12 @@ make run                   # listens on 127.0.0.1:8090 (see ../acore-api/.env)
 acore-api; the dev server proxies `/api` there. The frontend itself always
 calls relative `/api/v1/...` paths, so there is no CORS and no API address
 anywhere in the bundle.
+
+acore-api requires authorization by default (`API_AUTH_ENABLED=true` with an
+`API_AUTH_SECRET` in its `.env`), so the first thing `make dev` shows is the
+login form. The seeded test database ships sign-in fixtures — the pair
+`TESTUSER` / `passuser` works in the browser (see
+`../acore-api/testdata/seed/README.md` for the rest).
 
 ## Production
 
@@ -153,6 +165,8 @@ Everything runs through the Makefile (or `pnpm` directly):
 - `make test-e2e` — Playwright against the real stack: a seeded acore-api on
   127.0.0.1:8090 (`make run` in ../acore-api) and a Playwright browser
   (`pnpm exec playwright install chromium`). The vite server is started by
-  Playwright itself.
+  Playwright itself. A global setup signs in once as `TESTUSER` and every
+  spec starts with that session — the login route throttles to 10 attempts a
+  minute, so only `e2e/auth.spec.ts` uses the sign-in form.
 - `make record-gifs` — drives the same stack through short demo scenes and
   converts the recordings to GIFs with ffmpeg.
