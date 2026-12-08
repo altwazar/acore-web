@@ -1,0 +1,39 @@
+# Quadlet unit: runs acore-web as the systemd user service acore-web.service.
+# Quadlet (podman >= 4.4) turns this file into a native systemd unit. Since
+# podman 5 the generated unit is named after the file (acore-web.container ->
+# acore-web.service); older quadlet called it acore-web-container.service.
+#
+# Rootless, autostart at boot (linger keeps the user manager running):
+#
+#   mkdir -p ~/.config/containers/systemd
+#   cp deploy/systemd/acore-web.container deploy/systemd/acore-web.network ~/.config/containers/systemd/
+#   systemctl --user daemon-reload
+#   systemctl --user start acore-web
+#   loginctl enable-linger $USER
+#
+# The [Install] section below makes quadlet pull the unit into default.target
+# itself — no `systemctl enable` needed. System-wide: put both files into
+# /etc/containers/systemd/ and `systemctl start acore-web.service` as root.
+#
+# The unit does not build the image: run `make docker-build` first, and again
+# after every update, then `systemctl --user restart acore-web`.
+# This unit and deploy/docker/docker-compose.yml manage the same container —
+# use one of the two, not both (name and port would clash).
+
+[Unit]
+Description=acore-web character browser (nginx + /api proxy)
+
+[Container]
+Image=acore-web:latest
+ContainerName=acore-web
+Network=acore-web.network
+PublishPort=8081:8081
+# The /api upstream is baked into the image at build time (API_UPSTREAM build
+# arg, default host.containers.internal:8090 — the acore-api on this machine).
+# For a different API, rebuild with --build-arg API_UPSTREAM=<host:port>.
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

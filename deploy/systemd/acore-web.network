@@ -1,0 +1,5 @@
+# Dedicated podman network for the acore-web quadlet unit (referenced from
+# acore-web.container as Network=acore-web.network).
+
+[Network]
+NetworkName=acore-web

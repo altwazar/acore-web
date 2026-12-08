@@ -76,6 +76,56 @@ to configure anywhere.
 To look at the build without nginx, `make preview` serves `dist/` on
 http://127.0.0.1:4173 with the same `/api` proxy as the dev server.
 
+## Run with Docker (or podman)
+
+The same nginx setup packaged as an image: `deploy/docker/Dockerfile` builds
+the bundle in a node stage and ships it in an nginx stage, so the container is
+self-contained — no volumes, no build on the target host.
+
+```sh
+make docker-up     # build the image + podman compose up -d   (docker works too)
+make docker-down
+```
+
+The web container listens on 8081 and proxies `/api` to `host.containers.internal:8090`,
+i.e. an acore-api running on the docker host (`make run` in ../acore-api). Two
+caveats when the API is on the host: it must listen on an interface reachable
+from the container — an `API_HOST=127.0.0.1` API is not reachable from a bridge
+network, set `API_HOST=0.0.0.0` in `../acore-api/.env` — and if 8081 is taken on
+the host, pick another port:
+
+```sh
+ACORE_WEB_PORT=9090 make docker-up   # the container still listens on 8081 internally
+```
+
+To point the proxy at a different API, rebuild with a different upstream (the
+compose file reads `API_UPSTREAM` as a build argument):
+
+```sh
+API_UPSTREAM=api:8080 make docker-up # an acore-api service in the same compose network
+podman build -f deploy/docker/Dockerfile --build-arg API_UPSTREAM=db.example:8090 -t acore-web .
+```
+
+### systemd (quadlet)
+
+For autostart at boot, [`deploy/systemd/`](deploy/systemd/) holds a podman
+quadlet unit — a `.container`/`.network` pair that systemd turns into a native
+service (`acore-web.service` with podman ≥ 5), no compose runtime involved:
+
+```sh
+mkdir -p ~/.config/containers/systemd
+cp deploy/systemd/acore-web.container deploy/systemd/acore-web.network ~/.config/containers/systemd/
+systemctl --user daemon-reload
+systemctl --user start acore-web
+loginctl enable-linger $USER   # keep it running without an open session
+```
+
+As root, drop the same files into `/etc/containers/systemd/` and use
+`systemctl start acore-web.service`. The `[Install]` section makes quadlet
+enable the unit itself. It uses the image as built — run `make docker-build`
+after every update and restart the unit. Quadlet and the compose file manage
+the same container; pick one.
+
 ## Commands
 
 Everything runs through the Makefile (or `pnpm` directly):
@@ -92,6 +142,9 @@ Everything runs through the Makefile (or `pnpm` directly):
 | `make test-e2e`     | Playwright E2E                                          |
 | `make api-gen`      | regenerate `src/shared/api/schema.d.ts` from openapi.yaml |
 | `make record-gifs`  | re-record the GIFs above into `docs/img/`                 |
+| `make docker-build` | build the `acore-web` container image (podman)            |
+| `make docker-up`    | build + `podman compose up -d` (web container on 8081)     |
+| `make docker-down`  | stop the compose stack                                    |
 
 ## Tests
 

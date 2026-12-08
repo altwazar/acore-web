@@ -42,6 +42,11 @@ Frontend поверх acore-api (../acore-api). Список персонаже�
 - `make record-gifs` — перезаписать гифки README (`docs/img/`); те же
   требования, что у E2E, плюс `ffmpeg` в PATH. Скрипт —
   `scripts/record-gifs.ts` (Node ≥ 23 сам стирает типы).
+- `make docker-build` / `make docker-up` / `make docker-down` — образ web в
+  podman (Dockerfile multi-stage: node собирает dist, nginx раздаёт), compose
+  поднимает контейнер на 8081 и проксирует `/api` на `API_UPSTREAM`
+  (build-arg, по умолчанию `host.containers.internal:8090` — бэк на хосте).
+  Автозапуск — quadlet-юниты `deploy/systemd/`.
 
 ## Структура
 
@@ -63,6 +68,13 @@ Frontend поверх acore-api (../acore-api). Список персонаже�
 - `deploy/nginx.conf` — пример продакшн-развёртывания: nginx раздаёт `dist/` с
   SPA-fallback и проксирует `/api` на acore-api (адрес бэкенда — только здесь,
   фронт к нему не привязан)
+- `deploy/docker/` — образ и compose: `Dockerfile` (multi-stage node→nginx,
+  upstream `/api` печатается build-аргом `API_UPSTREAM` через sed — якорь
+  `proxy_pass http://127.0.0.1:8090;` должен совпадать с `nginx.conf`,
+  близнецом хостового `deploy/nginx.conf`) и `docker-compose.yml`
+- `deploy/systemd/` — quadlet `.container`/`.network` для автозапуска контейнера
+  (user-level через `systemctl --user` + linger, либо system-level); это
+  альтернатива compose для того же контейнера, не одновременно
 - `scripts/` — вспомогательные скрипты (`record-gifs.ts` — запись GIF-демок
   для README, результат в `docs/img/`)
 
