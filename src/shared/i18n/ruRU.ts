@@ -6,6 +6,22 @@ export const ruRU = {
     subtitle: 'Браузер персонажей World of Warcraft',
     nav: { characters: 'Персонажи' },
   },
+  auth: {
+    title: 'Вход',
+    subtitle: 'Войдите игровым аккаунтом, чтобы открыть персонажей.',
+    username: 'Аккаунт',
+    password: 'Пароль',
+    submit: 'Войти',
+    badUsername: 'Укажите имя аккаунта, не длиннее 32 символов',
+    badPassword: 'Введите пароль',
+    invalidCredentials: 'Неверное имя аккаунта или пароль',
+    forbidden: 'Этот аккаунт не может работать с API: он заблокирован, забанен или это бот',
+    tooMany: 'Слишком много попыток входа, повторите через {seconds} с',
+    tooManySoon: 'Слишком много попыток входа, повторите позже',
+    failed: 'Не удалось войти, попробуйте позже',
+    signedInAs: 'Вы вошли как {username}',
+    logout: 'Выйти',
+  },
   characters: {
     title: 'Персонажи',
     search: {

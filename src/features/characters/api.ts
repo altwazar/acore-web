@@ -1,4 +1,5 @@
 import { apiRequest } from '../../shared/api/client';
+import { authHeaders } from '../auth/model';
 import { searchToApiParams, type CharacterListSearch } from './model';
 import {
   CharacterDetailResponseSchema,
@@ -17,7 +18,10 @@ export function fetchCharacterList(
   locale: string,
   signal?: AbortSignal,
 ): Promise<CharacterList> {
-  return apiRequest(charactersListUrl(search, locale), CharacterListSchema, { signal });
+  return apiRequest(charactersListUrl(search, locale), CharacterListSchema, {
+    signal,
+    headers: authHeaders(),
+  });
 }
 
 // The card is looked up by the full name, case-insensitively on the server. The
@@ -36,6 +40,7 @@ export async function fetchCharacterCard(
 ): Promise<CharacterDetail> {
   const response = await apiRequest(characterByNameUrl(name), CharacterDetailResponseSchema, {
     signal,
+    headers: authHeaders(),
   });
   return response.data;
 }

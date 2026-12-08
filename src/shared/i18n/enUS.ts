@@ -7,6 +7,24 @@ export const enUS = {
     subtitle: 'World of Warcraft character browser',
     nav: { characters: 'Characters' },
   },
+  // Sign-in with a game account. The API answers every sign-in refusal in
+  // English whatever ?locale= says, so these labels are ours, as everywhere.
+  auth: {
+    title: 'Sign in',
+    subtitle: 'Sign in with your game account to browse the characters.',
+    username: 'Account',
+    password: 'Password',
+    submit: 'Sign in',
+    badUsername: 'Enter the account name, up to 32 characters',
+    badPassword: 'Enter the password',
+    invalidCredentials: 'Wrong account name or password',
+    forbidden: 'This account cannot use the API: it is locked, banned or a bot account',
+    tooMany: 'Too many sign-in attempts, try again in {seconds} s',
+    tooManySoon: 'Too many sign-in attempts, try again later',
+    failed: 'Sign-in failed, try again later',
+    signedInAs: 'Signed in as {username}',
+    logout: 'Sign out',
+  },
   characters: {
     title: 'Characters',
     search: {
