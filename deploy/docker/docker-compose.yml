@@ -27,4 +27,12 @@ services:
       - '${ACORE_WEB_PORT:-8081}:8081'
     extra_hosts:
       - 'host.containers.internal:host-gateway'
+    volumes:
+      # The game assets the item icons of the card are read from: the operator's
+      # own unpack of the MPQs, mounted read-only where nginx looks for /images/
+      # (deploy/nginx.conf in the image). The image ships no game files, and the
+      # directory is not part of the repository — point this at wherever the export
+      # lives. Without the mount the icons answer 404 and the card draws blank
+      # frames, nothing else changes.
+      - '${ACORE_WEB_STATIC:-../../static}:/srv/acore-web/static:ro'
     restart: unless-stopped

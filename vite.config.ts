@@ -6,9 +6,18 @@ import { defineConfig } from 'vitest/config';
 
 // API_PROXY_TARGET from .env points the dev proxy at the running acore-api;
 // it is read by vite in node only and never reaches the browser bundle.
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, command }) => {
   const env = loadEnv(mode, process.cwd(), '');
   return {
+    // The client assets (images/wow/icons/... the card's item icons are read from)
+    // live in ./static: unpacked from the game's MPQs by whoever deploys this, and
+    // gitignored — the repository carries no copy of them. In dev and preview vite
+    // serves that directory from the site root, which is how nginx and the
+    // container serve it in production (see deploy/nginx.conf). A build never
+    // copies it into dist/: the bundle stays small and the files are mounted, not
+    // shipped. Without the directory the icons simply 404 and the card draws blank
+    // frames instead of breaking.
+    publicDir: command === 'build' ? false : 'static',
     plugins: [
       tailwindcss(),
       // File-based routes: regenerates src/routeTree.gen.ts (committed artifact).

@@ -2,6 +2,9 @@
 # (src, configs, lockfiles) are deliberately not listed.
 node_modules
 dist
+# The MPQ export (gigabytes of game files). The image ships none of it: nginx
+# reads /images/ from a read-only mount the operator declares (compose/quadlet).
+static
 test-results
 playwright-report
 coverage
