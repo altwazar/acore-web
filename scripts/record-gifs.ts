@@ -62,7 +62,7 @@ async function recordCard(page: Page) {
   await pause(1800);
 
   // Tabs switch content without a navigation; each shows a different block.
-  for (const tab of ['Talents', 'Arena', 'Skills', 'Overview']) {
+  for (const tab of ['Talents', 'Equipment', 'Arena', 'Skills', 'Overview']) {
     await page.getByRole('tab', { name: tab }).click();
     await pause(1800);
   }

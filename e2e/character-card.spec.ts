@@ -78,15 +78,18 @@ test('the card of a fresh character keeps its zeros', async ({ page }) => {
 
 test('tabs appear only for the blocks the answer carries', async ({ page }) => {
   await openCard(page, 'Tatasia');
-  await expect(tabs(page)).toHaveCount(4);
+  // Five tabs: the four blocks of the card plus the gear, which the card cannot
+  // judge — it lives in an endpoint of its own and is always offered.
+  await expect(tabs(page)).toHaveCount(5);
   await expect(page.getByRole('tab', { name: 'Overview' })).toHaveAttribute(
     'aria-selected',
     'true',
   );
 
   await page.goto('/characters/Auction');
-  await expect(tabs(page)).toHaveCount(2);
+  await expect(tabs(page)).toHaveCount(3);
   await expect(page.getByRole('tab', { name: 'Skills' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Equipment' })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Arena' })).toHaveCount(0);
   await expect(page.getByRole('tab', { name: 'Talents' })).toHaveCount(0);
 });
