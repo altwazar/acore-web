@@ -52,3 +52,19 @@ export const FLAG_PIXELS: Record<FlagSize, { alliance: IconBox; horde: IconBox }
 export function factionFlagUrl(faction: string, size: FlagSize): string {
   return `/images/Icon/flags/flag-${faction.toLowerCase()}-${size}.png`;
 }
+
+// --- gender marks -------------------------------------------------------------
+
+// The other piece of site art. The MPQ export draws a face for every race and
+// gender, but no abstract male/female sign, and a filter for gender has no race
+// to borrow a face from — so the two marks below are the site's own. There is one
+// size of each, which is why this is a box rather than a table of sizes.
+export const GENDER_MARKS = ['male', 'female'] as const;
+export type GenderMark = (typeof GENDER_MARKS)[number];
+
+export const GENDER_MARK_PIXELS: IconBox = { width: 16, height: 16 };
+
+/** The mark of a gender. */
+export function genderMarkUrl(mark: GenderMark): string {
+  return `/images/icons/${mark}.png`;
+}

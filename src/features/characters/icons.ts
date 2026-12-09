@@ -9,9 +9,13 @@
 // band of the portrait.
 import {
   FLAG_PIXELS,
+  GENDER_MARK_PIXELS,
+  ICON_PIXELS,
   factionFlagUrl,
+  genderMarkUrl,
   wowIconUrl,
   type FlagSize,
+  type GenderMark,
   type IconBox,
   type IconSize,
 } from '../../shared/assets/icons';
@@ -74,7 +78,7 @@ export function avatarLevelStem(level: number): string {
 }
 
 /** The `male`/`female` word of the file name; the API's gender code is 0/1. */
-export function avatarGenderStem(gender: number): string | undefined {
+export function avatarGenderStem(gender: number): GenderMark | undefined {
   return gender === 0 ? 'male' : gender === 1 ? 'female' : undefined;
 }
 
@@ -118,4 +122,53 @@ export function factionFlag(
   if (faction === 'Alliance') return { src: factionFlagUrl('Alliance', size), box: FLAG_PIXELS[size].alliance };
   if (faction === 'Horde') return { src: factionFlagUrl('Horde', size), box: FLAG_PIXELS[size].horde };
   return undefined;
+}
+
+// --- the art of the filter bar -------------------------------------------------
+
+// A filter paints a value, not a character, and its pictures live in a 24-pixel
+// row above a 50-row table: `small` (18 px) is the largest size that keeps an
+// option the height of its own text, and it is big enough to tell a troll from a
+// tauren when two faces of the same race sit side by side. The row of a table
+// stays at `medium` — the panel and the table answer different questions.
+export const FILTER_ICON_SIZE: IconSize = 'small';
+export const FILTER_FLAG_SIZE: FlagSize = 'small';
+
+/** A picture of a filter: the file to draw and the box that file has. */
+export interface FilterArt {
+  src: string;
+  pixels: IconBox;
+}
+
+/**
+ * The two faces of a race, in the order the control shows them — the man first.
+ * The export draws every race twice, so a race option says both at once and no
+ * gender is implied by the picture. An NPC race (`?race=` allows codes up to 21)
+ * has no art and answers an empty list.
+ */
+export function raceFilterArt(raceCode: number): FilterArt[] {
+  const race = RACE_AVATAR_STEMS[raceCode];
+  if (race === undefined) return [];
+  return [`race_${race}_male`, `race_${race}_female`].map(exportFilterArt);
+}
+
+/** The crest of a class; an unknown code answers an empty list. */
+export function classFilterArt(classCode: number): FilterArt[] {
+  const stem = classIconStem(classCode);
+  return stem === undefined ? [] : [exportFilterArt(stem)];
+}
+
+/**
+ * The sign of a gender. A gender has no race to borrow a face from, so this is
+ * the site's own mark rather than a file of the export — the only place where the
+ * art of the list does not come out of an MPQ.
+ */
+export function genderFilterArt(genderCode: number): FilterArt[] {
+  const mark = avatarGenderStem(genderCode);
+  return mark === undefined ? [] : [{ src: genderMarkUrl(mark), pixels: GENDER_MARK_PIXELS }];
+}
+
+function exportFilterArt(stem: string): FilterArt {
+  const side = ICON_PIXELS[FILTER_ICON_SIZE];
+  return { src: wowIconUrl(stem, FILTER_ICON_SIZE), pixels: { width: side, height: side } };
 }

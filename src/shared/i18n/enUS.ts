@@ -36,6 +36,7 @@ export const enUS = {
       race: 'Race',
       class: 'Class',
       gender: 'Gender',
+      faction: 'Faction',
       bots: 'Bots',
       guild: 'Guild',
       guildPlaceholder: 'Guild name contains',
@@ -46,6 +47,13 @@ export const enUS = {
       all: 'All',
       bots: 'Bots only',
       players: 'Players only',
+    },
+    // The three states of ?faction=. These words are ours: they name the control,
+    // while the faction of a row is a value the API sends and prints as sent.
+    factions: {
+      all: 'All',
+      alliance: 'Alliance',
+      horde: 'Horde',
     },
     // Column headers are UI text; the values under them (genderName, raceName,
     // className, guild name) come from the API and are rendered exactly as sent,

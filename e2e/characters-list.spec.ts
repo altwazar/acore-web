@@ -2,11 +2,11 @@ import { expect, test, type Page } from '@playwright/test';
 
 // These specs run against the live acore-api (seeded testdb, `make run` in
 // ../acore-api). Facts they rely on come from the seed: 58 characters, 51 of
-// them bots, 26 male and 32 female, name "Adnin" matches ?name=adnin, 21 guilds
-// with 48 guilded characters (10 are guildless). ?guildName= is a substring
-// filter like ?name=: "sturg" finds the two members of Sturgeon Empire, "dyn"
-// spans two guilds (4 characters), "of" spans eight (17 characters), and LIKE
-// wildcards in the term are literal.
+// them bots, 26 male and 32 female, 22 Alliance and 36 Horde, name "Adnin"
+// matches ?name=adnin, 21 guilds with 48 guilded characters (10 are guildless).
+// ?guildName= is a substring filter like ?name=: "sturg" finds the two members
+// of Sturgeon Empire, "dyn" spans two guilds (4 characters), "of" spans eight
+// (17 characters), and LIKE wildcards in the term are literal.
 
 async function openList(page: Page) {
   await page.goto('/characters');
@@ -15,6 +15,15 @@ async function openList(page: Page) {
 
 function dataRows(page: Page) {
   return page.locator('table tbody tr');
+}
+
+// Race, class and gender are our own listboxes: an <option> of a native <select>
+// cannot carry a picture, and those three filters paint one. The trigger is named
+// by its caption and its current value, so "Race All" is the untouched control.
+async function choose(page: Page, trigger: string, option: string) {
+  await page.getByRole('button', { name: trigger, exact: true }).click();
+  // Scoped to the panel: the guild field keeps a <datalist> of option elements.
+  await page.getByRole('listbox').getByRole('option', { name: option, exact: true }).click();
 }
 
 test('root redirects to the character list', async ({ page }) => {
@@ -133,14 +142,14 @@ test('the gender column renders and sorts', async ({ page }) => {
   await expect(dataRows(page).first().locator('td').nth(3)).toHaveText('Male');
 });
 
-test('the gender select narrows the list, 0 being a real filter', async ({ page }) => {
+test('the gender list narrows the list, 0 being a real filter', async ({ page }) => {
   await openList(page);
-  await page.getByLabel('Gender').selectOption({ label: 'Female' });
+  await choose(page, 'Gender All', 'Female');
   await expect(page).toHaveURL(/gender=1/);
   await expect(page.getByText('32 found')).toBeVisible();
   await expect(dataRows(page)).toHaveCount(32);
 
-  await page.getByLabel('Gender').selectOption({ label: 'Male' });
+  await choose(page, 'Gender Female', 'Male');
   await expect(page).toHaveURL(/gender=0/);
   await expect(page.getByText('26 found')).toBeVisible();
   await expect(dataRows(page)).toHaveCount(26);
@@ -149,13 +158,13 @@ test('the gender select narrows the list, 0 being a real filter', async ({ page 
 test('a deep link with gender=0 keeps Male and offers to clear it', async ({ page }) => {
   await page.goto('/characters?gender=0');
   await expect(page.getByText('26 found')).toBeVisible();
-  await expect(page.getByLabel('Gender')).toHaveValue('0');
+  await expect(page.getByRole('button', { name: 'Gender Male', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Clear filters' })).toBeVisible();
 });
 
 test('race and guild filters combine', async ({ page }) => {
   await openList(page);
-  await page.getByLabel('Race').selectOption({ label: 'NightElf' });
+  await choose(page, 'Race All', 'NightElf');
   await expect(page).toHaveURL(/race=4/);
   await expect(dataRows(page)).not.toHaveCount(0);
 
@@ -165,6 +174,139 @@ test('race and guild filters combine', async ({ page }) => {
   // list narrows to the intersection of both filters.
   await expect(dataRows(page)).toHaveCount(1);
   await expect(page.getByRole('cell', { name: 'Dalran' })).toBeVisible();
+});
+
+test('the faction segment narrows the list to the races of one faction', async ({ page }) => {
+  await openList(page);
+  const segment = page.getByRole('group', { name: 'Faction' });
+  await expect(segment.getByRole('button', { name: 'All', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+
+  await segment.getByRole('button', { name: 'Horde', exact: true }).click();
+  await expect(page).toHaveURL(/faction=Horde/);
+  await expect(page.getByText('36 found')).toBeVisible();
+  await expect(dataRows(page)).toHaveCount(36);
+
+  await segment.getByRole('button', { name: 'Alliance', exact: true }).click();
+  await expect(page).toHaveURL(/faction=Alliance/);
+  await expect(page.getByText('22 found')).toBeVisible();
+  // 22 + 36 is the whole roster: every playable race of the seed belongs to one.
+  await segment.getByRole('button', { name: 'All', exact: true }).click();
+  await expect(page).toHaveURL(/^http:\/\/127\.0\.0\.1:5173\/characters$/);
+  await expect(page.getByText('58 found')).toBeVisible();
+});
+
+test('the segment paints the banners a row paints, one step smaller', async ({ page }) => {
+  await openList(page);
+  const segment = page.getByRole('group', { name: 'Faction' });
+  // No banner on "All": that state has no faction to name.
+  await expect(segment.locator('img')).toHaveCount(2);
+  await expect(segment.locator('img').first()).toHaveAttribute(
+    'src',
+    '/images/Icon/flags/flag-alliance-small.png',
+  );
+  await expect(segment.locator('img').nth(1)).toHaveAttribute(
+    'src',
+    '/images/Icon/flags/flag-horde-small.png',
+  );
+  await expect(segment.locator('img').first()).toHaveAttribute('width', '13');
+});
+
+test('a faction deep link survives a reload and clears with the rest', async ({ page }) => {
+  await page.goto('/characters?faction=Horde');
+  await expect(page.getByText('36 found')).toBeVisible();
+  const segment = page.getByRole('group', { name: 'Faction' });
+  await expect(segment.getByRole('button', { name: 'Horde', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(page).toHaveURL(/^http:\/\/127\.0\.0\.1:5173\/characters$/);
+  await expect(page.getByText('58 found')).toBeVisible();
+});
+
+test('a faction and a race that cannot meet answer an empty list', async ({ page }) => {
+  // The contract answers this with total 0, not 400, and the page invents no
+  // explanation: neither filter is rewritten on the reader's behalf.
+  await page.goto('/characters?faction=Horde&race=4');
+  await expect(page.getByText('Nothing found')).toBeVisible();
+  await expect(page.getByRole('table')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Race NightElf', exact: true })).toBeVisible();
+  const segment = page.getByRole('group', { name: 'Faction' });
+  await expect(segment.getByRole('button', { name: 'Horde', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+});
+
+test('a faction spelled the wrong way is dropped rather than sent', async ({ page }) => {
+  // The API answers 400 to faction=horde; the schema reads it as no filter.
+  await page.goto('/characters?faction=horde');
+  await expect(page.getByText('58 found')).toBeVisible();
+  const segment = page.getByRole('group', { name: 'Faction' });
+  await expect(segment.getByRole('button', { name: 'All', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+});
+
+test('a race option paints the two faces the export draws for that race', async ({ page }) => {
+  await openList(page);
+  await page.getByRole('button', { name: 'Race All', exact: true }).click();
+  const bloodElf = page.getByRole('listbox').getByRole('option', { name: 'BloodElf', exact: true });
+  await expect(bloodElf.locator('img')).toHaveCount(2);
+  // The man first, then the woman: the race row says both, so it implies neither.
+  await expect(bloodElf.locator('img').first()).toHaveAttribute(
+    'src',
+    '/images/wow/icons/small/race_bloodelf_male.jpg',
+  );
+  await expect(bloodElf.locator('img').nth(1)).toHaveAttribute(
+    'src',
+    '/images/wow/icons/small/race_bloodelf_female.jpg',
+  );
+  // The Forsen: the API names the race Undead, the export signs its art scourge.
+  const undead = page.getByRole('listbox').getByRole('option', { name: 'Undead', exact: true });
+  await expect(undead.locator('img').first()).toHaveAttribute('src', /race_scourge_male\.jpg$/);
+  await expect(undead.locator('img').nth(1)).toHaveAttribute('src', /race_scourge_female\.jpg$/);
+});
+
+test('the class and gender lists paint the crest and the mark of their value', async ({ page }) => {
+  await openList(page);
+  await page.getByRole('button', { name: 'Class All', exact: true }).click();
+  await expect(
+    page.getByRole('listbox').getByRole('option', { name: 'DeathKnight', exact: true }).locator('img'),
+  ).toHaveAttribute('src', '/images/wow/icons/small/class_deathknight.jpg');
+  // One click moves the focus: that closes the panel that was open, and opens this one.
+  await page.getByRole('button', { name: 'Gender All', exact: true }).click();
+  const gender = page.getByRole('listbox').getByRole('option', { name: 'Female', exact: true });
+  await expect(gender.locator('img')).toHaveCount(1);
+  // A gender has no race to borrow a face from, so this is the site's own mark.
+  await expect(gender.locator('img')).toHaveAttribute('src', '/images/icons/female.png');
+});
+
+test('the keyboard walks the race list and Enter chooses the row under it', async ({ page }) => {
+  await openList(page);
+  const trigger = page.getByRole('button', { name: 'Race All', exact: true });
+  await trigger.press('ArrowDown');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  // The panel opens on the row that is already chosen — "All" — so one step lands
+  // on the first race the catalog sends.
+  await trigger.press('ArrowDown');
+  await trigger.press('Enter');
+  await expect(page).toHaveURL(/race=1/);
+  await expect(page.getByRole('button', { name: 'Race Human', exact: true })).toBeVisible();
+});
+
+test('Escape closes the list without touching the URL', async ({ page }) => {
+  await openList(page);
+  const trigger = page.getByRole('button', { name: 'Race All', exact: true });
+  await trigger.press('ArrowDown');
+  await expect(page.getByRole('listbox')).toBeVisible();
+  await trigger.press('Escape');
+  await expect(page.getByRole('listbox')).toHaveCount(0);
+  await expect(page).toHaveURL(/^http:\/\/127\.0\.0\.1:5173\/characters$/);
 });
 
 test('a partial guild term narrows the list and ignores case', async ({ page }) => {
@@ -230,12 +372,12 @@ test('clear filters drops every narrowing and re-enables the full list', async (
 
 test('browser back and forward walk through filter changes', async ({ page }) => {
   await openList(page);
-  await page.getByLabel('Race').selectOption({ label: 'NightElf' });
+  await choose(page, 'Race All', 'NightElf');
   await page.getByRole('button', { name: 'Bots only' }).click();
   await expect(page).toHaveURL(/race=4&isBot=true/);
   await page.goBack();
   await expect(page).toHaveURL(/race=4/);
-  await expect(page.getByLabel('Race')).toHaveValue('4');
+  await expect(page.getByRole('button', { name: 'Race NightElf', exact: true })).toBeVisible();
   await page.goForward();
   await expect(page).toHaveURL(/race=4&isBot=true/);
 });

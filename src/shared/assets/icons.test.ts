@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { FLAG_PIXELS, FLAG_SIZES, ICON_PIXELS, ICON_SIZES, factionFlagUrl, wowIconUrl } from './icons';
+import {
+  FLAG_PIXELS,
+  FLAG_SIZES,
+  GENDER_MARK_PIXELS,
+  GENDER_MARKS,
+  ICON_PIXELS,
+  ICON_SIZES,
+  factionFlagUrl,
+  genderMarkUrl,
+  wowIconUrl,
+} from './icons';
 
 // The rules of the MPQ export the deployment mounts under /images/, plus the
 // faction banners drawn for the site. These paths are the whole contract between
@@ -48,5 +58,22 @@ describe('factionFlagUrl', () => {
     ]);
     // Only the small pair is not square-equal: the horde banner is a pixel narrower.
     expect(FLAG_PIXELS.small.horde).toEqual({ width: 11, height: 16 });
+  });
+});
+
+describe('genderMarkUrl', () => {
+  it('points at the site art of a gender', () => {
+    // Not the MPQ export: the export draws faces per race, never an abstract
+    // sign, and the gender filter has no race to pick a face from.
+    expect(genderMarkUrl('male')).toBe('/images/icons/male.png');
+    expect(genderMarkUrl('female')).toBe('/images/icons/female.png');
+  });
+
+  it('names the one box these marks come in', () => {
+    // Measured on the files: 16×16 PNGs, the only size that exists for them.
+    for (const mark of GENDER_MARKS) {
+      expect(genderMarkUrl(mark)).toMatch(/\.png$/);
+    }
+    expect(GENDER_MARK_PIXELS).toEqual({ width: 16, height: 16 });
   });
 });

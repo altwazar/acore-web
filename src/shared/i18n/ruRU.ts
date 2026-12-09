@@ -33,6 +33,7 @@ export const ruRU = {
       race: 'Раса',
       class: 'Класс',
       gender: 'Пол',
+      faction: 'Фракция',
       bots: 'Боты',
       guild: 'Гильдия',
       guildPlaceholder: 'Имя гильдии содержит',
@@ -43,6 +44,11 @@ export const ruRU = {
       all: 'Все',
       bots: 'Только боты',
       players: 'Только игроки',
+    },
+    factions: {
+      all: 'Все',
+      alliance: 'Альянс',
+      horde: 'Орда',
     },
     table: {
       id: 'ID',

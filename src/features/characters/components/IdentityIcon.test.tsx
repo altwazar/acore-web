@@ -32,11 +32,23 @@ describe('IdentityIcon', () => {
     expect(img).toHaveAttribute('height', '23');
   });
 
+  it('sizes art that is not part of the export by the box it is given', () => {
+    // A gender mark is site art, 16×16 PNG: it has no column of the export whose
+    // natural size could be looked up.
+    const { container } = render(
+      <IdentityIcon src="/images/icons/female.png" pixels={{ width: 16, height: 16 }} />,
+    );
+    const img = container.querySelector('img');
+    expect(img).toHaveAttribute('width', '16');
+    expect(img).toHaveAttribute('height', '16');
+  });
+
   it('keeps the text of the row when there is no art for a value', () => {
     const { container } = render(<IdentityIcon src={undefined} size="medium" />);
     expect(container.querySelector('img')).toBeNull();
     expect(container.querySelector('[data-identity-icon="missing"]')).toBeInTheDocument();
   });
+
 
   it('replaces the picture with a box when the file is not there', () => {
     // static/ is the user's own copy of the export: a portrait may be missing

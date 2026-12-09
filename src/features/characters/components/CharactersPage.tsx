@@ -4,6 +4,7 @@ import { ApiError } from '../../../shared/api/problem';
 import { format, useLocale } from '../../../shared/i18n';
 import {
   botsChoiceToIsBot,
+  effectiveFaction,
   effectiveOrder,
   effectivePage,
   effectivePerPage,
@@ -19,8 +20,10 @@ import {
 import { BotsFilter } from './BotsFilter';
 import { CharactersTable } from './CharactersTable';
 import { DebouncedField } from './DebouncedField';
-import { FilterSelect } from './FilterSelect';
+import { FactionFilter } from './FactionFilter';
+import { OptionList } from './OptionList';
 import { Pagination } from './Pagination';
+import { classFilterArt, genderFilterArt, raceFilterArt } from '../icons';
 
 interface CharactersPageProps {
   search: CharacterListSearch;
@@ -57,13 +60,17 @@ export function CharactersPage({ search, onSearchChange }: CharactersPageProps) 
           onCommit={(name) => onSearchChange(withFilter(search, { name }))}
         />
 
-        <FilterSelect
+        {/* Race, class and gender come from the catalog with their art: the
+            export draws every race as a man and a woman, so a race row carries
+            both faces at once and implies no gender. */}
+        <OptionList
           label={ui.characters.filters.race}
           allLabel={ui.characters.filters.all}
           value={search.race !== undefined ? String(search.race) : ''}
           options={(races.data?.data ?? []).map((race) => ({
             value: String(race.code),
             label: race.name,
+            art: raceFilterArt(race.code),
           }))}
           disabled={races.isPending}
           onChange={(value) =>
@@ -71,13 +78,14 @@ export function CharactersPage({ search, onSearchChange }: CharactersPageProps) 
           }
         />
 
-        <FilterSelect
+        <OptionList
           label={ui.characters.filters.class}
           allLabel={ui.characters.filters.all}
           value={search.class !== undefined ? String(search.class) : ''}
           options={(classes.data?.data ?? []).map((entry) => ({
             value: String(entry.code),
             label: entry.name,
+            art: classFilterArt(entry.code),
           }))}
           disabled={classes.isPending}
           onChange={(value) =>
@@ -86,18 +94,32 @@ export function CharactersPage({ search, onSearchChange }: CharactersPageProps) 
         />
 
         {/* Gender codes come from /catalog/genders, and its names are rendered
-            as the API sends them, like races and classes above. */}
-        <FilterSelect
+            as the API sends them, like races and classes above. A gender has no
+            race to borrow a face from, so its picture is the site's own mark. */}
+        <OptionList
           label={ui.characters.filters.gender}
           allLabel={ui.characters.filters.all}
           value={search.gender !== undefined ? String(search.gender) : ''}
           options={(genders.data?.data ?? []).map((entry) => ({
             value: String(entry.code),
             label: entry.name,
+            art: genderFilterArt(entry.code),
           }))}
           disabled={genders.isPending}
           onChange={(value) =>
             onSearchChange(withFilter(search, { gender: value === '' ? undefined : Number(value) }))
+          }
+        />
+
+        {/* "All" writes no faction at all rather than the word `all`: the URL
+            keeps defaults out, and the control reads its pressed state through
+            effectiveFaction. */}
+        <FactionFilter
+          label={ui.characters.filters.faction}
+          value={effectiveFaction(search)}
+          labels={ui.characters.factions}
+          onChange={(faction) =>
+            onSearchChange(withFilter(search, { faction: faction === 'all' ? undefined : faction }))
           }
         />
 

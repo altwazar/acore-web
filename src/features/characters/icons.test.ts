@@ -1,11 +1,17 @@
 import { describe, expect, it } from 'vitest';
+import { ICON_PIXELS } from '../../shared/assets/icons';
 import {
   avatarLevelStem,
   avatarStem,
+  classFilterArt,
   classIconStem,
   factionFlag,
+  FILTER_FLAG_SIZE,
+  FILTER_ICON_SIZE,
+  genderFilterArt,
   IDENTITY_ICON_SIZE,
   identityIconUrl,
+  raceFilterArt,
 } from './icons';
 
 // The art is keyed by the codes the API sends, and the codes are the game's own
@@ -104,5 +110,55 @@ describe('factionFlag', () => {
 
   it('names no banner for a word that is not a faction', () => {
     expect(factionFlag(undefined)).toBeUndefined();
+  });
+});
+
+describe('the art of the filter bar', () => {
+  it('shows both faces of a race, the man first', () => {
+    // The export draws every race twice; a race option says both at once.
+    expect(raceFilterArt(10)).toEqual([
+      { src: '/images/wow/icons/small/race_bloodelf_male.jpg', pixels: { width: 18, height: 18 } },
+      { src: '/images/wow/icons/small/race_bloodelf_female.jpg', pixels: { width: 18, height: 18 } },
+    ]);
+  });
+
+  it('keeps the Forsen under the name the export uses', () => {
+    expect(raceFilterArt(5).map((art) => art.src)).toEqual([
+      '/images/wow/icons/small/race_scourge_male.jpg',
+      '/images/wow/icons/small/race_scourge_female.jpg',
+    ]);
+  });
+
+  it('offers no race art for a code outside the export', () => {
+    // /catalog/races lists ten playable races; ?race= accepts up to 21.
+    expect(raceFilterArt(9)).toEqual([]);
+    expect(raceFilterArt(0)).toEqual([]);
+  });
+
+  it('shows the crest of a class', () => {
+    expect(classFilterArt(6)).toEqual([
+      { src: '/images/wow/icons/small/class_deathknight.jpg', pixels: { width: 18, height: 18 } },
+    ]);
+    expect(classFilterArt(10)).toEqual([]);
+  });
+
+  it('shows the site mark of a gender, not a face', () => {
+    expect(genderFilterArt(0)).toEqual([
+      { src: '/images/icons/male.png', pixels: { width: 16, height: 16 } },
+    ]);
+    expect(genderFilterArt(1).at(0)?.src).toBe('/images/icons/female.png');
+    expect(genderFilterArt(2)).toEqual([]);
+  });
+
+  it('paints the filters one step smaller than a table row', () => {
+    // An option row is the height of its text; 36 px would double the panel.
+    expect(FILTER_ICON_SIZE).toBe('small');
+    expect(ICON_PIXELS[FILTER_ICON_SIZE]).toBe(18);
+    // The segment borrows the small banner: 13×16 for Alliance, 11×16 for Horde.
+    expect(FILTER_FLAG_SIZE).toBe('small');
+    expect(factionFlag('Alliance', FILTER_FLAG_SIZE)?.box).toEqual({ width: 13, height: 16 });
+    expect(factionFlag('Horde', FILTER_FLAG_SIZE)?.src).toBe(
+      '/images/Icon/flags/flag-horde-small.png',
+    );
   });
 });

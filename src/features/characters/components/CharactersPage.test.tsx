@@ -15,6 +15,9 @@ import { CharactersPage } from './CharactersPage';
 
 // A miniature of the API contract: filters, search, sorting and paging over
 // the fixture, close enough for component-level integration tests.
+const ALLIANCE_RACES = new Set([1, 3, 4, 7, 11]);
+const HORDE_RACES = new Set([2, 5, 6, 8, 10]);
+
 function installCatalogHandlers() {
   server.use(
     http.get('/api/v1/catalog/races', () => HttpResponse.json(catalogRaces)),
@@ -40,6 +43,10 @@ function installFakeApi() {
       // '0' is falsy as a string only in JS terms if compared loosely; gender
       // codes start at 0, so this filter must not use the truthiness shortcut.
       if (gender !== null) rows = rows.filter((c) => String(c.gender) === gender);
+      const faction = params.get('faction');
+      // The server derives a faction from the race; an NPC race belongs to neither.
+      if (faction === 'Alliance') rows = rows.filter((c) => ALLIANCE_RACES.has(c.race));
+      if (faction === 'Horde') rows = rows.filter((c) => HORDE_RACES.has(c.race));
       const isBot = params.get('isBot');
       if (isBot === 'true') rows = rows.filter((c) => c.isBot);
       if (isBot === 'false') rows = rows.filter((c) => !c.isBot);
@@ -126,16 +133,77 @@ describe('CharactersPage', () => {
     expect(onSearchChange).toHaveBeenLastCalledWith(expect.objectContaining({ isBot: 'true' }));
   });
 
-  it('applies the gender select to the URL state, keeping 0 as a real filter', async () => {
+  it('applies the gender list to the URL state, keeping 0 as a real filter', async () => {
     installFakeApi();
     const onSearchChange = renderPage(characterListSearchSchema.parse({ page: 3 }));
     await waitFor(() => expect(screen.getByText('58 found')).toBeInTheDocument());
-    const genderSelect = screen.getByRole('combobox', { name: 'Gender' });
-    expect(within(genderSelect).getByRole('option', { name: 'Male' })).toBeInTheDocument();
-    fireEvent.change(genderSelect, { target: { value: '0' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Gender All' }));
+    fireEvent.click(screen.getByRole('option', { name: 'Male' }));
     expect(onSearchChange).toHaveBeenLastCalledWith(
       expect.objectContaining({ gender: 0, page: undefined }),
     );
+  });
+
+  it('draws the two faces of a race and the crest of a class in the lists', async () => {
+    installFakeApi();
+    renderPage();
+    await waitFor(() => expect(screen.getByText('58 found')).toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: 'Race All' }));
+    const nightElf = screen.getByRole('option', { name: 'NightElf' });
+    // Both faces of the race, the man first: the picture says no gender.
+    expect([...nightElf.querySelectorAll('img')].map((img) => img.getAttribute('src'))).toEqual([
+      '/images/wow/icons/small/race_nightelf_male.jpg',
+      '/images/wow/icons/small/race_nightelf_female.jpg',
+    ]);
+    fireEvent.click(screen.getByRole('button', { name: 'Race All' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Class All' }));
+    expect(
+      screen.getByRole('option', { name: 'DeathKnight' }).querySelector('img'),
+    ).toHaveAttribute('src', '/images/wow/icons/small/class_deathknight.jpg');
+  });
+
+  it('applies the faction segment to the URL state, All leaving it empty', async () => {
+    installFakeApi();
+    const onSearchChange = renderPage();
+    await waitFor(() => expect(screen.getByText('58 found')).toBeInTheDocument());
+    const segment = screen.getByRole('group', { name: 'Faction' });
+    expect(within(segment).getByRole('button', { name: 'All' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    fireEvent.click(within(segment).getByRole('button', { name: 'Horde' }));
+    expect(onSearchChange).toHaveBeenLastCalledWith(expect.objectContaining({ faction: 'Horde' }));
+    // The default of the contract is not a narrowing: it leaves no word in the URL.
+    fireEvent.click(within(segment).getByRole('button', { name: 'All' }));
+    expect(onSearchChange).toHaveBeenLastCalledWith(expect.objectContaining({ faction: undefined }));
+  });
+
+  it('reads a faction deep link back into the segment and narrows the list', async () => {
+    installFakeApi();
+    renderPage(characterListSearchSchema.parse({ faction: 'Horde' }));
+    await waitFor(() => expect(screen.getByText('36 found')).toBeInTheDocument());
+    const segment = screen.getByRole('group', { name: 'Faction' });
+    expect(within(segment).getByRole('button', { name: 'Horde' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(within(segment).getByRole('button', { name: 'All' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    // A faction is a filter like any other: it offers to be cleared.
+    expect(screen.getByRole('button', { name: 'Clear filters' })).toBeInTheDocument();
+  });
+
+  it('leaves a faction and a race that cannot meet to the API', async () => {
+    // Horde + NightElf is a valid request the server answers with an empty page;
+    // the page does not rewrite either filter to invent an explanation.
+    installFakeApi();
+    renderPage(characterListSearchSchema.parse({ faction: 'Horde', race: 4 }));
+    await waitFor(() => expect(screen.getByText('Nothing found')).toBeInTheDocument());
+    expect(screen.queryByRole('row')).not.toBeInTheDocument();
   });
 
   it('offers the guild directory as suggestions for the guild field', async () => {
