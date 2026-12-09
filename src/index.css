@@ -1,1 +1,15 @@
 @import 'tailwindcss';
+
+/* The document canvas must carry the app background: overscroll beyond the
+   scroll bounds reveals the canvas, not the root wrapper in __root.tsx.
+   `color-scheme` also makes native scrollbars and form controls dark. */
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  html,
+  body {
+    background-color: var(--color-slate-950);
+  }
+}
