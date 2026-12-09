@@ -3,7 +3,7 @@
 Web frontend for [acore-api](../acore-api) — a character browser for a WotLK
 server running [AzerothCore](https://github.com/azerothcore/azerothcore-wotlk).
 
-Character list with sorting, filters (name, race, class, gender, guild,
+Character list with sorting, filters (name, race, class, gender, faction, guild,
 bots/players) and pagination, plus per-character cards with Overview, Arena,
 Talents, Equipment and Skills tabs. The entire list and card state lives in the
 URL: any view is shareable, bookmarkable and survives a reload. UI strings come
@@ -16,8 +16,8 @@ the SRP6 verifier in `acore_auth`, so it is not stored anywhere), the
 frontend keeps the session in localStorage and answers protected addresses
 with the login page until the token is live.
 
-Characters list — typing a name, sorting by level, combining the race and
-guild filters:
+Characters list — sorting by level, the faction segment, and the art the race
+and gender filters carry:
 
 ![Character list](docs/img/characters-list.gif)
 
@@ -64,7 +64,8 @@ login form. The seeded test database ships sign-in fixtures — the pair
 ## Game art
 
 The list of characters draws a portrait, a class crest and the banner of a
-faction per row; the equipment tab draws an icon per item. The API sends only
+faction per row, the filters draw the same art one step smaller in their
+dropdowns, and the equipment tab draws an icon per item. The API sends only
 the file stem (`inv_helmet_130`) or the codes behind the art (`BloodElf`, the
 class id), the frontend turns it into a path inside the client's MPQ export.
 Those files are not part of this repository — the operator unpacks them once
@@ -72,13 +73,16 @@ into a `static/` directory next to the checkout (it is gitignored and ~2 GB):
 
 ```
 static/images/wow/icons/{tiny,small,medium,large}/<name>.{gif,jpg}
-    # items, spells, class_<class>, chr_<race>_<gender>_<class>0N
+    # items, spells, class_<class>, chr_<race>_<gender>_<class>0N, race_<race>_<gender>
 static/images/Icon/flags/flag-{alliance,horde}-{small,medium,large}.png
+static/images/icons/{male,female}.png
 ```
 
 In `tiny` the export stores GIFs, in the other three sizes JPEGs: 15, 18, 36
-and 56 pixels. The faction banners are not part of the export — they are fixed
-site art, and only the three sizes above exist for them.
+and 56 pixels. The faction banners and the two gender marks are not part of the
+export — they are fixed site art, and only the sizes above exist for them (the
+export draws faces per race, so there is nothing to show for a gender that has
+no race beside it).
 
 The dev server serves `static/` from the site root, so `make dev` shows real
 icons without any setup. `make build` never copies them into `dist/`, and the

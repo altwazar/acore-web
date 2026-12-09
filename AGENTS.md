@@ -63,7 +63,8 @@ Frontend поверх acore-api (../acore-api). Список персонаже�
 - `src/shared/` — `api/` (сгенерированный контракт, клиент `apiGet`,
   обработка RFC 9457 problem+json), `assets/` (пути к арту клиента: размеры
   `tiny/small/medium/large` и их нативные размеры в пикселах, расширение
-  (`tiny` — gif, остальные — jpg), знамёна фракций `Icon/flags/`), `i18n/`
+  (`tiny` — gif, остальные — jpg), знамёна фракций `Icon/flags/` и знаки пола
+  `icons/{male,female}.png` — то, чего в экспорте нет), `i18n/`
   (словари и `intlTag`), `format/` (даты в UTC, числа по локали, длительности
   и деньги)
 - `src/test/` — MSW-сервер и фикстуры, снятые с живого API;
@@ -154,6 +155,26 @@ Frontend поверх acore-api (../acore-api). Список персонаже�
 - Нет ассета под значение (раса вне WotLK-экспорта, у `?race=` коды до 21;
   класс 10; комбинация, которой в игре не бывает) — `IdentityIcon` рисует пустую
   рамку того же размера, как экипировка при битом файле; данные строки остаются.
+- Фильтры (`?race=`, `?class=`, `?gender=`) рисуют арт в самих списках: у расы —
+  оба лица, `race_<race>_male.jpg` затем `race_<race>_female.jpg` (мужчина первым:
+  ряд называет расу, а не пол); у класса — эмблема `class_<class>`; у пола —
+  `icons/{male,female}.png`, знак фронта, потому что экспортированных лиц нет без
+  расы. Размер — `small` (18 px, 16 px у знака): `medium` удвоил бы панель.
+- Нативный `<option>` картинки не носит, поэтому это свой `<ul role="listbox">`
+  (`OptionList`): триггер не отдаёт фокус панели, а указывает на строку через
+  `aria-activedescendant`; стрелки/Home/End/Enter/Escape/Tab работают как в
+  нативном селекте, панель закрывается когда фокус уходит. Доступное имя триггера —
+  `<подпись> <выбранное>` (`Race NightElf`), поэтому оно не сталкивается с
+  кнопками сортировки тех же слов. `FilterSelect` удалён.
+- `?faction=` (`enum` контракта `all|Alliance|Horde`, регистр значим, дефолт не
+  пишется) — сегмент из трёх кнопок по образцу `BotsFilter`, со знаменами строки в
+  подписях (`flag-*-small.png`, 13×16 и 11×16); подписи кнопок — наш текст
+  (`characters.factions.*`), значение `faction` строки по-прежнему печатается как
+  пришло. Фракцию бэк выводит из расы (`/catalog/races` у каждой носимой расы её
+  носит), NPC-расы не принадлежат ни одной. Несовместимую пару
+  (`faction=Horde&race=4`) фронт не примиряет: бэк отвечает `total=0`, и список
+  остаётся пустым без выдуманного объяснения; мусор вида `faction=horde` в схему
+  не проходит и в URL не уходит (бэк на него — 400).
 
 ## Карточка персонажа
 
@@ -275,8 +296,10 @@ Frontend поверх acore-api (../acore-api). Список персонаже�
   в `e2e/auth.spec.ts` и не делает больше трёх реальных попыток — бэк ограничивает
   вход 10/мин на адрес и на имя (`API_AUTH_LOGIN_RATE`).
 - Ожидаемые факты seed-БД, на которые опираются E2E: 58 персонажей, 51 бот и 7
-  игроков, 26 мужских и 32 женских, имя `Adnin` ищется по `?name=adnin`, 21 гильдия
-  и 48 персонажа в них (10 безгильдийных). `?guildName=` — подстрока, как `?name=`:
+  игроков, 26 мужских и 32 женских, 22 альянса и 36 орды (все 7 игроков — орда,
+  `faction=Alliance&isBot=false` — 0, `faction=Horde&race=5` — 2), имя `Adnin`
+  ищется по `?name=adnin`, 21 гильдия и 48 персонажа в них (10 безгильдийных).
+  `?guildName=` — подстрока, как `?name=`:
   `sturg` — 2 (`Sturgeon Empire`), `dyn` — 4 (две гильдии), `of` — 17 (восемь
   гильдий), `sturg` + `race=4` — 1 (`Dalran`), `%`/`_` — 0 (спецсимволы — часть
   термина), `/api/v1/catalog/guilds` — те же 21 гильдия. Если seed поменяется —
@@ -287,7 +310,16 @@ Frontend поверх acore-api (../acore-api). Список персонаже�
   `.../medium/class_paladin.jpg`, `Icon/flags/flag-horde-medium.png`; `Adnin` —
   `chr_draenei_male_shaman04.jpg` и `flag-alliance-medium.png`; `Ylivoris` (уровень
   9) — `chr_nightelf_male_priest01.jpg`. Арт не добавляет колонок: текстовые
-  значения на своих местах, `td` nth(2) — `80`, nth(3) — `Female`.
+  значения на своих местах, `td` nth(2) — `80`, nth(3) — `Female`. Фильтры зовут
+  тот же арт в `small`: ряд `BloodElf` — `small/race_bloodelf_male.jpg` +
+  `race_bloodelf_female.jpg`, `Undead` — `race_scourge_*`, `DeathKnight` —
+  `small/class_deathknight.jpg`, `Female` — `images/icons/female.png`; сегмент
+  фракции — `flag-{alliance,horde}-small.png`. Фильтры — не `select`, а listbox:
+  в спеках их триггеры ищут по `button` с именем `<подпись> <значение>`
+  (`Race All`), опции — внутри `listbox` (в `datalist` поля гильдии тоже `option`).
+  Сегмент фракции: `Horde` — 36, `Alliance` — 22, `All` снимает `?faction=` из
+  адреса; `faction=Horde&race=4` — пустой список, `faction=horde` — 58 (мусор
+  падает в дефолт).
 - Факты карточек (`GET /api/v1/characters/by-name/{name}`, спека
   `e2e/character-card.spec.ts`): `Tatasia` — 5 вкладок, `2049 gold 70 silver 12
   copper`, `3 d 14 h 50 m`, 35 229 чести, 31/305 достижений, гильдия

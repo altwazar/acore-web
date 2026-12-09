@@ -33,23 +33,39 @@ async function recordList(page: Page) {
   await expect(page.getByRole('table')).toBeVisible();
   await pause(1200);
 
-  // Name search narrows 58 rows to one as the term is typed.
-  await page.getByLabel('Name contains').pressSequentially('adnin', { delay: 150 });
-  await expect(page.getByRole('cell', { name: 'Adnin' })).toBeVisible();
-  await pause(1500);
-  await page.getByRole('button', { name: 'Clear filters' }).click();
-  await expect(page.getByText('58 found')).toBeVisible();
-  await pause(1000);
-
   // Clicking a column header sorts and marks the column.
   await page.getByRole('button', { name: 'Level', exact: true }).click();
   await pause(1500);
 
-  // Two filters combine: Night Elf members of Sturgeon Empire (the seeded Dalran).
-  await page.getByLabel('Race').selectOption({ label: 'NightElf' });
-  await pause(1000);
-  await page.getByLabel('Guild').pressSequentially('sturg', { delay: 150 });
-  await expect(page.getByRole('cell', { name: 'Dalran' })).toBeVisible();
+  // The faction segment carries the banners a row carries: 22 Alliance out of
+  // 58, and its "All" leaves no word in the URL.
+  const factions = page.getByRole('group', { name: 'Faction' });
+  await factions.getByRole('button', { name: 'Alliance', exact: true }).click();
+  await expect(page.getByText('22 found')).toBeVisible();
+  await pause(1500);
+  await factions.getByRole('button', { name: 'All', exact: true }).click();
+  await expect(page.getByText('58 found')).toBeVisible();
+  await pause(1200);
+
+  // The race filter is a list of pictures: every race shows the man and the
+  // woman the export draws for it.
+  await page.getByRole('button', { name: 'Race All', exact: true }).click();
+  await pause(1600);
+  await page.getByRole('listbox').getByRole('option', { name: 'NightElf', exact: true }).click();
+  await pause(1200);
+
+  // A gender has no race to borrow a face from, so its list carries the site's
+  // own mark.
+  await page.getByRole('button', { name: 'Gender All', exact: true }).click();
+  await pause(1600);
+  await page.getByRole('listbox').getByRole('option', { name: 'Female', exact: true }).click();
+  await expect(page.getByText('3 found')).toBeVisible();
+  await pause(1400);
+
+  // Two filters that cannot both hold stay as they are: the server answers an
+  // empty page, and the page rewrites nothing behind the reader's back.
+  await factions.getByRole('button', { name: 'Horde', exact: true }).click();
+  await expect(page.getByText('Nothing found')).toBeVisible();
   await pause(1800);
 }
 
