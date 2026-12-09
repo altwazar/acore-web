@@ -81,6 +81,7 @@ export const enUS = {
       overview: 'Overview',
       arena: 'Arena',
       talents: 'Talents',
+      equipment: 'Equipment',
       skills: 'Skills',
     },
     info: {
@@ -138,6 +139,27 @@ export const enUS = {
       // A build the server reports as open but with no talent rows anywhere.
       open: 'The build is open, but no points were spent in it',
     },
+    // Words of the gear panel. Only the row labels are ours: the values they carry
+    // — Head, Rare, Shoulders, Strength, Meta — are the dictionary keys the API
+    // sends with every row, and they are printed as sent whatever the locale is
+    // (as with raceName and className). Item names are the localized part.
+    equipment: {
+      empty: 'Nothing is equipped',
+      itemLevel: 'Item level',
+      requiredLevel: 'Requires level',
+      durability: 'Durability',
+      armor: 'Armor',
+      block: 'Block',
+      containerSlots: 'Slots',
+      speed: 'Speed',
+      damage: 'Damage',
+      stats: 'Stats',
+      sockets: 'Sockets',
+      socketBonus: 'Socket bonus',
+      enchant: 'Enchant',
+      randomProperty: 'Random property',
+      set: 'Set',
+    },
     skills: {
       name: 'Skill',
       value: 'Value',
@@ -155,6 +177,8 @@ export const enUS = {
       days: 'd',
       hours: 'h',
       minutes: 'm',
+      // Weapon speed travels in milliseconds (item_template.delay).
+      milliseconds: 'ms',
       gold: 'gold',
       silver: 'silver',
       copper: 'copper',
