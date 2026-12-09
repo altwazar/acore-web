@@ -174,6 +174,33 @@ describe('expandDescription', () => {
     );
   });
 
+  it('scales the $/K; markup of the cooldown and rage sentences', () => {
+    // Improved Judgements: the cooldown aura stores milliseconds with the
+    // sign flipped, and the client divides them back out.
+    expect(rankDescription(retribution, 'Improved Judgements', 1)).toBe(
+      'Decreases the cooldown of your Judgement spells by 1 sec.',
+    );
+    expect(rankDescription(retribution, 'Improved Judgements', 2)).toBe(
+      'Decreases the cooldown of your Judgement spells by 2 sec.',
+    );
+    // The capital S1, the minutes form, the rage a dbc stores times ten, a
+    // third of a second, and the scaled read of another spell all divide the
+    // same two decimals a formula keeps.
+    const scaled = {
+      ...oneSpell(100, {
+        effects: [{ basePoints: -501 }, { basePoints: -120001 }, { basePoints: 49 }, { basePoints: -334 }],
+      }),
+      ...oneSpell(29841, { effects: [{ effectId: 1, basePoints: 19 }] }),
+    };
+    expect(expandDescription(100, '$/1000;S1, $/60000;S2, $/10;s3, $/1000;S4, $/10;29841o1', scaled, fmt)).toBe(
+      '0.5, 2, 5, 0.33, 2',
+    );
+    // No scaled rendering of a duration exists in the seed: it stays code.
+    expect(expandDescription(100, 'Lasts $/1000;d.', oneSpell(100, { durationMs: 13000, effects: [{}] }), fmt)).toBe(
+      'Lasts $/1000;d.',
+    );
+  });
+
   it('keeps every code the data cannot answer, character for character', () => {
     const map = oneSpell(100, { durationMs: 0, procChance: 0, procCharges: 0, effects: [{}] });
     const text =

@@ -36,9 +36,11 @@ type Readout =
   | { kind: 'duration'; ms: number };
 
 // `$7001m1` names another spell: leading digits are its id, the rest the code;
-// plain codes start with a letter. `${...}` is a formula — tried before the
-// plain tokens so its inner `$` never gets substituted on its own.
-const TOKEN = String.raw`\$\{[^}]*\}|\$(?:\d+)?[a-zA-Z][a-zA-Z0-9]*`;
+// plain codes start with a letter. `$/1000;s1` is the client's scaled read:
+// the same code divided by the number after `$/` (ms to seconds, rage stored
+// times ten). `${...}` is a formula — tried before the plain tokens so its
+// inner `$` never gets substituted on its own.
+const TOKEN = String.raw`\$\{[^}]*\}|\$\/\d+;\d*[a-zA-Z][a-zA-Z0-9]*|\$(?:\d+)?[a-zA-Z][a-zA-Z0-9]*`;
 
 /**
  * Replaces every resolvable code of one rank's description; anything else is
@@ -83,6 +85,12 @@ function renderToken(
   return fmt.number(value);
 }
 
+// Two decimals are the last digits a tooltip ever shows, in a scaled code
+// ("0.33 sec") or in a formula alike.
+function round(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
 /**
  * Reads one token against the spell it belongs to. `undefined` — the code is
  * not one of the deterministic families, its spell is not in the map, or the
@@ -97,6 +105,22 @@ function readToken(
     const value = evaluateFormula(token.slice(2, -1), ownSpellId, spellData);
     return value === undefined ? undefined : { kind: 'raw', value };
   }
+  // `$/K;29841o1` — the read of the inner code (its own $NNNN qualifier
+  // survives) divided by K: 1000 for ms-to-seconds, 60000 for minutes, 10 for
+  // the rage a dbc stores times ten. A quotient is a tooltip decimal, the
+  // same two digits the formulas round to. `$d` behind the `;` has no scaled
+  // rendering — nothing in the seed uses one.
+  const scaled = /^\$\/(\d+);((?:\d+)?[a-zA-Z][a-zA-Z0-9]*)$/.exec(token);
+  if (scaled !== null) {
+    const divisor = Number(scaled[1]);
+    if (divisor === 0) return undefined;
+    const inner = readToken(`$${scaled[2]}`, ownSpellId, spellData);
+    if (inner === undefined || inner.kind === 'duration') return undefined;
+    if (inner.kind === 'spread') {
+      return { kind: 'spread', min: round(inner.min / divisor), max: round(inner.max / divisor) };
+    }
+    return { kind: 'number', value: round(inner.value / divisor) };
+  }
   const match = /^\$(?:(\d+))?([a-zA-Z][a-zA-Z0-9]*)$/.exec(token);
   if (match === null) return undefined;
   const spell = spellData[match[1] ?? ownSpellId];
@@ -106,9 +130,10 @@ function readToken(
 
 function readCode(code: string, spell: SpellData): Readout | undefined {
   // sN/oN: the magnitude of effect slot N ($oN is the same read of the
-  // periodic slot). mN/MN the same slot per the note at the top of the file;
+  // periodic slot; the client writes the cooldown sentences with a capital
+  // S1, same read). mN/MN the same slot per the note at the top of the file;
   // M is its upper end, which for dieSides = 1 is the value itself.
-  const slot = /^([sm])(\d)$/.exec(code);
+  const slot = /^([smo]|S)(\d)$/.exec(code);
   if (slot !== null) {
     const effect = spell.effects[Number(slot[2]) - 1];
     if (effect === undefined) return undefined;
@@ -221,8 +246,7 @@ function evaluateFormula(
 
   const result = parseExpression();
   if (result === undefined || position !== parts.length || !Number.isFinite(result)) return undefined;
-  // Two decimals of an effect formula are the last digits a tooltip ever shows.
-  return Math.round(result * 100) / 100;
+  return round(result);
 }
 
 function tokenize(inner: string): string[] | undefined {

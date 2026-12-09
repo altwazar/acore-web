@@ -153,6 +153,10 @@ test('the talents tab of a one-build character draws the class trees on its poin
   await page.getByRole('button', { name: "Avenger's Shield — Rank 1 of 1" }).hover();
   await expect(page.getByRole('tooltip')).toContainText('${$m1+0.07*$SPH+0.07*$AP}');
   await expect(page.getByRole('tooltip')).toContainText('Affects 3 total targets.  Lasts 10 s.');
+  // The client's scaled markup $/1000;s1: rank 2 stores the cooldown as
+  // -2001 ms and the tooltip divides it back out.
+  await page.getByRole('button', { name: 'Improved Judgements — Rank 2 of 2' }).hover();
+  await expect(page.getByRole('tooltip')).toContainText('Decreases the cooldown of your Judgement spells by 2 sec.');
 });
 
 test('the talents tab switches between the two builds of Keles', async ({ page }) => {
