@@ -1,0 +1,135 @@
+{
+  "data": {
+    "characterId": 2501,
+    "characterName": "Auction",
+    "items": [
+      {
+        "slot": 3,
+        "slotName": "Body",
+        "itemGuid": 138447,
+        "itemEntry": 2105,
+        "name": "Thug Shirt",
+        "icon": "inv_shirt_14",
+        "quality": 1,
+        "qualityName": "Common",
+        "invType": 4,
+        "invTypeName": "Body",
+        "itemClass": 4,
+        "itemClassName": "Armor",
+        "itemSubclass": 0,
+        "itemSubclassName": "MiscArmor",
+        "itemLevel": 1,
+        "requiredLevel": 0,
+        "armor": 0,
+        "block": 0
+      },
+      {
+        "slot": 6,
+        "slotName": "Legs",
+        "itemGuid": 138449,
+        "itemEntry": 120,
+        "name": "Thug Pants",
+        "icon": "inv_pants_02",
+        "quality": 0,
+        "qualityName": "Junk",
+        "invType": 7,
+        "invTypeName": "Legs",
+        "itemClass": 4,
+        "itemClassName": "Armor",
+        "itemSubclass": 1,
+        "itemSubclassName": "ClothArmor",
+        "itemLevel": 1,
+        "requiredLevel": 1,
+        "durabilityCurrent": 25,
+        "durabilityMax": 25,
+        "armor": 2,
+        "block": 0
+      },
+      {
+        "slot": 7,
+        "slotName": "Feet",
+        "itemGuid": 138451,
+        "itemEntry": 121,
+        "name": "Thug Boots",
+        "icon": "inv_boots_05",
+        "quality": 1,
+        "qualityName": "Common",
+        "invType": 8,
+        "invTypeName": "Feet",
+        "itemClass": 4,
+        "itemClassName": "Armor",
+        "itemSubclass": 0,
+        "itemSubclassName": "MiscArmor",
+        "itemLevel": 1,
+        "requiredLevel": 0,
+        "armor": 0,
+        "block": 0
+      },
+      {
+        "slot": 15,
+        "slotName": "MainHand",
+        "itemGuid": 138455,
+        "itemEntry": 2092,
+        "name": "Worn Dagger",
+        "icon": "inv_weapon_shortblade_05",
+        "quality": 1,
+        "qualityName": "Common",
+        "invType": 13,
+        "invTypeName": "Weapon",
+        "itemClass": 2,
+        "itemClassName": "Weapon",
+        "itemSubclass": 15,
+        "itemSubclassName": "Dagger",
+        "itemLevel": 2,
+        "requiredLevel": 1,
+        "durabilityCurrent": 16,
+        "durabilityMax": 16,
+        "armor": 0,
+        "block": 0,
+        "delay": 1600,
+        "damages": [
+          {
+            "min": 1,
+            "max": 2,
+            "type": 0,
+            "typeName": "Physical"
+          }
+        ]
+      },
+      {
+        "slot": 17,
+        "slotName": "Ranged",
+        "itemGuid": 138453,
+        "itemEntry": 25861,
+        "name": "Crude Throwing Axe",
+        "icon": "inv_axe_19",
+        "quality": 1,
+        "qualityName": "Common",
+        "invType": 25,
+        "invTypeName": "Thrown",
+        "itemClass": 2,
+        "itemClassName": "Weapon",
+        "itemSubclass": 16,
+        "itemSubclassName": "Thrown",
+        "itemLevel": 3,
+        "requiredLevel": 1,
+        "durabilityCurrent": 200,
+        "durabilityMax": 200,
+        "armor": 0,
+        "block": 0,
+        "delay": 1800,
+        "damages": [
+          {
+            "min": 1,
+            "max": 3,
+            "type": 0,
+            "typeName": "Physical"
+          }
+        ]
+      }
+    ]
+  },
+  "meta": {
+    "locale": "enUS"
+  }
+}

@@ -1,0 +1,556 @@
+{
+  "data": {
+    "characterId": 2507,
+    "characterName": "Keles",
+    "items": [
+      {
+        "slot": 0,
+        "slotName": "Head",
+        "itemGuid": 6556266,
+        "itemEntry": 4724,
+        "name": "Humbert's Helm",
+        "icon": "inv_helmet_20",
+        "quality": 2,
+        "qualityName": "Uncommon",
+        "invType": 1,
+        "invTypeName": "Head",
+        "itemClass": 4,
+        "itemClassName": "Armor",
+        "itemSubclass": 2,
+        "itemSubclassName": "LeatherArmor",
+        "itemLevel": 30,
+        "requiredLevel": 25,
+        "durabilityCurrent": 39,
+        "durabilityMax": 50,
+        "armor": 76,
+        "block": 0,
+        "stats": [
+          {
+            "type": 7,
+            "name": "Stamina",
+            "value": 8
+          },
+          {
+            "type": 3,
+            "name": "Agility",
+            "value": 7
+          }
+        ]
+      },
+      {
+        "slot": 1,
+        "slotName": "Neck",
+        "itemGuid": 6947221,
+        "itemEntry": 30419,
+        "name": "Brilliant Necklace",
+        "icon": "inv_jewelry_necklace_01",
+        "quality": 2,
+        "qualityName": "Uncommon",
+        "invType": 2,
+        "invTypeName": "Neck",
+        "itemClass": 4,
+        "itemClassName": "Armor",
+        "itemSubclass": 0,
+        "itemSubclassName": "MiscArmor",
+        "itemLevel": 25,
+        "requiredLevel": 20,
+        "armor": 0,
+        "block": 0,
+        "stats": [
+          {
+            "type": 4,
+            "name": "Strength",
+            "value": 2
+          },
+          {
+            "type": 3,
+            "name": "Agility",
+            "value": 2
+          },
+          {
+            "type": 5,
+            "name": "Intellect",
+            "value": 2
+          },
+          {
+            "type": 6,
+            "name": "Spirit",
+            "value": 2
+          },
+          {
+            "type": 7,
+            "name": "Stamina",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "slot": 2,
+        "slotName": "Shoulder",
+        "itemGuid": 10021566,
+        "itemEntry": 4833,
+        "name": "Glorious Shoulders",
+        "icon": "inv_shoulder_05",
+        "quality": 2,
+        "qualityName": "Uncommon",
+        "invType": 3,
+        "invTypeName": "Shoulders",
+        "itemClass": 4,
+        "itemClassName": "Armor",
+        "itemSubclass": 3,
+        "itemSubclassName": "MailArmor",
+        "itemLevel": 28,
+        "requiredLevel": 23,
+        "durabilityCurrent": 48,
+        "durabilityMax": 60,
+        "armor": 144,
+        "block": 0,
+        "stats": [
+          {
+            "type": 7,
+            "name": "Stamina",
+            "value": 5
+          },
+          {
+            "type": 6,
+            "name": "Spirit",
+            "value": 5
+          }
+        ]
+      },
+      {
+        "slot": 3,
+        "slotName": "Body",
+        "itemGuid": 1997404,
+        "itemEntry": 24143,
+        "name": "Initiate's Shirt",
+        "icon": "inv_chest_chain_13",
+        "quality": 0,
+        "qualityName": "Junk",
+        "invType": 4,
+        "invTypeName": "Body",
+        "itemClass": 4,
+        "itemClassName": "Armor",
+        "itemSubclass": 0,
+        "itemSubclassName": "MiscArmor",
+        "itemLevel": 1,
+        "requiredLevel": 0,
+        "armor": 0,
+        "block": 0
+      },
+      {
+        "slot": 4,
+        "slotName": "Chest",
+        "itemGuid": 6442697,
+        "itemEntry": 3733,
+        "name": "Orcish War Chain",
+        "icon": "inv_chest_chain",
+        "quality": 2,
+        "qualityName": "Uncommon",
+        "invType": 5,
+        "invTypeName": "Chest",
+        "itemClass": 4,
+        "itemClassName": "Armor",
+        "itemSubclass": 3,
+        "itemSubclassName": "MailArmor",
+        "itemLevel": 23,
+        "requiredLevel": 0,
+        "durabilityCurrent": 70,
+        "durabilityMax": 90,
+        "armor": 177,
+        "block": 0,
+        "stats": [
+          {
+            "type": 4,
+            "name": "Strength",
+            "value": 6
+          },
+          {
+            "type": 7,
+            "name": "Stamina",
+            "value": 3
+          }
+        ],
+        "enchant": {
+          "id": 254,
+          "name": "+25 Health"
+        }
+      },
+      {
+        "slot": 5,
+        "slotName": "Waist",
+        "itemGuid": 2479929,
+        "itemEntry": 6594,
+        "name": "Battleforge Girdle",
+        "icon": "inv_belt_11",
+        "quality": 2,
+        "qualityName": "Uncommon",
+        "invType": 6,
+        "invTypeName": "Waist",
+        "itemClass": 4,
+        "itemClassName": "Armor",
+        "itemSubclass": 3,
+        "itemSubclassName": "MailArmor",
+        "itemLevel": 28,
+        "requiredLevel": 23,
+        "durabilityCurrent": 27,
+        "durabilityMax": 35,
+        "armor": 108,
+        "block": 0,
+        "randomProperty": {
+          "id": 1194,
+          "name": "of the Bear"
+        }
+      },
+      {
+        "slot": 6,
+        "slotName": "Legs",
+        "itemGuid": 10073302,
+        "itemEntry": 6671,
+        "name": "Juggernaut Leggings",
+        "icon": "inv_pants_03",
+        "quality": 2,
+        "qualityName": "Uncommon",
+        "invType": 7,
+        "invTypeName": "Legs",
+        "itemClass": 4,
+        "itemClassName": "Armor",
+        "itemSubclass": 3,
+        "itemSubclassName": "MailArmor",
+        "itemLevel": 27,
+        "requiredLevel": 0,
+        "durabilityCurrent": 62,
+        "durabilityMax": 70,
+        "armor": 165,
+        "block": 0,
+        "stats": [
+          {
+            "type": 4,
+            "name": "Strength",
+            "value": 10
+          }
+        ]
+      },
+      {
+        "slot": 7,
+        "slotName": "Feet",
+        "itemGuid": 5679878,
+        "itemEntry": 14742,
+        "name": "Hulking Boots",
+        "icon": "inv_boots_07",
+        "quality": 2,
+        "qualityName": "Uncommon",
+        "invType": 8,
+        "invTypeName": "Feet",
+        "itemClass": 4,
+        "itemClassName": "Armor",
+        "itemSubclass": 3,
+        "itemSubclassName": "MailArmor",
+        "itemLevel": 24,
+        "requiredLevel": 19,
+        "durabilityCurrent": 37,
+        "durabilityMax": 45,
+        "armor": 124,
+        "block": 0,
+        "stats": [
+          {
+            "type": 7,
+            "name": "Stamina",
+            "value": 4
+          },
+          {
+            "type": 4,
+            "name": "Strength",
+            "value": 4
+          }
+        ]
+      },
+      {
+        "slot": 8,
+        "slotName": "Wrist",
+        "itemGuid": 9590077,
+        "itemEntry": 15459,
+        "name": "Grimtoll Wristguards",
+        "icon": "inv_bracer_02",
+        "quality": 2,
+        "qualityName": "Uncommon",
+        "invType": 9,
+        "invTypeName": "Wrists",
+        "itemClass": 4,
+        "itemClassName": "Armor",
+        "itemSubclass": 3,
+        "itemSubclassName": "MailArmor",
+        "itemLevel": 28,
+        "requiredLevel": 0,
+        "durabilityCurrent": 26,
+        "durabilityMax": 35,
+        "armor": 84,
+        "block": 0,
+        "stats": [
+          {
+            "type": 4,
+            "name": "Strength",
+            "value": 5
+          },
+          {
+            "type": 7,
+            "name": "Stamina",
+            "value": 2
+          },
+          {
+            "type": 3,
+            "name": "Agility",
+            "value": 1
+          }
+        ],
+        "enchant": {
+          "id": 66,
+          "name": "+1 Stamina"
+        }
+      },
+      {
+        "slot": 9,
+        "slotName": "Hands",
+        "itemGuid": 7829288,
+        "itemEntry": 16978,
+        "name": "Warsong Gauntlets",
+        "icon": "inv_gauntlets_15",
+        "quality": 3,
+        "qualityName": "Rare",
+        "invType": 10,
+        "invTypeName": "Hands",
+        "itemClass": 4,
+        "itemClassName": "Armor",
+        "itemSubclass": 3,
+        "itemSubclassName": "MailArmor",
+        "itemLevel": 27,
+        "requiredLevel": 0,
+        "durabilityCurrent": 30,
+        "durabilityMax": 40,
+        "armor": 130,
+        "block": 0,
+        "stats": [
+          {
+            "type": 4,
+            "name": "Strength",
+            "value": 10
+          },
+          {
+            "type": 7,
+            "name": "Stamina",
+            "value": 3
+          }
+        ]
+      },
+      {
+        "slot": 10,
+        "slotName": "Finger1",
+        "itemGuid": 10280553,
+        "itemEntry": 24119,
+        "name": "Band of Argas",
+        "icon": "inv_jewelry_ring_10",
+        "quality": 2,
+        "qualityName": "Uncommon",
+        "invType": 11,
+        "invTypeName": "Finger",
+        "itemClass": 4,
+        "itemClassName": "Armor",
+        "itemSubclass": 0,
+        "itemSubclassName": "MiscArmor",
+        "itemLevel": 32,
+        "requiredLevel": 0,
+        "armor": 0,
+        "block": 0,
+        "stats": [
+          {
+            "type": 4,
+            "name": "Strength",
+            "value": 5
+          },
+          {
+            "type": 7,
+            "name": "Stamina",
+            "value": 4
+          }
+        ]
+      },
+      {
+        "slot": 11,
+        "slotName": "Finger2",
+        "itemGuid": 7666661,
+        "itemEntry": 6414,
+        "name": "Seal of Sylvanas",
+        "icon": "inv_jewelry_ring_15",
+        "quality": 3,
+        "qualityName": "Rare",
+        "invType": 11,
+        "invTypeName": "Finger",
+        "itemClass": 4,
+        "itemClassName": "Armor",
+        "itemSubclass": 0,
+        "itemSubclassName": "MiscArmor",
+        "itemLevel": 29,
+        "requiredLevel": 0,
+        "armor": 0,
+        "block": 0,
+        "stats": [
+          {
+            "type": 7,
+            "name": "Stamina",
+            "value": 8
+          },
+          {
+            "type": 4,
+            "name": "Strength",
+            "value": 3
+          }
+        ]
+      },
+      {
+        "slot": 14,
+        "slotName": "Back",
+        "itemGuid": 7955880,
+        "itemEntry": 6593,
+        "name": "Battleforge Cloak",
+        "icon": "inv_misc_cape_18",
+        "quality": 2,
+        "qualityName": "Uncommon",
+        "invType": 16,
+        "invTypeName": "Cloak",
+        "itemClass": 4,
+        "itemClassName": "Armor",
+        "itemSubclass": 1,
+        "itemSubclassName": "ClothArmor",
+        "itemLevel": 26,
+        "requiredLevel": 21,
+        "armor": 20,
+        "block": 0,
+        "randomProperty": {
+          "id": 1185,
+          "name": "of the Bear"
+        }
+      },
+      {
+        "slot": 15,
+        "slotName": "MainHand",
+        "itemGuid": 10261993,
+        "itemEntry": 13048,
+        "name": "Looming Gavel",
+        "icon": "inv_hammer_04",
+        "quality": 3,
+        "qualityName": "Rare",
+        "invType": 13,
+        "invTypeName": "Weapon",
+        "itemClass": 2,
+        "itemClassName": "Weapon",
+        "itemSubclass": 4,
+        "itemSubclassName": "OneHandMace",
+        "itemLevel": 31,
+        "requiredLevel": 26,
+        "durabilityCurrent": 81,
+        "durabilityMax": 90,
+        "armor": 0,
+        "block": 0,
+        "delay": 2400,
+        "damages": [
+          {
+            "min": 33,
+            "max": 62,
+            "type": 0,
+            "typeName": "Physical"
+          }
+        ],
+        "stats": [
+          {
+            "type": 7,
+            "name": "Stamina",
+            "value": 6
+          },
+          {
+            "type": 3,
+            "name": "Agility",
+            "value": 3
+          }
+        ]
+      },
+      {
+        "slot": 16,
+        "slotName": "OffHand",
+        "itemGuid": 7710679,
+        "itemEntry": 7002,
+        "name": "Arctic Buckler",
+        "icon": "inv_shield_02",
+        "quality": 3,
+        "qualityName": "Rare",
+        "invType": 14,
+        "invTypeName": "Shield",
+        "itemClass": 4,
+        "itemClassName": "Armor",
+        "itemSubclass": 6,
+        "itemSubclassName": "Shield",
+        "itemLevel": 29,
+        "requiredLevel": 0,
+        "durabilityCurrent": 80,
+        "durabilityMax": 100,
+        "armor": 642,
+        "block": 13,
+        "stats": [
+          {
+            "type": 6,
+            "name": "Spirit",
+            "value": 8
+          },
+          {
+            "type": 7,
+            "name": "Stamina",
+            "value": 3
+          }
+        ]
+      },
+      {
+        "slot": 18,
+        "slotName": "Tabard",
+        "itemGuid": 6744266,
+        "itemEntry": 5976,
+        "name": "Guild Tabard",
+        "icon": "inv_shirt_guildtabard_01",
+        "quality": 1,
+        "qualityName": "Common",
+        "invType": 19,
+        "invTypeName": "Tabard",
+        "itemClass": 4,
+        "itemClassName": "Armor",
+        "itemSubclass": 0,
+        "itemSubclassName": "MiscArmor",
+        "itemLevel": 1,
+        "requiredLevel": 0,
+        "armor": 0,
+        "block": 0
+      },
+      {
+        "slot": 19,
+        "slotName": "Bag1",
+        "itemGuid": 2565283,
+        "itemEntry": 41600,
+        "name": "Glacial Bag",
+        "icon": "inv_misc_bag_enchantedrunecloth",
+        "quality": 3,
+        "qualityName": "Rare",
+        "invType": 18,
+        "invTypeName": "Bag",
+        "itemClass": 1,
+        "itemClassName": "Container",
+        "itemSubclass": 0,
+        "itemSubclassName": "Bag",
+        "itemLevel": 80,
+        "requiredLevel": 0,
+        "armor": 0,
+        "block": 0,
+        "containerSlots": 22
+      }
+    ]
+  },
+  "meta": {
+    "locale": "enUS"
+  }
+}

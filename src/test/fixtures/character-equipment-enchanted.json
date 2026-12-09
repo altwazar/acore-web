@@ -1,0 +1,753 @@
+{
+  "data": {
+    "characterId": 2,
+    "characterName": "Tatasia",
+    "items": [
+      {
+        "slot": 0,
+        "slotName": "Head",
+        "itemGuid": 4278664,
+        "itemEntry": 37849,
+        "name": "Planetary Helm",
+        "icon": "inv_helmet_130",
+        "quality": 3,
+        "qualityName": "Rare",
+        "invType": 1,
+        "invTypeName": "Head",
+        "itemClass": 4,
+        "itemClassName": "Armor",
+        "itemSubclass": 4,
+        "itemSubclassName": "PlateArmor",
+        "itemLevel": 200,
+        "requiredLevel": 80,
+        "durabilityCurrent": 80,
+        "durabilityMax": 80,
+        "armor": 1760,
+        "block": 0,
+        "stats": [
+          {
+            "type": 4,
+            "name": "Strength",
+            "value": 80
+          },
+          {
+            "type": 3,
+            "name": "Agility",
+            "value": 76
+          },
+          {
+            "type": 7,
+            "name": "Stamina",
+            "value": 78
+          },
+          {
+            "type": 31,
+            "name": "HitRating",
+            "value": 52
+          }
+        ],
+        "enchant": {
+          "id": 3818,
+          "name": "+37 Stamina and +20 Defense Rating"
+        }
+      },
+      {
+        "slot": 1,
+        "slotName": "Neck",
+        "itemGuid": 10117491,
+        "itemEntry": 43282,
+        "name": "Shadowseeker's Pendant",
+        "icon": "inv_jewelry_necklace_ahnqiraj_03",
+        "quality": 3,
+        "qualityName": "Rare",
+        "invType": 2,
+        "invTypeName": "Neck",
+        "itemClass": 4,
+        "itemClassName": "Armor",
+        "itemSubclass": 0,
+        "itemSubclassName": "MiscArmor",
+        "itemLevel": 200,
+        "requiredLevel": 80,
+        "armor": 0,
+        "block": 0,
+        "stats": [
+          {
+            "type": 4,
+            "name": "Strength",
+            "value": 42
+          },
+          {
+            "type": 7,
+            "name": "Stamina",
+            "value": 66
+          },
+          {
+            "type": 12,
+            "name": "DefenseSkillRating",
+            "value": 33
+          },
+          {
+            "type": 13,
+            "name": "DodgeRating",
+            "value": 21
+          }
+        ]
+      },
+      {
+        "slot": 2,
+        "slotName": "Shoulder",
+        "itemGuid": 10117487,
+        "itemEntry": 37814,
+        "name": "Iron Dwarf Smith Pauldrons",
+        "icon": "inv_shoulder_92",
+        "quality": 3,
+        "qualityName": "Rare",
+        "invType": 3,
+        "invTypeName": "Shoulders",
+        "itemClass": 4,
+        "itemClassName": "Armor",
+        "itemSubclass": 4,
+        "itemSubclassName": "PlateArmor",
+        "itemLevel": 200,
+        "requiredLevel": 80,
+        "durabilityCurrent": 80,
+        "durabilityMax": 80,
+        "armor": 1625,
+        "block": 0,
+        "stats": [
+          {
+            "type": 4,
+            "name": "Strength",
+            "value": 58
+          },
+          {
+            "type": 7,
+            "name": "Stamina",
+            "value": 87
+          },
+          {
+            "type": 12,
+            "name": "DefenseSkillRating",
+            "value": 36
+          },
+          {
+            "type": 14,
+            "name": "ParryRating",
+            "value": 40
+          }
+        ],
+        "enchant": {
+          "id": 3852,
+          "name": "+30 Stamina and +15 Resilience Rating"
+        }
+      },
+      {
+        "slot": 4,
+        "slotName": "Chest",
+        "itemGuid": 10117488,
+        "itemEntry": 37735,
+        "name": "Ziggurat Imprinted Chestguard",
+        "icon": "inv_chest_plate13",
+        "quality": 3,
+        "qualityName": "Rare",
+        "invType": 5,
+        "invTypeName": "Chest",
+        "itemClass": 4,
+        "itemClassName": "Armor",
+        "itemSubclass": 4,
+        "itemSubclassName": "PlateArmor",
+        "itemLevel": 200,
+        "requiredLevel": 80,
+        "durabilityCurrent": 135,
+        "durabilityMax": 135,
+        "armor": 2166,
+        "block": 0,
+        "stats": [
+          {
+            "type": 4,
+            "name": "Strength",
+            "value": 76
+          },
+          {
+            "type": 7,
+            "name": "Stamina",
+            "value": 117
+          },
+          {
+            "type": 12,
+            "name": "DefenseSkillRating",
+            "value": 49
+          },
+          {
+            "type": 14,
+            "name": "ParryRating",
+            "value": 56
+          }
+        ],
+        "enchant": {
+          "id": 3832,
+          "name": "+10 All Stats"
+        }
+      },
+      {
+        "slot": 5,
+        "slotName": "Waist",
+        "itemGuid": 4278670,
+        "itemEntry": 37826,
+        "name": "The General's Steel Girdle",
+        "icon": "inv_belt_35",
+        "quality": 3,
+        "qualityName": "Rare",
+        "invType": 6,
+        "invTypeName": "Waist",
+        "itemClass": 4,
+        "itemClassName": "Armor",
+        "itemSubclass": 4,
+        "itemSubclassName": "PlateArmor",
+        "itemLevel": 200,
+        "requiredLevel": 80,
+        "durabilityCurrent": 45,
+        "durabilityMax": 45,
+        "armor": 1218,
+        "block": 0,
+        "stats": [
+          {
+            "type": 4,
+            "name": "Strength",
+            "value": 58
+          },
+          {
+            "type": 3,
+            "name": "Agility",
+            "value": 36
+          },
+          {
+            "type": 7,
+            "name": "Stamina",
+            "value": 85
+          },
+          {
+            "type": 31,
+            "name": "HitRating",
+            "value": 41
+          }
+        ]
+      },
+      {
+        "slot": 6,
+        "slotName": "Legs",
+        "itemGuid": 10117489,
+        "itemEntry": 37688,
+        "name": "Legplates of the Infinite Drakonid",
+        "icon": "inv_pants_plate_21",
+        "quality": 3,
+        "qualityName": "Rare",
+        "invType": 7,
+        "invTypeName": "Legs",
+        "itemClass": 4,
+        "itemClassName": "Armor",
+        "itemSubclass": 4,
+        "itemSubclassName": "PlateArmor",
+        "itemLevel": 200,
+        "requiredLevel": 80,
+        "durabilityCurrent": 100,
+        "durabilityMax": 100,
+        "armor": 1895,
+        "block": 0,
+        "stats": [
+          {
+            "type": 4,
+            "name": "Strength",
+            "value": 78
+          },
+          {
+            "type": 7,
+            "name": "Stamina",
+            "value": 117
+          },
+          {
+            "type": 12,
+            "name": "DefenseSkillRating",
+            "value": 45
+          },
+          {
+            "type": 13,
+            "name": "DodgeRating",
+            "value": 55
+          }
+        ],
+        "enchant": {
+          "id": 3331,
+          "name": "+72 Stamina and +35 Agility"
+        }
+      },
+      {
+        "slot": 7,
+        "slotName": "Feet",
+        "itemGuid": 10117492,
+        "itemEntry": 37618,
+        "name": "Greaves of Ancient Evil",
+        "icon": "inv_boots_chain_08",
+        "quality": 3,
+        "qualityName": "Rare",
+        "invType": 8,
+        "invTypeName": "Feet",
+        "itemClass": 4,
+        "itemClassName": "Armor",
+        "itemSubclass": 4,
+        "itemSubclassName": "PlateArmor",
+        "itemLevel": 200,
+        "requiredLevel": 80,
+        "durabilityCurrent": 65,
+        "durabilityMax": 65,
+        "armor": 1489,
+        "block": 0,
+        "stats": [
+          {
+            "type": 4,
+            "name": "Strength",
+            "value": 57
+          },
+          {
+            "type": 7,
+            "name": "Stamina",
+            "value": 87
+          },
+          {
+            "type": 12,
+            "name": "DefenseSkillRating",
+            "value": 42
+          },
+          {
+            "type": 13,
+            "name": "DodgeRating",
+            "value": 33
+          }
+        ],
+        "enchant": {
+          "id": 1075,
+          "name": "+22 Stamina"
+        }
+      },
+      {
+        "slot": 8,
+        "slotName": "Wrist",
+        "itemGuid": 10117493,
+        "itemEntry": 37682,
+        "name": "Bindings of Dark Will",
+        "icon": "inv_bracer_18",
+        "quality": 3,
+        "qualityName": "Rare",
+        "invType": 9,
+        "invTypeName": "Wrists",
+        "itemClass": 4,
+        "itemClassName": "Armor",
+        "itemSubclass": 4,
+        "itemSubclassName": "PlateArmor",
+        "itemLevel": 200,
+        "requiredLevel": 80,
+        "durabilityCurrent": 45,
+        "durabilityMax": 45,
+        "armor": 948,
+        "block": 0,
+        "stats": [
+          {
+            "type": 4,
+            "name": "Strength",
+            "value": 42
+          },
+          {
+            "type": 7,
+            "name": "Stamina",
+            "value": 66
+          },
+          {
+            "type": 12,
+            "name": "DefenseSkillRating",
+            "value": 27
+          },
+          {
+            "type": 14,
+            "name": "ParryRating",
+            "value": 30
+          }
+        ],
+        "enchant": {
+          "id": 3850,
+          "name": "+40 Stamina"
+        }
+      },
+      {
+        "slot": 9,
+        "slotName": "Hands",
+        "itemGuid": 10117490,
+        "itemEntry": 37862,
+        "name": "Gauntlets of the Water Revenant",
+        "icon": "inv_gauntlets_29",
+        "quality": 3,
+        "qualityName": "Rare",
+        "invType": 10,
+        "invTypeName": "Hands",
+        "itemClass": 4,
+        "itemClassName": "Armor",
+        "itemSubclass": 4,
+        "itemSubclassName": "PlateArmor",
+        "itemLevel": 200,
+        "requiredLevel": 80,
+        "durabilityCurrent": 45,
+        "durabilityMax": 45,
+        "armor": 1354,
+        "block": 0,
+        "stats": [
+          {
+            "type": 4,
+            "name": "Strength",
+            "value": 42
+          },
+          {
+            "type": 7,
+            "name": "Stamina",
+            "value": 87
+          },
+          {
+            "type": 12,
+            "name": "DefenseSkillRating",
+            "value": 57
+          },
+          {
+            "type": 31,
+            "name": "HitRating",
+            "value": 33
+          }
+        ],
+        "enchant": {
+          "id": 3330,
+          "name": "+18 Stamina"
+        }
+      },
+      {
+        "slot": 10,
+        "slotName": "Finger1",
+        "itemGuid": 10117494,
+        "itemEntry": 37257,
+        "name": "Band of Torture",
+        "icon": "inv_jewelry_ring_39",
+        "quality": 3,
+        "qualityName": "Rare",
+        "invType": 11,
+        "invTypeName": "Finger",
+        "itemClass": 4,
+        "itemClassName": "Armor",
+        "itemSubclass": 0,
+        "itemSubclassName": "MiscArmor",
+        "itemLevel": 200,
+        "requiredLevel": 80,
+        "armor": 406,
+        "block": 0,
+        "stats": [
+          {
+            "type": 4,
+            "name": "Strength",
+            "value": 42
+          },
+          {
+            "type": 7,
+            "name": "Stamina",
+            "value": 66
+          },
+          {
+            "type": 12,
+            "name": "DefenseSkillRating",
+            "value": 28
+          }
+        ]
+      },
+      {
+        "slot": 11,
+        "slotName": "Finger2",
+        "itemGuid": 10117495,
+        "itemEntry": 37186,
+        "name": "Unsmashable Heavy Band",
+        "icon": "inv_jewelry_ring_ahnqiraj_01",
+        "quality": 3,
+        "qualityName": "Rare",
+        "invType": 11,
+        "invTypeName": "Finger",
+        "itemClass": 4,
+        "itemClassName": "Armor",
+        "itemSubclass": 0,
+        "itemSubclassName": "MiscArmor",
+        "itemLevel": 200,
+        "requiredLevel": 80,
+        "armor": 0,
+        "block": 0,
+        "stats": [
+          {
+            "type": 4,
+            "name": "Strength",
+            "value": 43
+          },
+          {
+            "type": 7,
+            "name": "Stamina",
+            "value": 64
+          },
+          {
+            "type": 12,
+            "name": "DefenseSkillRating",
+            "value": 30
+          }
+        ]
+      },
+      {
+        "slot": 12,
+        "slotName": "Trinket1",
+        "itemGuid": 10461654,
+        "itemEntry": 37220,
+        "name": "Essence of Gossamer",
+        "icon": "inv_fabric_moonrag_02",
+        "quality": 3,
+        "qualityName": "Rare",
+        "invType": 12,
+        "invTypeName": "Trinket",
+        "itemClass": 4,
+        "itemClassName": "Armor",
+        "itemSubclass": 0,
+        "itemSubclassName": "MiscArmor",
+        "itemLevel": 200,
+        "requiredLevel": 80,
+        "armor": 0,
+        "block": 0,
+        "stats": [
+          {
+            "type": 7,
+            "name": "Stamina",
+            "value": 111
+          }
+        ]
+      },
+      {
+        "slot": 13,
+        "slotName": "Trinket2",
+        "itemGuid": 10117483,
+        "itemEntry": 36993,
+        "name": "Seal of the Pantheon",
+        "icon": "inv_misc_armorkit_08",
+        "quality": 3,
+        "qualityName": "Rare",
+        "invType": 12,
+        "invTypeName": "Trinket",
+        "itemClass": 4,
+        "itemClassName": "Armor",
+        "itemSubclass": 0,
+        "itemSubclassName": "MiscArmor",
+        "itemLevel": 187,
+        "requiredLevel": 78,
+        "armor": 0,
+        "block": 0,
+        "stats": [
+          {
+            "type": 12,
+            "name": "DefenseSkillRating",
+            "value": 65
+          }
+        ]
+      },
+      {
+        "slot": 14,
+        "slotName": "Back",
+        "itemGuid": 10117496,
+        "itemEntry": 37728,
+        "name": "Cloak of the Enemy",
+        "icon": "inv_misc_cape_21",
+        "quality": 3,
+        "qualityName": "Rare",
+        "invType": 16,
+        "invTypeName": "Cloak",
+        "itemClass": 4,
+        "itemClassName": "Armor",
+        "itemSubclass": 1,
+        "itemSubclassName": "ClothArmor",
+        "itemLevel": 200,
+        "requiredLevel": 80,
+        "armor": 145,
+        "block": 0,
+        "stats": [
+          {
+            "type": 4,
+            "name": "Strength",
+            "value": 31
+          },
+          {
+            "type": 7,
+            "name": "Stamina",
+            "value": 66
+          },
+          {
+            "type": 12,
+            "name": "DefenseSkillRating",
+            "value": 42
+          },
+          {
+            "type": 31,
+            "name": "HitRating",
+            "value": 25
+          }
+        ],
+        "enchant": {
+          "id": 1099,
+          "name": "+22 Agility"
+        }
+      },
+      {
+        "slot": 15,
+        "slotName": "MainHand",
+        "itemGuid": 10117484,
+        "itemEntry": 37260,
+        "name": "Cloudstrider's Waraxe",
+        "icon": "inv_axe_79",
+        "quality": 3,
+        "qualityName": "Rare",
+        "invType": 13,
+        "invTypeName": "Weapon",
+        "itemClass": 2,
+        "itemClassName": "Weapon",
+        "itemSubclass": 0,
+        "itemSubclassName": "OneHandAxe",
+        "itemLevel": 200,
+        "requiredLevel": 80,
+        "durabilityCurrent": 90,
+        "durabilityMax": 90,
+        "armor": 0,
+        "block": 0,
+        "delay": 1900,
+        "damages": [
+          {
+            "min": 173,
+            "max": 322,
+            "type": 0,
+            "typeName": "Physical"
+          }
+        ],
+        "stats": [
+          {
+            "type": 4,
+            "name": "Strength",
+            "value": 24
+          },
+          {
+            "type": 7,
+            "name": "Stamina",
+            "value": 49
+          },
+          {
+            "type": 12,
+            "name": "DefenseSkillRating",
+            "value": 33
+          },
+          {
+            "type": 37,
+            "name": "ExpertiseRating",
+            "value": 19
+          }
+        ],
+        "enchant": {
+          "id": 3870,
+          "name": "Blood Draining"
+        }
+      },
+      {
+        "slot": 16,
+        "slotName": "OffHand",
+        "itemGuid": 10117485,
+        "itemEntry": 37162,
+        "name": "Bulwark of the Noble Protector",
+        "icon": "inv_shield_50",
+        "quality": 3,
+        "qualityName": "Rare",
+        "invType": 14,
+        "invTypeName": "Shield",
+        "itemClass": 4,
+        "itemClassName": "Armor",
+        "itemSubclass": 6,
+        "itemSubclassName": "Shield",
+        "itemLevel": 200,
+        "requiredLevel": 80,
+        "durabilityCurrent": 100,
+        "durabilityMax": 100,
+        "armor": 7278,
+        "block": 204,
+        "stats": [
+          {
+            "type": 4,
+            "name": "Strength",
+            "value": 43
+          },
+          {
+            "type": 7,
+            "name": "Stamina",
+            "value": 64
+          },
+          {
+            "type": 12,
+            "name": "DefenseSkillRating",
+            "value": 31
+          },
+          {
+            "type": 15,
+            "name": "BlockRating",
+            "value": 25
+          }
+        ],
+        "enchant": {
+          "id": 1071,
+          "name": "+18 Stamina"
+        }
+      },
+      {
+        "slot": 17,
+        "slotName": "Ranged",
+        "itemGuid": 10117486,
+        "itemEntry": 37574,
+        "name": "Libram of Furious Blows",
+        "icon": "inv_misc_stonetablet_05",
+        "quality": 2,
+        "qualityName": "Uncommon",
+        "invType": 28,
+        "invTypeName": "Relic",
+        "itemClass": 4,
+        "itemClassName": "Armor",
+        "itemSubclass": 7,
+        "itemSubclassName": "Libram",
+        "itemLevel": 138,
+        "requiredLevel": 0,
+        "armor": 0,
+        "block": 0
+      },
+      {
+        "slot": 19,
+        "slotName": "Bag1",
+        "itemGuid": 18594,
+        "itemEntry": 51809,
+        "name": "Portable Hole",
+        "icon": "inv_misc_shadowegg",
+        "quality": 4,
+        "qualityName": "Epic",
+        "invType": 18,
+        "invTypeName": "Bag",
+        "itemClass": 1,
+        "itemClassName": "Container",
+        "itemSubclass": 0,
+        "itemSubclassName": "Bag",
+        "itemLevel": 80,
+        "requiredLevel": 0,
+        "armor": 0,
+        "block": 0,
+        "containerSlots": 24
+      }
+    ]
+  },
+  "meta": {
+    "locale": "enUS"
+  }
+}
