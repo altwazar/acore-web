@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import catalogSlots from '../../../test/fixtures/catalog-equipment-slots.json';
 import equipmentEnchanted from '../../../test/fixtures/character-equipment-enchanted.json';
 import equipmentFull from '../../../test/fixtures/character-equipment-full.json';
+import equipmentRandom from '../../../test/fixtures/character-equipment-random.json';
 import { messagesByLocale } from '../../../shared/i18n';
 import { EquipmentResponseSchema } from '../dto';
 import { equipmentGrid } from '../model';
@@ -89,6 +90,18 @@ describe('CharacterEquipmentPanel', () => {
     const robe = screen.getByText('Black Duskweave Robe').closest('li');
     expect(robe).toHaveTextContent('Duskweaver');
     expect(robe?.textContent).not.toContain('Sockets');
+  });
+
+  it('keeps the suffix of an instance in a row of its own', () => {
+    renderPanel(equipmentRandom);
+    const girdle = screen.getByText('Battleforge Girdle').closest('li');
+    // The answer sends the name of the template and the suffix separately; the tile
+    // shows both and does not spell the client's concatenation itself.
+    expect(girdle?.querySelector('span')?.textContent).toBe('Battleforge Girdle');
+    expect(girdle).toHaveTextContent('Random property');
+    expect(girdle).toHaveTextContent('of the Bear');
+    // And it does not claim an enchant this instance does not carry.
+    expect(girdle?.textContent).not.toContain('Enchant');
   });
 
   it('marks an empty position without an icon and without a name', () => {
