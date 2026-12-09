@@ -4,7 +4,7 @@ import { formatNumber } from '../../../shared/format/numbers';
 import { resolveSpec } from '../../characters/model';
 import type { TalentSpecBit } from '../../characters/dto';
 import type { TalentBuild, TalentTreeCatalog } from '../dto';
-import { specializationTree, unmatchedTalents } from '../model';
+import { spellTooltipFormat, specializationTree, unmatchedTalents } from '../model';
 import { Note, Panel, StatList } from '../../characters/components/StatList';
 import { TalentTree } from './TalentTree';
 
@@ -28,7 +28,11 @@ interface TalentTreePanelProps {
     rankOf: string;
     unlearned: string;
     missing: string;
+    // Joins the ends of a varying tooltip value ("263 to 325").
+    range: string;
   };
+  // Unit words for the `$d` durations of the tooltips (ui.common.units).
+  units: { seconds: string; minutes: string; milliseconds: string };
   locale: Locale;
 }
 
@@ -36,7 +40,7 @@ interface TalentTreePanelProps {
 // once, each learned node carrying its rank, each node's tooltip on hover.
 // The build switcher is the same state the summary panel had — local, not in
 // the URL, reset by leaving the tab.
-export function TalentTreePanel({ builds, active, trees, labels, locale }: TalentTreePanelProps) {
+export function TalentTreePanel({ builds, active, trees, labels, units, locale }: TalentTreePanelProps) {
   const [selected, setSelected] = useState<TalentSpecBit | null>(null);
   const choice = resolveSpec(selected, builds, active);
   const build = builds.find((b) => b.spec === choice.spec);
@@ -44,6 +48,8 @@ export function TalentTreePanel({ builds, active, trees, labels, locale }: Talen
   // Learned rows the reference does not describe. The seed has none; if data
   // ever drifts, the points must be stated rather than vanish from the picture.
   const missing = unmatchedTalents(build, trees);
+  // One renderer for every tooltip of the panel, shared by all trees.
+  const fmt = spellTooltipFormat({ range: labels.range, units }, locale);
 
   const buildLabel = (bit: TalentSpecBit) => format(labels.build, { n: bit });
 
@@ -89,7 +95,7 @@ export function TalentTreePanel({ builds, active, trees, labels, locale }: Talen
           ) : null}
           <div className="flex flex-wrap gap-3 overflow-x-auto pb-1">
             {trees.map((tree) => (
-              <TalentTree key={tree.treeId} tree={tree} build={build} labels={labels} locale={locale} />
+              <TalentTree key={tree.treeId} tree={tree} build={build} fmt={fmt} labels={labels} locale={locale} />
             ))}
           </div>
           {missing.length > 0 ? (

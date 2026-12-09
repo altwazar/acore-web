@@ -141,8 +141,9 @@ export const enUS = {
     },
     // The talent tab drawn as the client's talent window. Tree and talent names
     // and the rank descriptions are reference data — enUS-only on this server,
-    // printed as sent ($s1% codes and all); only the rank wording around them
-    // is ours.
+    // printed as sent; the $-codes of the descriptions are substituted from the
+    // answer's spellData (features/talents/expand.ts) and the codes the data
+    // cannot answer stay in the text. Only the wording around them is ours.
     talentTree: {
       builds: 'Talent builds',
       build: 'Build {n}',
@@ -155,6 +156,8 @@ export const enUS = {
       // Learned rows the class reference does not describe — the seed has none,
       // the line exists so points never vanish from the picture.
       missing: 'Talents the reference does not describe',
+      // A value the spell rolls between ($sN with dieSides > 1) prints both ends.
+      range: '{from} to {to}',
     },
     // Words of the gear panel. Only the row labels are ours: the values they carry
     // — Head, Rare, Shoulders, Strength, Meta — are the dictionary keys the API
@@ -193,6 +196,8 @@ export const enUS = {
       days: 'd',
       hours: 'h',
       minutes: 'm',
+      // Spell durations in tooltips ($d) count down in seconds.
+      seconds: 's',
       // Weapon speed travels in milliseconds (item_template.delay).
       milliseconds: 'ms',
       gold: 'gold',

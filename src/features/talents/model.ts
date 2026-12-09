@@ -7,6 +7,9 @@ import type {
   TalentTreeNode,
 } from './dto';
 import { TALENT_SPEC_BITS, type TalentSpecBit } from '../characters/dto';
+import { formatNumber } from '../../shared/format/numbers';
+import { format, type Locale } from '../../shared/i18n';
+import type { SubstitutionFormat } from './expand';
 
 // --- the grid the art is drawn for ---------------------------------------
 //
@@ -176,4 +179,28 @@ export function tooltipRank(
   const wanted = learned?.rank ?? 1;
   const index = Math.min(Math.max(wanted, 1), node.ranks.length) - 1;
   return node.ranks[index] ?? node.ranks[node.ranks.length - 1];
+}
+
+/**
+ * The number/time renderers expand.ts needs for one tooltip. Numbers get the
+ * grouping of the page locale (they are database values, only grouped); the
+ * unit words of `$d` and the join of a spread are the few words the page owns.
+ */
+export function spellTooltipFormat(
+  words: {
+    range: string;
+    units: { seconds: string; minutes: string; milliseconds: string };
+  },
+  locale: Locale,
+): SubstitutionFormat {
+  const number = (value: number) => formatNumber(value, locale);
+  return {
+    number,
+    range: (min, max) => format(words.range, { from: min, to: max }),
+    duration: (seconds) => {
+      if (seconds < 1) return `${number(Math.round(seconds * 1000))} ${words.units.milliseconds}`;
+      if (seconds % 60 === 0) return `${number(seconds / 60)} ${words.units.minutes}`;
+      return `${number(seconds)} ${words.units.seconds}`;
+    },
+  };
 }

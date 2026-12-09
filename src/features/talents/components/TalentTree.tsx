@@ -14,6 +14,7 @@ import {
   TREE_HEIGHT,
   TREE_WIDTH,
 } from '../model';
+import type { SubstitutionFormat } from '../expand';
 import { TalentNode } from './TalentNode';
 
 interface TalentTreeProps {
@@ -21,6 +22,8 @@ interface TalentTreeProps {
   // The build being looked at; the empty build of a two-build character still
   // gets its tree — with every node unlearned.
   build: TalentBuild | undefined;
+  // Number/duration renderers for the tooltip substitution (model.spellTooltipFormat).
+  fmt: SubstitutionFormat;
   labels: {
     points: string;
     rankOf: string;
@@ -33,7 +36,7 @@ interface TalentTreeProps {
 // prerequisite lines over it, and every node of the reference on its cell —
 // learned or not. The name and the emblem are data of the reference (enUS
 // only on this server) and print as sent.
-export function TalentTree({ tree, build, labels, locale }: TalentTreeProps) {
+export function TalentTree({ tree, build, fmt, labels, locale }: TalentTreeProps) {
   const points = treePoints(build, tree.tab);
   const [emblemBroken, setEmblemBroken] = useState(false);
   const emblem = treeEmblemUrl(tree.image);
@@ -106,6 +109,8 @@ export function TalentTree({ tree, build, labels, locale }: TalentTreeProps) {
             view={view}
             left={nodeLeft(view.node.col)}
             top={nodeTop(view.node.row)}
+            spellData={tree.spellData}
+            fmt={fmt}
             labels={{ rankOf: labels.rankOf, unlearned: labels.unlearned }}
           />
         ))}

@@ -190,6 +190,7 @@ export function CharacterPage({ name, search, onTabChange }: CharacterPageProps)
                   active={talents.data.activeSpec}
                   trees={trees.data}
                   labels={ui.character.talentTree}
+                  units={ui.common.units}
                   locale={locale}
                 />
               )

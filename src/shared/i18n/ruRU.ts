@@ -136,6 +136,7 @@ export const ruRU = {
       rankOf: 'Ранг {rank} из {max}',
       unlearned: 'не изучен',
       missing: 'Таланты, которых нет в справочнике',
+      range: 'от {from} до {to}',
     },
     equipment: {
       empty: 'Ничего не надето',
@@ -168,6 +169,7 @@ export const ruRU = {
       days: 'дн.',
       hours: 'ч.',
       minutes: 'мин.',
+      seconds: 'с',
       milliseconds: 'мс',
       gold: 'з.',
       silver: 'с.',

@@ -142,10 +142,17 @@ test('the talents tab of a one-build character draws the class trees on its poin
   await expect(page.locator('button[data-talent]')).toHaveCount(78);
   // A learned node carries its rank; her Protection build has Anticipation maxed.
   await expect(page.getByRole('button', { name: 'Anticipation — Rank 5 of 5' })).toBeVisible();
-  // The tooltip shows the rank text as the reference sends it — the $s1%
-  // substitution codes are not resolved anywhere in the database.
+  // The tooltip expands the reference template from the tree's spellData:
+  // rank 3 of Heart of the Crusader stores 2 in effect 1, the client offset
+  // (+1) makes it "additional 3%".
   await page.getByRole('button', { name: 'Heart of the Crusader — Rank 3 of 3' }).hover();
-  await expect(page.getByRole('tooltip')).toContainText('$s1%');
+  await expect(page.getByRole('tooltip')).toContainText('by an additional 3%.');
+  await expect(page.getByRole('tooltip')).not.toContainText('$s1');
+  // A formula over caster stats ($AP, $SPH) is in no answer and stays code;
+  // the plain codes of the same text resolve ($x1 chain targets, $d duration).
+  await page.getByRole('button', { name: "Avenger's Shield — Rank 1 of 1" }).hover();
+  await expect(page.getByRole('tooltip')).toContainText('${$m1+0.07*$SPH+0.07*$AP}');
+  await expect(page.getByRole('tooltip')).toContainText('Affects 3 total targets.  Lasts 10 s.');
 });
 
 test('the talents tab switches between the two builds of Keles', async ({ page }) => {

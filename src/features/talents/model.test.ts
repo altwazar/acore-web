@@ -3,6 +3,7 @@ import characterTalentsEmpty from '../../test/fixtures/character-talents-empty.j
 import characterTalentsKeles from '../../test/fixtures/character-talents-keles.json';
 import characterTalentsTatasia from '../../test/fixtures/character-talents-tatasia.json';
 import talentTreesPaladin from '../../test/fixtures/talent-trees-paladin.json';
+import { messagesByLocale } from '../../shared/i18n';
 import { CharacterTalentsSchema, TalentTreeCatalogResponseSchema } from './dto';
 import {
   buildsToOffer,
@@ -13,6 +14,7 @@ import {
   nodeTop,
   specializationTree,
   spellIconUrl,
+  spellTooltipFormat,
   tooltipRank,
   treeBackgroundUrl,
   treeEmblemUrl,
@@ -178,5 +180,35 @@ describe('tooltipRank', () => {
 
   it('gives up gracefully when the reference row lost its rank list', () => {
     expect(tooltipRank({ ...node, ranks: [] }, undefined)).toBeUndefined();
+  });
+});
+
+describe('spellTooltipFormat', () => {
+  const words = messagesByLocale.enUS;
+  const en = spellTooltipFormat(
+    { range: words.character.talentTree.range, units: words.common.units },
+    'enUS',
+  );
+
+  it('groups numbers the way the page groups them everywhere else', () => {
+    expect(en.number(1200)).toBe('1,200');
+    expect(en.number(66.67)).toBe('66.67');
+  });
+
+  it('joins a varying value with the message tree phrase', () => {
+    expect(en.range('263', '325')).toBe('263 to 325');
+    const ruWords = messagesByLocale.ruRU;
+    const ru = spellTooltipFormat(
+      { range: ruWords.character.talentTree.range, units: ruWords.common.units },
+      'ruRU',
+    );
+    expect(ru.range('263', '325')).toBe('от 263 до 325');
+  });
+
+  it('renders $d times with a unit word, milliseconds below a second', () => {
+    expect(en.duration(15)).toBe('15 s');
+    expect(en.duration(90)).toBe('90 s');
+    expect(en.duration(600)).toBe('10 m');
+    expect(en.duration(0.5)).toBe('500 ms');
   });
 });

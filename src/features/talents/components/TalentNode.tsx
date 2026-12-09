@@ -1,12 +1,18 @@
 import { useId, useState } from 'react';
 import { format } from '../../../shared/i18n';
+import { expandDescription, type SubstitutionFormat } from '../expand';
 import { spellIconUrl, tooltipRank, NODE_ICON, type TalentNodeView } from '../model';
+import type { SpellDataMap } from '../dto';
 
 interface TalentNodeProps {
   view: TalentNodeView;
   // Pixel position inside the tree backdrop, from model.nodeLeft/nodeTop.
   left: number;
   top: number;
+  // The reference's raw effect columns, shared by the whole tree: they let the
+  // tooltip substitute $s1%/$d/… codes. See expand.ts.
+  spellData: SpellDataMap;
+  fmt: SubstitutionFormat;
   labels: {
     rankOf: string;
     unlearned: string;
@@ -19,7 +25,7 @@ interface TalentNodeProps {
 // description is the contract's tooltip template with the substitution codes
 // ($s1%) unresolved: the numbers are not in the database, and the page prints
 // the text as it came rather than inventing values for it.
-export function TalentNode({ view, left, top, labels }: TalentNodeProps) {
+export function TalentNode({ view, left, top, spellData, fmt, labels }: TalentNodeProps) {
   const { node, learned } = view;
   const rank = tooltipRank(node, learned);
   // The icon the API named; the button itself is the accessible object, so a
@@ -38,6 +44,14 @@ export function TalentNode({ view, left, top, labels }: TalentNodeProps) {
     const box = target.getBoundingClientRect();
     setTip({ x: box.left + box.width / 2, y: box.bottom + 6 });
   };
+
+  // The description is a template; it is only substituted while the tooltip
+  // is actually shown, and codes the data cannot answer ($AP, $<mult>, $G…;)
+  // stay in the text as the reference sent them (expand.ts).
+  const tipText =
+    tip !== null && rank?.description !== undefined
+      ? expandDescription(rank.spellId, rank.description, spellData, fmt)
+      : undefined;
 
   return (
     <button
@@ -85,8 +99,8 @@ export function TalentNode({ view, left, top, labels }: TalentNodeProps) {
         >
           <span className="block font-semibold text-amber-300">{node.name}</span>
           <span className="block text-slate-400">{rankText}</span>
-          {rank?.description ? (
-            <span className="mt-1 block whitespace-pre-line text-slate-300">{rank.description}</span>
+          {tipText !== undefined ? (
+            <span className="mt-1 block whitespace-pre-line text-slate-300">{tipText}</span>
           ) : null}
         </span>
       ) : null}

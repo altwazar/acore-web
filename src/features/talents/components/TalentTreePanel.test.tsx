@@ -15,6 +15,7 @@ const keles = CharacterTalentsSchema.parse(characterTalentsKeles.data);
 const tatasia = CharacterTalentsSchema.parse(characterTalentsTatasia.data);
 const trees = TalentTreeCatalogResponseSchema.parse(talentTreesPaladin).data;
 const labels = messagesByLocale.enUS.character.talentTree;
+const units = messagesByLocale.enUS.common.units;
 
 function renderPanel(
   builds = buildsToOffer(keles),
@@ -22,7 +23,14 @@ function renderPanel(
   treesProp = trees,
 ) {
   render(
-    <TalentTreePanel builds={builds} active={active} trees={treesProp} labels={labels} locale="enUS" />,
+    <TalentTreePanel
+      builds={builds}
+      active={active}
+      trees={treesProp}
+      labels={labels}
+      units={units}
+      locale="enUS"
+    />,
   );
 }
 
@@ -92,19 +100,20 @@ describe('TalentTreePanel', () => {
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
     fireEvent.mouseEnter(focus);
     const tip = screen.getByRole('tooltip');
-    // The contract's template text, $s1% included: the numbers are not in the
-    // database and the page invents none.
+    // The description is a template; its $s1 code is substituted from the
+    // tree's spellData (20208 effect 1 stores 69, the tooltip says 70%).
     expect(tip).toHaveTextContent('Spiritual Focus');
     expect(tip).toHaveTextContent('Rank 5 of 5');
     expect(tip).toHaveTextContent('Reduces the pushback suffered from damaging attacks');
-    expect(tip).toHaveTextContent('$s1%');
+    expect(tip).toHaveTextContent('by 70%.');
+    expect(tip.textContent).not.toContain('$s1');
     fireEvent.mouseLeave(focus);
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
 
     // An unlearned node shows rank 1 — the rank the next point would take.
     const unlearned = screen.getByRole('button', { name: 'Divine Intellect — not learned' });
     fireEvent.focus(unlearned);
-    expect(screen.getByRole('tooltip')).toHaveTextContent('Increases your total Intellect by $s1%.');
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Increases your total Intellect by 2%.');
     fireEvent.blur(unlearned);
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
   });

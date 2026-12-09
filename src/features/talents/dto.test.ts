@@ -16,10 +16,14 @@ import {
   TalentTreeNodeSchema,
   TalentTreeCatalogResponseSchema,
   TalentTreeCatalogSchema,
+  SpellDataSchema,
+  SpellEffectSchema,
   type CharacterTalents,
   type CharacterTalentsMeta,
   type CharacterTalentsResponse,
   type LearnedTalent,
+  type SpellData,
+  type SpellEffect,
   type TalentBuild,
   type TalentBuildTree,
   type TalentNodeRank,
@@ -49,6 +53,9 @@ describe('talent DTO types', () => {
     expectTypeOf<TalentTreeNode>().toEqualTypeOf<components['schemas']['TalentTreeNode']>();
     expectTypeOf<TalentNodeRequire>().toEqualTypeOf<components['schemas']['TalentNodeRequire']>();
     expectTypeOf<TalentNodeRank>().toEqualTypeOf<components['schemas']['TalentNodeRank']>();
+    // The raw effect columns behind the tooltip codes (expand.ts).
+    expectTypeOf<SpellEffect>().toEqualTypeOf<components['schemas']['SpellEffect']>();
+    expectTypeOf<SpellData>().toEqualTypeOf<components['schemas']['SpellData']>();
     expectTypeOf<CharacterTalentsResponse>().toEqualTypeOf<
       paths['/api/v1/characters/by-name/{name}/talents']['get']['responses'][200]['content']['application/json']
     >();
@@ -134,6 +141,25 @@ describe('talent DTO schemas', () => {
     expect(parsed.meta.total).toBe(0);
   });
 
+  it('sends the spellData map closed over the tree it ships with', () => {
+    // The map is the substitution data of the rank texts (openapi SpellDataMap):
+    // every rank spell is a key, and every id a description names as $NNNN is a
+    // key too — expand.ts may not need a second hop.
+    const parsed = TalentTreeCatalogResponseSchema.parse(talentTreesPaladin);
+    for (const tree of parsed.data) {
+      for (const node of tree.talents) {
+        for (const rank of node.ranks) {
+          const spell = tree.spellData[String(rank.spellId)];
+          expect(spell, `rank spell ${rank.spellId}`).toBeDefined();
+          expect(spell?.effects).toHaveLength(3);
+          for (const match of rank.description?.matchAll(/\$(\d{4,})[a-zA-Z]/g) ?? []) {
+            expect(tree.spellData[match[1]!], `$${match[1]} of ${node.name}`).toBeDefined();
+          }
+        }
+      }
+    }
+  });
+
   it('require the fields the contract marks required', () => {
     const tree = TalentTreeCatalogResponseSchema.parse(talentTreesPaladin).data[0]!;
     expect(TalentTreeCatalogSchema.safeParse(tree).success).toBe(true);
@@ -150,6 +176,24 @@ describe('talent DTO schemas', () => {
     expect(TalentNodeRankSchema.safeParse({ rank: 1, spellId: 20205 }).success).toBe(true);
     expect(TalentNodeRequireSchema.safeParse({ talentId: 1409, rank: 1 }).success).toBe(true);
     expect(LearnedTalentSchema.safeParse({ talentId: 1, rank: 1, maxRank: 5 }).success).toBe(false);
+
+    // Spell rows: the radius columns are the only optional ones, and the three
+    // effect slots always travel — an empty slot keeps its place with effectId 0.
+    expect(
+      SpellEffectSchema.safeParse({
+        effectId: 6,
+        auraId: 42,
+        basePoints: 13,
+        dieSides: 1,
+        periodeMs: 0,
+        miscValue: 0,
+        miscValueB: 0,
+        triggerSpellId: 0,
+        chainTarget: 0,
+      }).success,
+    ).toBe(true);
+    expect(SpellDataSchema.safeParse({ durationMs: 0, procChance: 100, procCharges: 0, effects: [] }).success).toBe(false);
+    expect(TalentTreeCatalogSchema.safeParse({ ...tree, spellData: undefined }).success).toBe(false);
 
     const build = CharacterTalentsResponseSchema.parse(characterTalentsKeles).data.specs[0]!;
     expect(TalentBuildSchema.safeParse(build).success).toBe(true);
