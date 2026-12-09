@@ -17,3 +17,6 @@ playwright-report/
 
 # Working plans, not for the repository (see AGENTS.md)
 /plan.md
+
+# Static filel with images and sounds
+static/
