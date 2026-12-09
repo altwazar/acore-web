@@ -20,7 +20,7 @@ import {
 // Sort allowlist from the contract (parameters.sort.enum of GET /characters).
 export const SORT_FIELDS = ['id', 'name', 'level', 'gender', 'race', 'class', 'isBot', 'guildName'] as const;
 
-export const DEFAULTS = { page: 1, perPage: 50, sort: 'id', order: 'asc', isBot: 'all' } as const;
+export const DEFAULTS = { page: 1, perPage: 50, sort: 'id', order: 'asc', isBot: 'all', faction: 'all' } as const;
 
 // URL/transform helpers: transform runs before refinements, and a ZodPipe has
 // no string refinements after a transform in zod v4, so trimming and
@@ -39,6 +39,14 @@ function genderParam(v: unknown): number | undefined {
   return undefined;
 }
 
+// Contract enum [all, Alliance, Horde]. The case is exact — the API answers 400
+// to `faction=horde` — so a hand-edited lowercase value falls back to the
+// default rather than to a request the server would refuse. TanStack's parser
+// keeps the word as it is, no coercion needed.
+function factionParam(v: unknown): FactionParam | undefined {
+  return v === 'all' || v === 'Alliance' || v === 'Horde' ? v : undefined;
+}
+
 export const characterListSearchSchema = z.object({
   page: z.coerce.number().int().min(1).optional().catch(undefined),
   perPage: z.coerce.number().int().min(1).max(100).optional().catch(undefined),
@@ -48,6 +56,7 @@ export const characterListSearchSchema = z.object({
   race: z.coerce.number().int().min(1).max(21).optional().catch(undefined),
   class: z.coerce.number().int().min(1).max(11).optional().catch(undefined),
   gender: z.unknown().transform(genderParam).optional().catch(undefined),
+  faction: z.unknown().transform(factionParam).optional().catch(undefined),
   guildName: z.unknown().transform(textParam).optional().catch(undefined),
   isBot: z
     .union([z.enum(['all', 'true', 'false']), z.boolean()])
@@ -60,6 +69,13 @@ export type CharacterListSearch = z.infer<typeof characterListSearchSchema>;
 export type SortField = (typeof SORT_FIELDS)[number];
 export type SortOrder = 'asc' | 'desc';
 export type IsBotParam = 'all' | 'true' | 'false';
+
+// The three states of ?faction=, in the order the control offers them. `all` is
+// the contract's default and reaches neither the URL nor the API; the two words
+// are spelled with the API's capitals because they are the same words the answer
+// carries in the faction field of a row.
+export const FACTION_FILTERS = ['all', 'Alliance', 'Horde'] as const;
+export type FactionParam = (typeof FACTION_FILTERS)[number];
 
 export function effectivePage(search: CharacterListSearch): number {
   return search.page ?? DEFAULTS.page;
@@ -77,6 +93,12 @@ export function effectiveOrder(search: CharacterListSearch): SortOrder {
   return search.order ?? DEFAULTS.order;
 }
 
+// Faction, like isBot, has an explicit "everything" value: the control shows it
+// as pressed when the URL carries no faction at all.
+export function effectiveFaction(search: CharacterListSearch): FactionParam {
+  return search.faction ?? DEFAULTS.faction;
+}
+
 // Defaults (explicit or implied) are not sent to the API to keep query strings short.
 export function searchToApiParams(search: CharacterListSearch, locale: string): URLSearchParams {
   const params = new URLSearchParams();
@@ -89,6 +111,8 @@ export function searchToApiParams(search: CharacterListSearch, locale: string): 
   if (search.race !== undefined) params.set('race', String(search.race));
   if (search.class !== undefined) params.set('class', String(search.class));
   if (search.gender !== undefined) params.set('gender', String(search.gender));
+  if (search.faction !== undefined && search.faction !== DEFAULTS.faction)
+    params.set('faction', search.faction);
   if (search.guildName !== undefined) params.set('guildName', search.guildName);
   if (search.isBot !== undefined && search.isBot !== DEFAULTS.isBot) params.set('isBot', search.isBot);
   params.set('locale', locale);
@@ -120,7 +144,8 @@ export function hasActiveFilters(search: CharacterListSearch): boolean {
     isFiltered(search.class) ||
     isFiltered(search.gender) ||
     isFiltered(search.guildName) ||
-    (search.isBot !== undefined && search.isBot !== DEFAULTS.isBot)
+    (search.isBot !== undefined && search.isBot !== DEFAULTS.isBot) ||
+    (search.faction !== undefined && search.faction !== DEFAULTS.faction)
   );
 }
 
@@ -154,6 +179,7 @@ export function withoutFilters(search: CharacterListSearch): CharacterListSearch
     race: undefined,
     class: undefined,
     gender: undefined,
+    faction: undefined,
     guildName: undefined,
     isBot: undefined,
   };

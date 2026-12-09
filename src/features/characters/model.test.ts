@@ -19,6 +19,7 @@ import {
   DEFAULTS,
   DEFAULT_TAB,
   dominantTree,
+  effectiveFaction,
   effectiveOrder,
   effectivePage,
   effectiveSort,
@@ -49,6 +50,7 @@ describe('characterListSearchSchema', () => {
       race: undefined,
       class: undefined,
       gender: undefined,
+      faction: undefined,
       guildName: undefined,
       isBot: undefined,
     });
@@ -64,6 +66,7 @@ describe('characterListSearchSchema', () => {
       race: '4',
       class: '9',
       gender: '1',
+      faction: 'Horde',
       guildName: 'Sturgeon Empire',
       isBot: 'false',
     });
@@ -76,6 +79,7 @@ describe('characterListSearchSchema', () => {
       race: 4,
       class: 9,
       gender: 1,
+      faction: 'Horde',
       guildName: 'Sturgeon Empire',
       isBot: 'false',
     });
@@ -90,6 +94,9 @@ describe('characterListSearchSchema', () => {
       race: '9999',
       class: '-3',
       gender: '2',
+      // The API is exact about the case of a faction and answers 400 to anything
+      // outside its enum, so a hand-typed lowercase word must not reach it.
+      faction: 'horde',
       name: '',
       guildName: '   ',
       isBot: 'maybe',
@@ -103,6 +110,7 @@ describe('characterListSearchSchema', () => {
       race: undefined,
       class: undefined,
       gender: undefined,
+      faction: undefined,
       guildName: undefined,
       isBot: undefined,
     });
@@ -130,11 +138,22 @@ describe('characterListSearchSchema', () => {
     expect(parsed.name).toBe('25');
   });
 
+  it('reads a faction by the exact word the contract carries', () => {
+    // The enum is [all, Alliance, Horde] and the server is case-exact, so the
+    // capital letters of the URL are the capital letters of the answer's faction.
+    expect(characterListSearchSchema.parse({ faction: 'Alliance' }).faction).toBe('Alliance');
+    expect(characterListSearchSchema.parse({ faction: 'Horde' }).faction).toBe('Horde');
+    expect(characterListSearchSchema.parse({ faction: 'all' }).faction).toBe('all');
+  });
+
   it('applies defaults through the effective* helpers', () => {
     const empty = characterListSearchSchema.parse({});
     expect(effectivePage(empty)).toBe(DEFAULTS.page);
     expect(effectiveSort(empty)).toBe(DEFAULTS.sort);
     expect(effectiveOrder(empty)).toBe(DEFAULTS.order);
+    // An absent faction is the control's "All" state, not an unset one.
+    expect(effectiveFaction(empty)).toBe('all');
+    expect(effectiveFaction(characterListSearchSchema.parse({ faction: 'Horde' }))).toBe('Horde');
     const set = characterListSearchSchema.parse({ page: '4', sort: 'name' });
     expect(effectivePage(set)).toBe(4);
     expect(effectiveSort(set)).toBe('name');
@@ -149,7 +168,7 @@ describe('searchToApiParams', () => {
   });
 
   it('omits params set to their default values explicitly', () => {
-    const explicit = characterListSearchSchema.parse({ page: '1', sort: 'id', isBot: 'all' });
+    const explicit = characterListSearchSchema.parse({ page: '1', sort: 'id', isBot: 'all', faction: 'all' });
     expect(searchToApiParams(explicit, 'enUS').toString()).toBe('locale=enUS');
   });
 
@@ -163,6 +182,7 @@ describe('searchToApiParams', () => {
       race: 4,
       class: 3,
       gender: 0,
+      faction: 'Alliance',
       guildName: 'Килька',
       isBot: 'true',
     });
@@ -175,9 +195,38 @@ describe('searchToApiParams', () => {
     expect(params.get('race')).toBe('4');
     expect(params.get('class')).toBe('3');
     expect(params.get('gender')).toBe('0');
+    expect(params.get('faction')).toBe('Alliance');
     expect(params.get('guildName')).toBe('Килька');
     expect(params.get('isBot')).toBe('true');
     expect(params.get('locale')).toBe('ruRU');
+  });
+});
+
+describe('the faction filter', () => {
+  // Faction is derived from the race by the server, so the URL only names the word
+  // and the set of races behind it stays the backend's business.
+  it('sends a named faction and never the default one', () => {
+    const all = characterListSearchSchema.parse({ faction: 'all' });
+    expect(searchToApiParams(all, 'enUS').has('faction')).toBe(false);
+    const horde = characterListSearchSchema.parse({ faction: 'Horde' });
+    expect(searchToApiParams(horde, 'enUS').get('faction')).toBe('Horde');
+  });
+
+  it('counts a named faction as an active filter and clears it with the rest', () => {
+    const set = characterListSearchSchema.parse({ faction: 'Alliance' });
+    expect(hasActiveFilters(set)).toBe(true);
+    // `all` is the control's own first state, not a narrowing.
+    expect(hasActiveFilters(characterListSearchSchema.parse({ faction: 'all' }))).toBe(false);
+    expect(withoutFilters(set).faction).toBeUndefined();
+  });
+
+  it('leaves a faction/race combination to the API', () => {
+    // The contract answers an empty list (total 0) for a pairing that cannot
+    // exist, not a 400: the page shows the empty state rather than rewriting the
+    // race the reader chose.
+    const params = searchToApiParams(characterListSearchSchema.parse({ faction: 'Horde', race: 4 }), 'enUS');
+    expect(params.get('faction')).toBe('Horde');
+    expect(params.get('race')).toBe('4');
   });
 });
 
