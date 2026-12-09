@@ -72,6 +72,27 @@ describe('CharactersTable', () => {
     expect(within(row).getByText('Female')).toBeInTheDocument();
   });
 
+  it('draws the identity art beside the words, without replacing them', () => {
+    renderTable();
+    // The first fixture row is Tatasia: level 80, female Blood Elf paladin, Horde.
+    const row = screen.getByRole('row', { name: /Tatasia/ });
+    expect(
+      row.querySelector('img[src="/images/wow/icons/medium/chr_bloodelf_female_paladin04.jpg"]'),
+    ).not.toBeNull();
+    expect(row.querySelector('img[src="/images/wow/icons/medium/class_paladin.jpg"]')).not.toBeNull();
+    expect(row.querySelector('img[src="/images/Icon/flags/flag-horde-medium.png"]')).not.toBeNull();
+    // Every picture is decoration: the row still says what the API said.
+    expect(within(row).getByText('BloodElf')).toBeInTheDocument();
+    expect(within(row).getByText('Paladin')).toBeInTheDocument();
+    expect(within(row).getByText('Female')).toBeInTheDocument();
+    // A male Draenei of the same level is the other portrait of the same band.
+    const other = screen.getByRole('row', { name: /Oreruk/ });
+    expect(
+      other.querySelector('img[src="/images/wow/icons/medium/chr_draenei_male_hunter04.jpg"]'),
+    ).not.toBeNull();
+    expect(other.querySelector('img[src="/images/Icon/flags/flag-alliance-medium.png"]')).not.toBeNull();
+  });
+
   it('exposes the active sort column via aria-sort and calls back on click', () => {
     const onSort = renderTable('name', 'desc');
     const nameHeader = screen.getByRole('columnheader', { name: /Name/i });

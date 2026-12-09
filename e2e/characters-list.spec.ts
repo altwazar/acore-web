@@ -86,6 +86,40 @@ test('the bots segment filters bots out of the list', async ({ page }) => {
   await expect(page.getByText('bot', { exact: true })).toHaveCount(0);
 });
 
+test('a row carries the art its codes name', async ({ page }) => {
+  // The pictures belong to the user's copy of the MPQ export (static/, not in the
+  // repository), so the spec pins the paths the table builds out of the codes.
+  await page.goto('/characters?name=tatasia');
+  const row = page.getByRole('row', { name: /Tatasia/ });
+  // Tatasia: level 80, female Blood Elf paladin, Horde — the 80 band of the portrait.
+  await expect(row.locator('img').first()).toHaveAttribute(
+    'src',
+    '/images/wow/icons/medium/chr_bloodelf_female_paladin04.jpg',
+  );
+  await expect(
+    row.locator('img[src="/images/wow/icons/medium/class_paladin.jpg"]'),
+  ).toHaveCount(1);
+  await expect(row.locator('img[src="/images/Icon/flags/flag-horde-medium.png"]')).toHaveCount(1);
+  // The art decorates the words, it does not replace them.
+  await expect(row.locator('td').nth(2)).toHaveText('80');
+  await expect(row.locator('td').nth(3)).toHaveText('Female');
+  await expect(row.getByText('BloodElf')).toBeVisible();
+  await expect(row.getByText('Paladin')).toBeVisible();
+});
+
+test('the portrait follows the level band, the gender and the race', async ({ page }) => {
+  await page.goto('/characters?name=adnin');
+  // Adnin: level 80, male Draenei shaman, Alliance.
+  await expect(
+    page.getByRole('row', { name: /Adnin/ }).locator('img').first(),
+  ).toHaveAttribute('src', '/images/wow/icons/medium/chr_draenei_male_shaman04.jpg');
+  await page.goto('/characters?name=ylivoris');
+  // Ylivoris: level 9, male Night Elf priest — the youngest band of the export.
+  await expect(
+    page.getByRole('row', { name: /Ylivoris/ }).locator('img').first(),
+  ).toHaveAttribute('src', '/images/wow/icons/medium/chr_nightelf_male_priest01.jpg');
+});
+
 test('the gender column renders and sorts', async ({ page }) => {
   await openList(page);
   await expect(page.getByRole('columnheader', { name: /Gender/ })).toBeVisible();
