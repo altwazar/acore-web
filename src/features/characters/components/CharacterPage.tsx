@@ -5,6 +5,10 @@ import { useEquipmentSlots } from '../../catalog/use-catalog';
 import { CharacterEquipmentPanel } from '../../equipment/components/CharacterEquipmentPanel';
 import { equipmentGrid } from '../../equipment/model';
 import { useCharacterEquipment } from '../../equipment/use-equipment';
+import { TalentTreePanel } from '../../talents/components/TalentTreePanel';
+import { useCharacterTalents } from '../../talents/use-character-talents';
+import { useTalentTrees } from '../../talents/use-talent-trees';
+import { buildsToOffer } from '../../talents/model';
 import {
   isCharacterName,
   resolveTab,
@@ -50,6 +54,13 @@ export function CharacterPage({ name, search, onTabChange }: CharacterPageProps)
   const onGearTab = active === 'equipment';
   const gear = useCharacterEquipment(name, { enabled: detail !== undefined && onGearTab });
   const slotNames = useEquipmentSlots({ enabled: onGearTab });
+
+  // The talent tab pays for two requests the same lazy way: what this character
+  // learned, and the class' full trees to draw them on. Neither is asked while
+  // another tab is open; both are cached, so switching back asks the API once.
+  const onTalentsTab = active === 'talents';
+  const talents = useCharacterTalents(name, { enabled: detail !== undefined && onTalentsTab });
+  const trees = useTalentTrees(detail?.class, { enabled: onTalentsTab });
 
   return (
     <section aria-labelledby="character-title" className="space-y-4">
@@ -135,12 +146,53 @@ export function CharacterPage({ name, search, onTabChange }: CharacterPageProps)
               <CharacterArenaPanel arena={detail.arena} labels={ui.character.arena} locale={locale} />
             ) : null}
             {active === 'talents' ? (
-              <CharacterTalentsPanel
-                specs={talentSpecs(detail)}
-                active={activeSpecOf(detail)}
-                labels={ui.character.talents}
-                locale={locale}
-              />
+              talents.isError ? (
+                <div
+                  role="alert"
+                  className="rounded border border-red-900 bg-red-950/50 p-4 text-sm text-red-200"
+                >
+                  {/* As with the gear: a 404 here means the character left the
+                      database between the card and the talents request, and the
+                      server's Russian detail is replaced by the page's own line. */}
+                  <p>
+                    {talents.error instanceof ApiError && talents.error.status === 404
+                      ? ui.character.notFound
+                      : talents.error instanceof ApiError
+                        ? talents.error.message
+                        : String(talents.error)}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void talents.refetch();
+                    }}
+                    className="mt-2 rounded border border-red-800 bg-red-900/60 px-3 py-1 text-red-100 hover:bg-red-900"
+                  >
+                    {ui.common.retry}
+                  </button>
+                </div>
+              ) : talents.isPending || trees.isPending ? (
+                <p className="py-6 text-sm text-slate-400">{ui.common.loading}</p>
+              ) : trees.isError || trees.data.length === 0 ? (
+                // Without the class reference there is no grid to draw — the tab
+                // falls back to the summary the card itself carries, the points
+                // per tree it spent, rather than going blank. A class the
+                // reference has no trees for takes the same road.
+                <CharacterTalentsPanel
+                  specs={talentSpecs(detail)}
+                  active={activeSpecOf(detail)}
+                  labels={ui.character.talents}
+                  locale={locale}
+                />
+              ) : (
+                <TalentTreePanel
+                  builds={buildsToOffer(talents.data)}
+                  active={talents.data.activeSpec}
+                  trees={trees.data}
+                  labels={ui.character.talentTree}
+                  locale={locale}
+                />
+              )
             ) : null}
             {active === 'equipment' ? (
               gear.isError ? (

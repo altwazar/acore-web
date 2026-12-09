@@ -139,6 +139,23 @@ export const enUS = {
       // A build the server reports as open but with no talent rows anywhere.
       open: 'The build is open, but no points were spent in it',
     },
+    // The talent tab drawn as the client's talent window. Tree and talent names
+    // and the rank descriptions are reference data — enUS-only on this server,
+    // printed as sent ($s1% codes and all); only the rank wording around them
+    // is ours.
+    talentTree: {
+      builds: 'Talent builds',
+      build: 'Build {n}',
+      active: 'active',
+      spec: 'Specialization',
+      points: 'Points',
+      open: 'The build is open, but no points were spent in it',
+      rankOf: 'Rank {rank} of {max}',
+      unlearned: 'not learned',
+      // Learned rows the class reference does not describe — the seed has none,
+      // the line exists so points never vanish from the picture.
+      missing: 'Talents the reference does not describe',
+    },
     // Words of the gear panel. Only the row labels are ours: the values they carry
     // — Head, Rare, Shoulders, Strength, Meta — are the dictionary keys the API
     // sends with every row, and they are printed as sent whatever the locale is

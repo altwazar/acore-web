@@ -4,7 +4,9 @@ import { describe, expect, it, vi } from 'vitest';
 import characterFull from '../../../test/fixtures/character-full.json';
 import characterPlain from '../../../test/fixtures/character-plain.json';
 import characterArenaTeams from '../../../test/fixtures/character-arena-teams.json';
+import characterTalentsTatasia from '../../../test/fixtures/character-talents-tatasia.json';
 import catalogEquipmentSlots from '../../../test/fixtures/catalog-equipment-slots.json';
+import talentTreesPaladin from '../../../test/fixtures/talent-trees-paladin.json';
 import equipmentEmpty from '../../../test/fixtures/character-equipment-empty.json';
 import equipmentEnchanted from '../../../test/fixtures/character-equipment-enchanted.json';
 import problem404 from '../../../test/fixtures/problem-404.json';
@@ -153,6 +155,86 @@ describe('CharacterPage', () => {
     renderPage('Auction', { tab: 'equipment' });
     await waitFor(() => expect(screen.getByText('Nothing is equipped')).toBeInTheDocument());
     expect(screen.queryByRole('listitem')).not.toBeInTheDocument();
+  });
+
+  // The two requests of the talents tab, counted: as with the gear, the page
+  // asks for them only while the tab is the one the URL names.
+  function installTalents(calls: { talents: number; trees: number }) {
+    server.use(
+      http.get('/api/v1/characters/by-name/:name/talents', () => {
+        calls.talents += 1;
+        return HttpResponse.json(characterTalentsTatasia);
+      }),
+      http.get('/api/v1/catalog/talent-trees', () => {
+        calls.trees += 1;
+        return HttpResponse.json(talentTreesPaladin);
+      }),
+    );
+  }
+
+  it('asks for the talents only while the talents tab is the one the URL names', async () => {
+    const calls = { talents: 0, trees: 0 };
+    installCard(characterFull);
+    installTalents(calls);
+    renderPage('Tatasia');
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 1, name: /Tatasia/ })).toBeInTheDocument(),
+    );
+    // The overview is on the screen; nobody has paid for a tab nobody opened.
+    expect(calls).toEqual({ talents: 0, trees: 0 });
+  });
+
+  it('draws the three trees of the talents tab over the learned ranks', async () => {
+    const calls = { talents: 0, trees: 0 };
+    installCard(characterFull);
+    installTalents(calls);
+    renderPage('Tatasia', { tab: 'talents' });
+    await waitFor(() => expect(screen.getByText('Build 1 · 71 Points')).toBeInTheDocument());
+    expect(calls).toEqual({ talents: 1, trees: 1 });
+    // One 50×50-cell backdrop per class tree, and every reference node on it.
+    expect(document.querySelectorAll('div[data-tree]')).toHaveLength(3);
+    expect(document.querySelectorAll('button[data-talent]')).toHaveLength(78);
+    // The card's 71 points sit in Protection (53) and Retribution (18).
+    expect(screen.getByRole('heading', { name: /Protection/ })).toHaveTextContent('(53 Points)');
+    expect(
+      screen.getByRole('button', { name: 'Anticipation — Rank 5 of 5' }),
+    ).toBeInTheDocument();
+  });
+
+  it('keeps the summary table when the class reference cannot be had', async () => {
+    installCard(characterFull);
+    server.use(
+      http.get('/api/v1/characters/by-name/:name/talents', () =>
+        HttpResponse.json(characterTalentsTatasia),
+      ),
+      // The reference reads dbc tables on every request and can fail; the tab
+      // falls back to the points the card itself carries rather than going blank.
+      http.get('/api/v1/catalog/talent-trees', () => HttpResponse.json({}, { status: 500 })),
+    );
+    renderPage('Tatasia', { tab: 'talents' });
+    await waitFor(() =>
+      expect(screen.getByRole('row', { name: /Protection/ })).toHaveTextContent('53'),
+    );
+    expect(document.querySelectorAll('div[data-tree]')).toHaveLength(0);
+  });
+
+  it('names talents of a vanished character as missing, in our own words', async () => {
+    installCard(characterFull);
+    server.use(
+      http.get(
+        '/api/v1/characters/by-name/:name/talents',
+        () =>
+          HttpResponse.json(problem404, {
+            status: 404,
+            headers: { 'content-type': 'application/problem+json' },
+          }),
+      ),
+      http.get('/api/v1/catalog/talent-trees', () => HttpResponse.json(talentTreesPaladin)),
+    );
+    renderPage('Tatasia', { tab: 'talents' });
+    // The server's detail is Russian; the card answers with its own line.
+    await waitFor(() => expect(screen.getByText('No such character')).toBeInTheDocument());
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
   });
 
   it('names gear that stopped existing as a missing character, in our own words', async () => {

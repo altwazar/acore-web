@@ -122,20 +122,33 @@ test('the arena panel shows the teams and the personal ratings', async ({ page }
   await expect(page.getByRole('row', { name: /^3v3/ }).last()).toContainText('1,500');
 });
 
-test('the talents panel of a one-build character names its specialization', async ({ page }) => {
+test('the talents tab of a one-build character draws the class trees on its points', async ({
+  page,
+}) => {
   await page.goto('/characters/Tatasia?tab=talents');
   // Nothing to switch between: no build buttons at all.
-  await expect(page.getByRole('button', { name: /^Build/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Build \d/ })).toHaveCount(0);
   await expect(page.getByText('Build 1 · 71 Points')).toBeVisible();
-  await expect(page.getByRole('row', { name: /Protection/ })).toContainText('53');
-  await expect(page.getByRole('row', { name: /Retribution/ })).toContainText('18');
   // The tree the build spent most points in — the only spec name the page can give.
   await expect(page.getByText('Specialization').locator('xpath=following-sibling::dd')).toHaveText(
     'Protection',
   );
+  // All three paladin trees are drawn, each with the points this build spent —
+  // including Holy, which got none.
+  await expect(page.getByRole('heading', { name: 'Holy' })).toContainText('(0 Points)');
+  await expect(page.getByRole('heading', { name: 'Protection' })).toContainText('(53 Points)');
+  await expect(page.getByRole('heading', { name: 'Retribution' })).toContainText('(18 Points)');
+  // Every reference node sits on its grid cell: 26 per tree, learned or not.
+  await expect(page.locator('button[data-talent]')).toHaveCount(78);
+  // A learned node carries its rank; her Protection build has Anticipation maxed.
+  await expect(page.getByRole('button', { name: 'Anticipation — Rank 5 of 5' })).toBeVisible();
+  // The tooltip shows the rank text as the reference sends it — the $s1%
+  // substitution codes are not resolved anywhere in the database.
+  await page.getByRole('button', { name: 'Heart of the Crusader — Rank 3 of 3' }).hover();
+  await expect(page.getByRole('tooltip')).toContainText('$s1%');
 });
 
-test('the talents panel switches between the two builds of Keles', async ({ page }) => {
+test('the talents tab switches between the two builds of Keles', async ({ page }) => {
   await page.goto('/characters/Keles?tab=talents');
   // He stands in build 2: it opens by default and is marked active.
   await expect(page.getByRole('button', { name: /Build 2/ })).toHaveAttribute('aria-pressed', 'true');
@@ -144,13 +157,18 @@ test('the talents panel switches between the two builds of Keles', async ({ page
   await expect(page.getByText('Specialization').locator('xpath=following-sibling::dd')).toHaveText(
     'Holy',
   );
+  await expect(page.getByRole('heading', { name: 'Holy' })).toContainText('(10 Points)');
+  // Partially learned: Benediction has one rank in this build.
+  await expect(page.getByRole('button', { name: 'Benediction — Rank 1 of 5' })).toBeVisible();
 
   await page.getByRole('button', { name: /Build 1/ }).click();
   await expect(page.getByText('Build 1 · 28 Points')).toBeVisible();
-  await expect(page.getByRole('row', { name: /Retribution/ })).toContainText('16');
+  await expect(page.getByRole('heading', { name: 'Retribution' })).toContainText('(16 Points)');
   await expect(page.getByText('Specialization').locator('xpath=following-sibling::dd')).toHaveText(
     'Retribution',
   );
+  // The grid repaints with the other build's ranks.
+  await expect(page.getByRole('button', { name: 'Benediction — Rank 5 of 5' })).toBeVisible();
   // The switcher is the page's own state: it never touches the URL.
   await expect(page).toHaveURL('/characters/Keles?tab=talents');
 });
