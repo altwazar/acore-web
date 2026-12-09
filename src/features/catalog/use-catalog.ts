@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useLocale } from '../../shared/i18n';
-import { fetchClasses, fetchGenders, fetchGuilds, fetchRaces } from './api';
+import { fetchClasses, fetchEquipmentSlots, fetchGenders, fetchGuilds, fetchRaces } from './api';
 
 const GUILD_STALE_TIME_MS = 5 * 60_000;
 
@@ -30,6 +30,20 @@ export function useGenders() {
     queryKey: ['catalog', 'genders', locale] as const,
     queryFn: ({ signal }) => fetchGenders(locale, signal),
     staleTime: Infinity,
+  });
+}
+
+// The equipment-slot dictionary is a table of engine constants, not a game table:
+// it never changes between reloads and cannot fail with 500 (openapi says so). The
+// card treats it as an enhancement anyway — without it the gear panel drops the
+// empty positions and keeps the worn ones, whose slotName travels with the row.
+export function useEquipmentSlots(options: { enabled?: boolean } = {}) {
+  const { locale } = useLocale();
+  return useQuery({
+    queryKey: ['catalog', 'equipment-slots', locale] as const,
+    queryFn: ({ signal }) => fetchEquipmentSlots(locale, signal),
+    staleTime: Infinity,
+    ...(options.enabled === undefined ? {} : { enabled: options.enabled }),
   });
 }
 

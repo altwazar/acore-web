@@ -33,6 +33,16 @@ export function fetchGenders(locale: string, signal?: AbortSignal): Promise<Simp
   });
 }
 
+// The twenty positions of the equipment area (codes 0..19 of character_inventory).
+// The equipment answer already names the slot of every worn item; this dictionary
+// is what labels the positions the character wears nothing in.
+export function fetchEquipmentSlots(locale: string, signal?: AbortSignal): Promise<SimpleList> {
+  return apiRequest(`/api/v1/catalog/equipment-slots?locale=${locale}`, SimpleListSchema, {
+    signal,
+    headers: authHeaders(),
+  });
+}
+
 // Unlike the dictionaries above this one reads the guild table, so it can fail
 // with 500; the caller treats it as an optional enhancement. The response is the
 // whole table (no pagination), ordered by guild.name then guildid.

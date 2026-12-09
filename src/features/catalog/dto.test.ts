@@ -1,5 +1,6 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import catalogClasses from '../../test/fixtures/catalog-classes.json';
+import catalogEquipmentSlots from '../../test/fixtures/catalog-equipment-slots.json';
 import catalogGenders from '../../test/fixtures/catalog-genders.json';
 import catalogGuilds from '../../test/fixtures/catalog-guilds.json';
 import catalogRaces from '../../test/fixtures/catalog-races.json';
@@ -15,6 +16,7 @@ import {
   type CatalogRace,
   type GuildList,
   type RaceList,
+  type SimpleList,
 } from './dto';
 
 describe('catalog DTO types', () => {
@@ -26,6 +28,10 @@ describe('catalog DTO types', () => {
     >();
     expectTypeOf<GuildList>().toEqualTypeOf<
       paths['/api/v1/catalog/guilds']['get']['responses'][200]['content']['application/json']
+    >();
+    // The slot dictionary is the plain list shape: code plus name, nothing else.
+    expectTypeOf<SimpleList>().toEqualTypeOf<
+      paths['/api/v1/catalog/equipment-slots']['get']['responses'][200]['content']['application/json']
     >();
   });
 });
@@ -71,6 +77,17 @@ describe('catalog DTO schemas', () => {
     // above already ties this shape to the contract's CatalogGuild.
     expect(CatalogGuildSchema.safeParse(parsed.data[0]).success).toBe(true);
     expect(Object.keys(parsed.data[0] ?? {})).toEqual(['id', 'name']);
+  });
+
+  it('accept the live equipment-slot dictionary (the twenty positions 0..19)', () => {
+    const parsed = SimpleListSchema.parse(catalogEquipmentSlots);
+    expect(parsed.data).toHaveLength(20);
+    // The same codes the equipment answer calls slot/slotName, and no bag cells:
+    // the cells of a worn bag and the bank are not positions of the area.
+    expect(parsed.data.map((entry) => entry.code)).toEqual([...Array(20).keys()]);
+    expect(parsed.data[0]).toEqual({ code: 0, name: 'Head' });
+    expect(parsed.data[19]).toEqual({ code: 19, name: 'Bag1' });
+    expect(parsed.meta).toEqual({ total: 20, locale: 'enUS' });
   });
 
   it('keeps faction on races and reject a plain entry missing it', () => {

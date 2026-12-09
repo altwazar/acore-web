@@ -4,12 +4,13 @@ import { http, HttpResponse } from 'msw';
 import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 import catalogClasses from '../../test/fixtures/catalog-classes.json';
+import catalogEquipmentSlots from '../../test/fixtures/catalog-equipment-slots.json';
 import catalogGenders from '../../test/fixtures/catalog-genders.json';
 import catalogRaces from '../../test/fixtures/catalog-races.json';
 import { createTestQueryClient } from '../../app-providers';
 import { LocaleProvider } from '../../shared/i18n';
 import { server } from '../../test/server';
-import { useClasses, useGenders, useRaces } from './use-catalog';
+import { useClasses, useEquipmentSlots, useGenders, useRaces } from './use-catalog';
 
 function wrapper({ children }: { children: ReactNode }) {
   return (
@@ -46,6 +47,28 @@ describe('catalog hooks', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     // Unlike races and classes, gender codes start at 0.
     expect(result.current.data?.data.map((g) => g.code)).toEqual([0, 1]);
+  });
+
+  it('useEquipmentSlots waits until the caller opens the gear it labels', async () => {
+    let calls = 0;
+    server.use(
+      http.get('/api/v1/catalog/equipment-slots', () => {
+        calls += 1;
+        return HttpResponse.json(catalogEquipmentSlots);
+      }),
+    );
+    const { result, rerender } = renderHook(
+      ({ enabled }: { enabled: boolean }) => useEquipmentSlots({ enabled }),
+      { initialProps: { enabled: false }, wrapper },
+    );
+    // A card read in the overview never asks for the dictionary.
+    expect(result.current.isPending).toBe(true);
+    expect(result.current.fetchStatus).toBe('idle');
+    expect(calls).toBe(0);
+    rerender({ enabled: true });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(calls).toBe(1);
+    expect(result.current.data?.data).toHaveLength(20);
   });
 
   it('shares one request between components (query cache)', async () => {

@@ -1,0 +1,88 @@
+{
+  "data": [
+    {
+      "code": 0,
+      "name": "Head"
+    },
+    {
+      "code": 1,
+      "name": "Neck"
+    },
+    {
+      "code": 2,
+      "name": "Shoulder"
+    },
+    {
+      "code": 3,
+      "name": "Body"
+    },
+    {
+      "code": 4,
+      "name": "Chest"
+    },
+    {
+      "code": 5,
+      "name": "Waist"
+    },
+    {
+      "code": 6,
+      "name": "Legs"
+    },
+    {
+      "code": 7,
+      "name": "Feet"
+    },
+    {
+      "code": 8,
+      "name": "Wrist"
+    },
+    {
+      "code": 9,
+      "name": "Hands"
+    },
+    {
+      "code": 10,
+      "name": "Finger1"
+    },
+    {
+      "code": 11,
+      "name": "Finger2"
+    },
+    {
+      "code": 12,
+      "name": "Trinket1"
+    },
+    {
+      "code": 13,
+      "name": "Trinket2"
+    },
+    {
+      "code": 14,
+      "name": "Back"
+    },
+    {
+      "code": 15,
+      "name": "MainHand"
+    },
+    {
+      "code": 16,
+      "name": "OffHand"
+    },
+    {
+      "code": 17,
+      "name": "Ranged"
+    },
+    {
+      "code": 18,
+      "name": "Tabard"
+    },
+    {
+      "code": 19,
+      "name": "Bag1"
+    }
+  ],
+  "meta": {
+    "total": 20,
+    "locale": "enUS"
+  }
+}
