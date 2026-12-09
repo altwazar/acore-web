@@ -9,6 +9,7 @@ import type {
 import { TALENT_SPEC_BITS, type TalentSpecBit } from '../characters/dto';
 import { formatNumber } from '../../shared/format/numbers';
 import { format, type Locale } from '../../shared/i18n';
+import { wowIconUrl } from '../../shared/assets/icons';
 import type { SubstitutionFormat } from './expand';
 
 // --- the grid the art is drawn for ---------------------------------------
@@ -45,7 +46,7 @@ export function cellCenter(row: number, col: number): { x: number; y: number } {
 // checked every talent icon against the tree). Medium is the size the 50-pixel
 // cell was drawn for.
 export function spellIconUrl(icon: string): string {
-  return `/images/wow/icons/medium/${icon}.jpg`;
+  return wowIconUrl(icon, 'medium');
 }
 
 /** The backdrop of a tree, from the `image` stem the reference sends. */

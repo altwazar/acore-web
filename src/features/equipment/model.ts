@@ -1,14 +1,17 @@
 import type { CatalogEntry } from '../catalog/dto';
 import type { EquipmentItem, EquipmentSocket, EquipmentStat } from './dto';
+import { ICON_SIZES, wowIconUrl, type IconSize } from '../../shared/assets/icons';
 
 // --- icons -------------------------------------------------------------------
 
 // The API sends only the file name (lowercase, no extension) and documents the
 // path the frontend has to build: /images/wow/icons/{size}/<icon>.jpg. The files
 // come from the client's MPQs and live in the gitignored static/ directory — the
-// dev server, nginx and the container each mount it (see AGENTS.md).
-export const ICON_SIZES = ['tiny', 'small', 'medium', 'large'] as const;
-export type IconSize = (typeof ICON_SIZES)[number];
+// dev server, nginx and the container each mount it (see AGENTS.md). The rules of
+// that path — the sizes and their extensions — are shared with the other art in
+// src/shared/assets, which the panel re-exports as its own vocabulary.
+export { ICON_SIZES };
+export type { IconSize };
 
 // The card draws the largest export: 56x56, which is what the panel's tiles show
 // at their natural size. (In a real MPQ export `tiny` may be missing for an icon
@@ -16,7 +19,7 @@ export type IconSize = (typeof ICON_SIZES)[number];
 export const CARD_ICON_SIZE: IconSize = 'large';
 
 export function iconUrl(icon: string, size: IconSize = CARD_ICON_SIZE): string {
-  return `/images/wow/icons/${size}/${icon}.jpg`;
+  return wowIconUrl(icon, size);
 }
 
 // --- slots -------------------------------------------------------------------
