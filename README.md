@@ -5,8 +5,8 @@ server running [AzerothCore](https://github.com/azerothcore/azerothcore-wotlk).
 
 Character list with sorting, filters (name, race, class, gender, guild,
 bots/players) and pagination, plus per-character cards with Overview, Arena,
-Talents and Skills tabs. The entire list and card state lives in the URL:
-any view is shareable, bookmarkable and survives a reload. UI strings come
+Talents, Equipment and Skills tabs. The entire list and card state lives in the
+URL: any view is shareable, bookmarkable and survives a reload. UI strings come
 from frontend dictionaries (enUS default, ruRU), and the chosen locale is
 passed to the API.
 
@@ -32,6 +32,7 @@ Character card — walking through its tabs:
 - a running acore-api with the seeded database, checked out next to this
   repository as `../acore-api` — see its README (`make testdb`, `make seed`)
 - for re-recording the GIFs: `ffmpeg` on PATH
+- optionally, the client's item icons in `static/` — see [Item icons](#item-icons)
 
 ## Development
 
@@ -60,6 +61,26 @@ login form. The seeded test database ships sign-in fixtures — the pair
 `TESTUSER` / `passuser` works in the browser (see
 `../acore-api/testdata/seed/README.md` for the rest).
 
+## Item icons
+
+The equipment tab draws an icon per item. The API sends only the file name
+(`inv_helmet_130`); the frontend turns it into `/images/wow/icons/large/
+inv_helmet_130.jpg`, the layout of the client's MPQ export. Those files are not
+part of this repository — the operator unpacks them once into a `static/`
+directory next to the checkout (it is gitignored and ~2 GB):
+
+```
+static/images/wow/icons/{tiny,small,medium,large}/<icon>.jpg
+```
+
+The dev server serves `static/` from the site root, so `make dev` shows real
+icons without any setup. `make build` never copies them into `dist/`, and the
+container does not ship them: nginx reads `/images/` from a read-only mount
+(see below). Everything degrades quietly — without the directory, or for an
+icon the export does not have, the card draws a blank frame of the same size
+and keeps every number and word of the answer. `make preview` serves `dist/`
+only, so there the icons are blank.
+
 ## Production
 
 Build the static bundle:
@@ -72,14 +93,17 @@ Serve `dist/` with nginx and proxy the API to acore-api —
 [`deploy/nginx.conf`](deploy/nginx.conf) is a ready example: it serves the SPA
 with an `index.html` fallback (deep links with filters stay valid after a
 reload), caches the fingerprinted assets under `/assets/` forever while keeping
-`index.html` revalidated, and passes `/api` to `http://127.0.0.1:8090`. To
-deploy:
+`index.html` revalidated, reads the item icons under `/images/` from the
+`static/` directory (`root` there is where the MPQ export lives on that host),
+and passes `/api` to `http://127.0.0.1:8090`. To deploy:
 
 1. copy `dist/` to the server and point `root` in the config at it
    (e.g. `/var/www/acore-web/dist`);
 2. adjust `proxy_pass` if acore-api listens elsewhere, and `listen`/
    `server_name` for your host;
-3. drop the config into nginx (`/etc/nginx/conf.d/acore-web.conf`),
+3. unpack the game assets and point `root` of the `location /images/` block at
+   that directory (see [Item icons](#item-icons));
+4. drop the config into nginx (`/etc/nginx/conf.d/acore-web.conf`),
    then `nginx -t && systemctl reload nginx`.
 
 Same-origin again: the browser never learns a second host, so there is no CORS
@@ -91,8 +115,18 @@ http://127.0.0.1:4173 with the same `/api` proxy as the dev server.
 ## Run with Docker (or podman)
 
 The same nginx setup packaged as an image: `deploy/docker/Dockerfile` builds
-the bundle in a node stage and ships it in an nginx stage, so the container is
-self-contained — no volumes, no build on the target host.
+the bundle in a node stage and ships it in an nginx stage, so the container
+needs no build step on the target host. The game assets are the one thing the
+image does not carry — compose mounts `static/` read-only at
+`/srv/acore-web/static`, where the config inside looks for `/images/`:
+
+```sh
+ACORE_WEB_STATIC=/srv/mpq/acore-web/static make docker-up
+```
+
+The default of `ACORE_WEB_STATIC` is the `static/` of this checkout; point it
+wherever the export was unpacked. Without the mount the icons answer 404 and the
+card draws blank frames — nothing else changes.
 
 ```sh
 make docker-up     # build the image + podman compose up -d   (docker works too)

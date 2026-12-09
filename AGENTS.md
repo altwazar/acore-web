@@ -32,7 +32,9 @@ Frontend поверх acore-api (../acore-api). Список персонаже�
 - `make dev` — dev-сервер на http://127.0.0.1:5173, проксирует `/api` на
   `http://127.0.0.1:8090` (acore-api); адрес проксируется переменной
   `API_PROXY_TARGET` из `.env` (образец — `.env.example`, секреты только там).
-  В бандл переменная не попадает: фронт всегда зовёт относительные `/api/...`
+  В бандл переменная не попадает: фронт всегда зовёт относительные `/api/...`.
+  Из корня сайта раздаётся и `static/` (иконки предметов); в `make build` он не
+  копируется в `dist/`, в `make preview` не отдаётся
 - `make build` / `make preview` — прод-сборка в `dist/` и её локальный показ
 - `make lint` / `make typecheck` / `make test` / `make test-watch`
 - `make test-e2e` — Playwright (требования ниже)
@@ -64,18 +66,25 @@ Frontend поверх acore-api (../acore-api). Список персонаже�
 - `src/test/` — MSW-сервер и фикстуры, снятые с живого API;
   `render-with-router.tsx` — рендер в memory-history роутере поверх
   `routeTree.gen.ts`, нужен компонентам с `Link`
+- `static/` — иконки предметов (`images/wow/icons/{tiny,small,medium,large}/*.jpg`),
+  распаковка MPQ клиента. В репозитория нет (`.gitignore`), вес ~2 ГБ; фронт знает
+  только относительный путь `/images/...`. Нет каталога — иконки 404, карточка
+  рисует пустые рамки
 - `e2e/` — Playwright-спеки и `global-setup.ts` (один API-вход на весь прогон,
   session раздаётся через storageState)
 - `deploy/nginx.conf` — пример продакшн-развёртывания: nginx раздаёт `dist/` с
-  SPA-fallback и проксирует `/api` на acore-api (адрес бэкенда — только здесь,
+  SPA-fallback, отдаёт `/images/` из `static/` (`try_files $uri =404`, без
+  SPA-fallback) и проксирует `/api` на acore-api (адрес бэкенда — только здесь,
   фронт к нему не привязан)
 - `deploy/docker/` — образ и compose: `Dockerfile` (multi-stage node→nginx,
   upstream `/api` печатается build-аргом `API_UPSTREAM` через sed — якорь
   `proxy_pass http://127.0.0.1:8090;` должен совпадать с `nginx.conf`,
-  близнецом хостового `deploy/nginx.conf`) и `docker-compose.yml`
+  близнецом хостового `deploy/nginx.conf`) и `docker-compose.yml` (монтирует
+  `static/` read-only в `/srv/acore-web/static`, путь — `ACORE_WEB_STATIC`)
 - `deploy/systemd/` — quadlet `.container`/`.network` для автозапуска контейнера
   (user-level через `systemctl --user` + linger, либо system-level); это
-  альтернатива compose для того же контейнера, не одновременно
+  альтернатива compose для того же контейнера, не одновременно. `Volume=` в
+  `.container` — тот же read-only mount иконок, что и в compose
 - `scripts/` — вспомогательные скрипты (`record-gifs.ts` — запись GIF-демок
   для README, результат в `docs/img/`)
 
@@ -118,9 +127,12 @@ Frontend поверх acore-api (../acore-api). Список персонаже�
 ## Карточка персонажа
 
 - Вкладки `Обзор · Арена · Таланты · Навыки` существуют только если в ответе есть
-  блок за ними (`availableTabs(detail)` в `model.ts`). Вкладка из URL без данных
-  показывает Обзор, адрес при этом не переписывается; дефолтная вкладка в URL не
-  пишется. Имя в пути регистронезависимо, заголовок печатает `data.name`.
+  блок за ними (`availableTabs(detail)` в `model.ts`). `Экипировка` — исключение:
+  данные для неё лежат в отдельном эндпоинте, который карточка не запрашивал, поэтому
+  вкладка предлагается всегда, а пустой ответ панель подписывает
+  `character.equipment.empty`. Вкладка из URL без данных показывает Обзор, адрес
+  при этом не переписывается; дефолтная вкладка в URL не пишется. Имя в пути
+  регистронезависимо, заголовок печатает `data.name`.
 - Имя вне `^[A-Za-z]{1,12}$` к API не уходит вовсе (`enabled` у запроса) — страница
   отвечает своей подписью `character.invalidName`; `404` — подписью
   `character.notFound`, а не detail'ом problem-документа: бэк отдаёт его по-русски
@@ -137,6 +149,27 @@ Frontend поверх acore-api (../acore-api). Список персонаже�
   ветка с наибольшим числом очков активной показываемой сборки, это вывод фронта,
   а не факт бэка (см. acore-api discovery/…/03-spec.sql); у сборки без веток
   строки нет.
+- Экипировка: `src/features/equipment/`, `GET /characters/by-name/{name}/equipment`.
+  Ответ локализован (имена предметов переводятся), поэтому `locale` — в ключе запроса,
+  в отличие от карточки. И gear, и словарь слотов запрашиваются только пока вкладка
+  открыта (`enabled` у обоих хуков).
+- Панель — 20 позиций области экипировки по словарю `/catalog/equipment-slots`
+  (`equipmentGrid` в model.ts): пустые позиции рисуются, подписывает их словарь
+  (у строки без предмета своего `slotName` нет); без словаря — только надетое,
+  подписи `slotName` из строк. Порядок словаря, неизвестный бэку код и вторая строка
+  на слот уезжают в конец, а не исчезают.
+- Иконки: бэк отдаёт имя файла, путь строит фронт — `iconUrl` (`/images/wow/icons/
+  large/<icon>.jpg`), файлы лежат в `static/` (см. Структура). Нет файла / нет
+  каталога — `onError` рисует пустую рамку, данные плитки остаются. `alt` пустой:
+  имя предмета рядом текстом.
+- Цвета — константы фронта (`item-colors.ts`): качество 0..6 и цвета гнёзд 1/2/4/8
+  чинятся по числовому коду, а не по подписи (`qualityName`/`colorName` — данные
+  бэка, печатаются как пришли). Никаких агрегатов от фронта (средний ilvl, число
+  зачарований) — только поля строки.
+- `enchant` (зачарование экземпляра) и `randomProperty` (суффикс шаблона) — разные
+  строки плитки; имя предмета фронт с суффиксом не склеивает. `armor`/`block`/
+  `requiredLevel` с нулём строки не печатают, `durability` отсутствует у того, что не
+  изнашивается (в отличие от нуля), `containerSlots` — только у сумок.
 - Коды внешнего вида (`skin`, `face`, `hairStyle`, `hairColor`, `facialStyle`) в
   DTO есть, на экран не выводятся: словаря названий у бэка нет, выдумывать его на
   фронте нечего. Тот же приём у неизвестных словарю `bracket`, `treeName`,
@@ -181,11 +214,11 @@ Frontend поверх acore-api (../acore-api). Список персонаже�
   термина), `/api/v1/catalog/guilds` — те же 21 гильдия. Если seed поменяется —
   поправить спеки и фикстуры.
 - Факты карточек (`GET /api/v1/characters/by-name/{name}`, спека
-  `e2e/character-card.spec.ts`): `Tatasia` — 4 вкладки, `2049 gold 70 silver 12
+  `e2e/character-card.spec.ts`): `Tatasia` — 5 вкладок, `2049 gold 70 silver 12
   copper`, `3 d 14 h 50 m`, 35 229 чести, 31/305 достижений, гильдия
   `Brotherhood of Twilight` ранга `Veteran`, одна сборка талантов на 71 очко
   (`Protection` 53, `Retribution` 18, специализация `Protection`); `Auction` —
-  только `Overview` и `Навыки`, `0 copper`; `Keles` — `Guild Master`
+  только `Overview`, `Экипировка` и `Навыки`, `0 copper`; `Keles` — `Guild Master`
   с меткой `leader` и вторая сборка талантов открыта (`activeSpec: 2`): по
   умолчанию вкладка показывает сборку 2 (13 очков, `Holy` 10), переключение на
   сборку 1 даёт 28 очков и `Retribution` 16; `Zanlatha` — 3 арена-тима (2 с меткой
@@ -194,3 +227,18 @@ Frontend поверх acore-api (../acore-api). Список персонаже�
   `character.notFound`; `Adnin2` — не ходит на API и даёт `character.invalidName`.
   Кросс-ссылки из карточки в список: `class=2` — 8, `race=10` — 15,
   `guildName=Brotherhood of Twilight` — 2.
+- Факты экипировки (`GET /api/v1/characters/by-name/{name}/equipment`, спека
+  `e2e/character-equipment.spec.ts`): словарь `/catalog/equipment-slots` — 20
+  позиций 0..19 (`Head`..`Bag1`), в seed надетых от 5 до 19; `Tatasia` — 18
+  предметов, пустые `Body` (3) и `Tabard` (18), `Planetary Helm` — ilvl 200, req 80,
+  armor `1,760`, прочность `80 / 80`, зачарование `+37 Stamina and +20 Defense
+  Rating`; `Cloudstrider's Waraxe` — `173–322 Physical` за `1,900 ms` и enchant
+  `Blood Draining`; `Bulwark of the Noble Protector` — block 204; `Portable Hole` —
+  сумка на 24 ячейки; `Auction` — 5 предметов, 15 пустых позиций; `Keles` — два
+  предмета с `randomProperty` `of the Bear` (имя шаблона фронт с суффиксом не
+  склеивает); иконки — `src` вида `/images/wow/icons/large/inv_helmet_130.jpg`
+  (файл не проверяется, его в репозитории нет); в `ruRU` имена предметов
+  переводятся (`Planetary Helm` → «Покров Вселенной»), `slotName`/`qualityName`/
+  `invTypeName`/`stats[].name`/тексты зачарований остаются английскими. В seed нет
+  персонажа без единого предмета — пустой ответ покрыт юнит-тестом на фикстуре
+  `character-equipment-empty.json`.
