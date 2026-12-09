@@ -22,10 +22,10 @@ const options = [
 ];
 
 function renderList(onChange = vi.fn(), value = '') {
-  render(
+  const view = render(
     <OptionList label="Race" allLabel="All" value={value} options={options} onChange={onChange} />,
   );
-  return { trigger: screen.getByRole('button', { name: /^Race/ }), onChange };
+  return { ...view, trigger: screen.getByRole('button', { name: /^Race/ }), onChange };
 }
 
 // The control replaces a native <select>, so these tests ask the questions a
@@ -128,6 +128,54 @@ describe('OptionList', () => {
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
     expect(onChange).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: /NightElf/ })).toBeInTheDocument();
+  });
+
+  it('closes on a press outside it, even where nothing can take focus', () => {
+    const { trigger, onChange } = renderList(vi.fn(), '4');
+    fireEvent.click(trigger);
+    expect(screen.getByRole('listbox')).toBeInTheDocument();
+    // The page background: the focus rule above cannot know about this one.
+    fireEvent.mouseDown(document.body);
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: /NightElf/ })).toBeInTheDocument();
+  });
+
+  it('keeps the row a press and a release land on, though the press comes first', () => {
+    const { trigger, onChange } = renderList();
+    fireEvent.click(trigger);
+    const row = screen.getByRole('option', { name: 'BloodElf' });
+    // A press inside the control is not an outside one, so the row is still
+    // mounted for the click that follows it.
+    fireEvent.mouseDown(row);
+    expect(screen.getByRole('listbox')).toBeInTheDocument();
+    fireEvent.click(row);
+    expect(onChange).toHaveBeenCalledWith('10');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  });
+
+  it('watches the document only while the panel is up', () => {
+    const added = vi.spyOn(document, 'addEventListener');
+    const removed = vi.spyOn(document, 'removeEventListener');
+    const watching = () =>
+      added.mock.calls.filter(([type]) => type === 'mousedown').length -
+      removed.mock.calls.filter(([type]) => type === 'mousedown').length;
+
+    const { trigger, unmount } = renderList();
+    expect(watching()).toBe(0);
+
+    fireEvent.click(trigger);
+    expect(watching()).toBe(1);
+    fireEvent.keyDown(trigger, { key: 'Escape' });
+    expect(watching()).toBe(0);
+
+    fireEvent.click(trigger);
+    expect(watching()).toBe(1);
+    unmount();
+    expect(watching()).toBe(0);
+
+    added.mockRestore();
+    removed.mockRestore();
   });
 
   it('stays inert while the catalog behind it is still loading', () => {

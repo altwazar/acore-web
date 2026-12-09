@@ -280,6 +280,7 @@ test('the class and gender lists paint the crest and the mark of their value', a
   ).toHaveAttribute('src', '/images/wow/icons/small/class_deathknight.jpg');
   // One click moves the focus: that closes the panel that was open, and opens this one.
   await page.getByRole('button', { name: 'Gender All', exact: true }).click();
+  await expect(page.getByRole('listbox')).toHaveCount(1);
   const gender = page.getByRole('listbox').getByRole('option', { name: 'Female', exact: true });
   await expect(gender.locator('img')).toHaveCount(1);
   // A gender has no race to borrow a face from, so this is the site's own mark.
@@ -306,6 +307,35 @@ test('Escape closes the list without touching the URL', async ({ page }) => {
   await expect(page.getByRole('listbox')).toBeVisible();
   await trigger.press('Escape');
   await expect(page.getByRole('listbox')).toHaveCount(0);
+  await expect(page).toHaveURL(/^http:\/\/127\.0\.0\.1:5173\/characters$/);
+});
+
+test('a click on the page around the list closes it without touching the URL', async ({ page }) => {
+  await openList(page);
+  const trigger = page.getByRole('button', { name: 'Race All', exact: true });
+  await trigger.press('ArrowDown');
+  await expect(page.getByRole('listbox')).toBeVisible();
+  // The counter is a piece of text: nothing here can take the focus, so no focus
+  // walk reports the click to the control — the panel has to watch for the press.
+  await page.getByText('58 found').click();
+  await expect(page.getByRole('listbox')).toHaveCount(0);
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await expect(page).toHaveURL(/^http:\/\/127\.0\.0\.1:5173\/characters$/);
+});
+
+test('a click on another filter closes the list it leaves and opens its own', async ({ page }) => {
+  await openList(page);
+  await page.getByRole('button', { name: 'Race All', exact: true }).click();
+  await expect(
+    page.getByRole('listbox').getByRole('option', { name: 'NightElf', exact: true }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Class All', exact: true }).click();
+  // One panel at a time, and the press that moved away from the race chose nothing.
+  await expect(page.getByRole('listbox')).toHaveCount(1);
+  await expect(
+    page.getByRole('listbox').getByRole('option', { name: 'DeathKnight', exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Race All', exact: true })).toBeVisible();
   await expect(page).toHaveURL(/^http:\/\/127\.0\.0\.1:5173\/characters$/);
 });
 

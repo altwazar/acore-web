@@ -1,4 +1,4 @@
-import { useId, useState, type KeyboardEvent, type FocusEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react';
 import type { FilterArt } from '../icons';
 import { IdentityIcon } from './IdentityIcon';
 
@@ -32,6 +32,9 @@ interface OptionListProps {
  */
 export function OptionList({ label, value, allLabel, options, disabled, onChange }: OptionListProps) {
   const fieldId = useId();
+  // Trigger and panel together: the panel is absolutely placed, but it is a child
+  // of this node, so one contains() answer covers both.
+  const rootRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   // The row the keyboard is on. Separate from the value: the reader may walk the
   // list without choosing anything.
@@ -101,18 +104,33 @@ export function OptionList({ label, value, allLabel, options, disabled, onChange
     }
   };
 
-  // Focus leaving the control — Tab, or a click on another one — closes the panel.
-  // Closing on a lost focus (relatedTarget null, the page background) would be
-  // nicer for the mouse, but the click that took the focus away lands first and
-  // the row under it never fires, so a click outside closes on the next focus
-  // change instead.
+  // A press outside the control closes the panel, wherever it lands: on the page
+  // background, on a heading, on another filter. Watching mousedown rather than
+  // click is what makes both work in one gesture — the press on a row is inside
+  // the control, so the row's click still commits, while a press outside closes
+  // here, before the click reaches the button under it, so one click on another
+  // filter closes this panel and opens that one.
+  useEffect(() => {
+    if (!open) return;
+    const onMouseDown = (event: MouseEvent) => {
+      const target = event.target;
+      if (target instanceof Node && !rootRef.current?.contains(target)) setOpen(false);
+    };
+    document.addEventListener('mousedown', onMouseDown);
+    return () => document.removeEventListener('mousedown', onMouseDown);
+  }, [open]);
+
+  // Focus leaving the control — Tab, or a click on another focusable one — closes
+  // the panel too, and keeps the value it had: walking away is not a choice. A
+  // press on the page background reports no relatedTarget, and that case is the
+  // mousedown listener above, which sees it before focus even moves.
   const onBlur = (event: FocusEvent<HTMLDivElement>) => {
     const next = event.relatedTarget;
     if (next !== null && !event.currentTarget.contains(next)) setOpen(false);
   };
 
   return (
-    <div className="relative flex flex-col gap-1 text-xs text-slate-400" onBlur={onBlur}>
+    <div ref={rootRef} className="relative flex flex-col gap-1 text-xs text-slate-400" onBlur={onBlur}>
       <span id={fieldId}>{label}</span>
       <button
         type="button"
