@@ -4,7 +4,7 @@ import type { Locale } from '../../../shared/i18n';
 import { Code, Empty, Note } from '../../characters/components/StatList';
 import type { EquipmentItem, EquipmentRef } from '../dto';
 import { qualityColor, socketColor } from '../item-colors';
-import { hasDurability, socketLabel, statLabel, type EquipmentCell } from '../model';
+import { hasDurability, itemNameParts, socketLabel, statLabel, type EquipmentCell } from '../model';
 import { ItemIcon } from './ItemIcon';
 
 export interface EquipmentLabels {
@@ -21,7 +21,6 @@ export interface EquipmentLabels {
   sockets: string;
   socketBonus: string;
   enchant: string;
-  randomProperty: string;
   set: string;
 }
 
@@ -78,15 +77,22 @@ interface ItemTileProps {
 
 function ItemTile({ item, labels, units, locale }: ItemTileProps) {
   const color = qualityColor(item.quality);
+  const [name, suffix] = itemNameParts(item);
   return (
     <div className="flex gap-3">
       <ItemIcon icon={item.icon} quality={item.quality} />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium">
-          {/* The name is a span of its own so that the colour of the quality can sit
-              on it alone; the quality word the row carries rides next to it, for a
-              reader who cannot tell the shades apart. */}
-          <span style={color ? { color } : undefined}>{item.name}</span>
+          {/* One span for the name and its suffix, in the colour of the quality:
+              «Battleforge Girdle of the Bear» is one name, and an item shown without
+              its suffix is a different item to whoever reads the tile. The quality
+              word the row carries rides next to it, for a reader who cannot tell the
+              shades apart. */}
+          <span style={color ? { color } : undefined}>{suffix ? `${name} ${suffix}` : name}</span>
+          {item.randomProperty && item.randomProperty.name === undefined ? (
+            // A suffix the server cannot name is still a property the item has.
+            <Code value={item.randomProperty.id} />
+          ) : null}
           {item.qualityName ? <Note>{item.qualityName}</Note> : null}
         </p>
         <dl className="mt-1 space-y-0.5">
@@ -187,7 +193,6 @@ function rows(
   for (const [label, ref] of [
     [labels.socketBonus, item.socketBonus],
     [labels.enchant, item.enchant],
-    [labels.randomProperty, item.randomProperty],
     [labels.set, item.set],
   ] as Array<[string, EquipmentRef | undefined]>) {
     if (ref) rows.push({ label, value: ref.name ?? <Code value={ref.id} /> });

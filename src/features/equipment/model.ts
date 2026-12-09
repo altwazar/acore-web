@@ -91,3 +91,21 @@ export function statLabel(stat: EquipmentStat): string | undefined {
 export function socketLabel(socket: EquipmentSocket): string | undefined {
   return socket.colorName;
 }
+
+/**
+ * The name of the item the way the client spells it: the name of the template plus
+ * the random suffix of the instance, with a space between them — «Battleforge
+ * Girdle of the Bear». The answer keeps the two apart (`name` is
+ * item_template.name, `randomProperty.name` is the text of
+ * item_template_random_properties), and the suffix belongs to the name rather than
+ * to the list of facts about the item: a reader who sees only the base name reads
+ * another item. The panel paints both halves in the colour of the quality.
+ *
+ * Note what the halves are localized by: the server translates the name of the
+ * template and sends the text of the suffix in English whatever ?locale= says, so
+ * at ruRU the join reads «Ремень боевого горна of the Bear». That is the data; the
+ * frontend translates neither half.
+ */
+export function itemNameParts(item: EquipmentItem): [base: string, suffix: string | undefined] {
+  return [item.name, item.randomProperty?.name];
+}

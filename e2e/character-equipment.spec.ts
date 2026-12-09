@@ -83,17 +83,22 @@ test('the icons of the items are the files of the MPQ export', async ({ page }) 
   );
 });
 
-test('the suffix of an instance is a row of its own, not part of the name', async ({ page }) => {
+test('the suffix of an instance is part of its name', async ({ page }) => {
   await page.goto('/characters/Keles?tab=equipment');
-  // Battleforge Girdle and Ironweft Girdle take their suffix from randomPropertyId:
-  // the answer sends the name of the template and the suffix separately, and the
-  // panel keeps them apart instead of spelling the client's concatenation itself.
-  await expect(page.getByText('of the Bear')).toHaveCount(2);
-  const girdle = tile(page, 'Battleforge Girdle');
-  await expect(girdle).toContainText('Battleforge Girdle');
-  await expect(girdle).toContainText('Random property');
-  // The same tile never claims an enchant it does not have.
+  // Battleforge Girdle and Battleforge Cloak take their suffix from randomPropertyId:
+  // the answer sends the two halves apart, and the panel spells them the way the
+  // client does — one name, suffix and all.
+  await expect(page.getByText('Battleforge Girdle of the Bear')).toBeVisible();
+  await expect(page.getByText('Battleforge Cloak of the Bear')).toBeVisible();
+  // The suffix belongs to the name, not to the facts of the item: there is no row
+  // for it, and the tile claims no enchant this instance does not carry.
+  const girdle = page.getByRole('listitem').filter({ hasText: 'Battleforge Girdle of the Bear' });
   await expect(girdle).not.toContainText('Enchant');
+  // ruRU translates the name of the template and sends the text of the suffix in
+  // English, so the joined name of the client reads half in each language. That is
+  // the data of the answer, and the frontend translates neither half.
+  await page.getByLabel('Language').selectOption('ruRU');
+  await expect(page.getByText('Ремень боевого горна of the Bear')).toBeVisible();
 });
 
 test('the gear speaks the language of the page for its item names', async ({ page }) => {

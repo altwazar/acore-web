@@ -92,16 +92,35 @@ describe('CharacterEquipmentPanel', () => {
     expect(robe?.textContent).not.toContain('Sockets');
   });
 
-  it('keeps the suffix of an instance in a row of its own', () => {
+  it('spells the name of an instance with its suffix, as one name', () => {
     renderPanel(equipmentRandom);
-    const girdle = screen.getByText('Battleforge Girdle').closest('li');
+    const girdle = screen.getByText('Battleforge Girdle of the Bear').closest('li');
     // The answer sends the name of the template and the suffix separately; the tile
-    // shows both and does not spell the client's concatenation itself.
-    expect(girdle?.querySelector('span')?.textContent).toBe('Battleforge Girdle');
-    expect(girdle).toHaveTextContent('Random property');
-    expect(girdle).toHaveTextContent('of the Bear');
-    // And it does not claim an enchant this instance does not carry.
+    // joins them the way the client does, and the suffix is painted in the colour of
+    // the quality along with the rest of the name — one span, not a row.
+    expect(girdle?.querySelector('span')?.textContent).toBe('Battleforge Girdle of the Bear');
+    expect(girdle?.textContent).not.toContain('Random property');
+    // And the tile claims no enchant this instance does not carry.
     expect(girdle?.textContent).not.toContain('Enchant');
+  });
+
+  it('names a suffix the dictionary does not know by its code', () => {
+    const anonymous = {
+      ...EquipmentResponseSchema.parse(equipmentRandom).data.items.find((i) => i.slot === 5)!,
+      randomProperty: { id: 1194 },
+    };
+    render(
+      <CharacterEquipmentPanel
+        cells={equipmentGrid([anonymous], catalogSlots.data)}
+        labels={labels}
+        units={units}
+        locale="enUS"
+      />,
+    );
+    // The suffix is part of the name: without a text for it the name keeps its own
+    // words and the id of the property appears next to it, never swallowed.
+    expect(screen.getByText('Battleforge Girdle')).toBeInTheDocument();
+    expect(screen.getByText('1194')).toBeInTheDocument();
   });
 
   it('marks an empty position without an icon and without a name', () => {

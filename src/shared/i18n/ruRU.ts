@@ -140,7 +140,6 @@ export const ruRU = {
       sockets: 'Гнёзда',
       socketBonus: 'Бонус за гнёзда',
       enchant: 'Зачарование',
-      randomProperty: 'Случайное свойство',
       set: 'Комплект',
     },
     skills: {

@@ -3,12 +3,22 @@ import catalogSlots from '../../test/fixtures/catalog-equipment-slots.json';
 import equipmentEnchanted from '../../test/fixtures/character-equipment-enchanted.json';
 import equipmentFull from '../../test/fixtures/character-equipment-full.json';
 import equipmentPlain from '../../test/fixtures/character-equipment-plain.json';
+import equipmentRandom from '../../test/fixtures/character-equipment-random.json';
 import { EquipmentResponseSchema, type EquipmentItem } from './dto';
-import { CARD_ICON_SIZE, ICON_SIZES, equipmentGrid, hasDamage, hasDurability, iconUrl } from './model';
+import {
+  CARD_ICON_SIZE,
+  ICON_SIZES,
+  equipmentGrid,
+  hasDamage,
+  hasDurability,
+  iconUrl,
+  itemNameParts,
+} from './model';
 
 const slots = catalogSlots.data;
 const tatasia = EquipmentResponseSchema.parse(equipmentEnchanted).data.items;
 const merinna = EquipmentResponseSchema.parse(equipmentFull).data.items;
+const keles = EquipmentResponseSchema.parse(equipmentRandom).data.items;
 
 describe('iconUrl', () => {
   it('builds the path the contract documents, from the name it sends', () => {
@@ -66,6 +76,26 @@ describe('equipmentGrid', () => {
     expect(last.map((c) => c.slot)).toEqual([20, 0]);
     expect(cells.filter((c) => c.slot === 0)).toHaveLength(2);
     expect(cells.find((c) => c.slot === 20)?.label).toBeUndefined();
+  });
+});
+
+describe('itemNameParts', () => {
+  it('splits the name of the template from the suffix of the instance', () => {
+    const girdle = keles.find((i) => i.slot === 5)!;
+    expect(itemNameParts(girdle)).toEqual(['Battleforge Girdle', 'of the Bear']);
+  });
+
+  it('has no suffix for an item that carries none', () => {
+    const helm = tatasia.find((i) => i.slot === 0)!;
+    expect(itemNameParts(helm)).toEqual(['Planetary Helm', undefined]);
+  });
+
+  it('leaves a suffix the dictionary does not name without a text', () => {
+    // The panel then prints the id of the property rather than hiding it: the item
+    // does have a random property, the server only failed to name it.
+    const [base, suffix] = itemNameParts({ ...keles[5]!, randomProperty: { id: 1194 } });
+    expect(base).toBe('Battleforge Girdle');
+    expect(suffix).toBeUndefined();
   });
 });
 

@@ -166,10 +166,14 @@ Frontend поверх acore-api (../acore-api). Список персонаже�
   чинятся по числовому коду, а не по подписи (`qualityName`/`colorName` — данные
   бэка, печатаются как пришли). Никаких агрегатов от фронта (средний ilvl, число
   зачарований) — только поля строки.
-- `enchant` (зачарование экземпляра) и `randomProperty` (суффикс шаблона) — разные
-  строки плитки; имя предмета фронт с суффиксом не склеивает. `armor`/`block`/
-  `requiredLevel` с нулём строки не печатают, `durability` отсутствует у того, что не
-  изнашивается (в отличие от нуля), `containerSlots` — только у сумок.
+- `randomProperty` (суффикс экземпляра) — часть имени: фронт склеивает `name` и
+  суффикс в одно имя, как клиент (`itemNameParts`), обоими половинками цвета
+  качества; своей строки в фактах у него нет, а у суффикса без имени словаря
+  рядом печатается код. `enchant` — отдельная строка плитки и с именем не
+  склеивается. Суффикс бэк не локализирует, поэтому в `ruRU` имя читается пополам.
+  `armor`/`block`/`requiredLevel` с нулём строки не печатают, `durability`
+  отсутствует у того, что не изнашивается (в отличие от нуля), `containerSlots` —
+  только у сумок.
 - Коды внешнего вида (`skin`, `face`, `hairStyle`, `hairColor`, `facialStyle`) в
   DTO есть, на экран не выводятся: словаря названий у бэка нет, выдумывать его на
   фронте нечего. Тот же приём у неизвестных словарю `bracket`, `treeName`,
@@ -235,8 +239,9 @@ Frontend поверх acore-api (../acore-api). Список персонаже�
   Rating`; `Cloudstrider's Waraxe` — `173–322 Physical` за `1,900 ms` и enchant
   `Blood Draining`; `Bulwark of the Noble Protector` — block 204; `Portable Hole` —
   сумка на 24 ячейки; `Auction` — 5 предметов, 15 пустых позиций; `Keles` — два
-  предмета с `randomProperty` `of the Bear` (имя шаблона фронт с суффиксом не
-  склеивает); иконки — `src` вида `/images/wow/icons/large/inv_helmet_130.jpg`
+  предмета с `randomProperty` `of the Bear`, имена `Battleforge Girdle of the Bear` и
+  `Battleforge Cloak of the Bear` (в `ruRU` — «Ремень боевого горна of the Bear»);
+  иконки — `src` вида `/images/wow/icons/large/inv_helmet_130.jpg`
   (файл не проверяется, его в репозитории нет); в `ruRU` имена предметов
   переводятся (`Planetary Helm` → «Покров Вселенной»), `slotName`/`qualityName`/
   `invTypeName`/`stats[].name`/тексты зачарований остаются английскими. В seed нет

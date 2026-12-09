@@ -157,7 +157,6 @@ export const enUS = {
       sockets: 'Sockets',
       socketBonus: 'Socket bonus',
       enchant: 'Enchant',
-      randomProperty: 'Random property',
       set: 'Set',
     },
     skills: {
