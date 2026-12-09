@@ -578,6 +578,143 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/characters/{id}/talents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * изученные таланты персонажа по id
+         * @description Отдаёт сборки персонажа и выученные в них таланты: по строке
+         *     `character_talent` — один выученный талант до своего высшего ранга, `rank` —
+         *     выученный ранг, `spellId` — заклинание этого ранга (ранг 1 Blessing of Might —
+         *     20101, ранг 5 — 20105), `maxRank` — высший ранг таланта. Очки сборки — сумма
+         *     `aowow_talents.rank` её строк, те же суммы, что отдаёт блок `talents` карточки
+         *     (`discovery/endpoint/api/v1/characters/10-talent-points.sql`).
+         *     Сборки — биты `specMask`: `spec: 1` у TAB_1, `spec: 2` у TAB_2; строка с битом
+         *     3 принадлежит обеим сборкам и отдаётся в обеих. `hasSecondBuild` и `activeSpec`
+         *     — из двух колонок талантовых групп `characters`, как их читает карточка
+         *     (`discovery/endpoint/api/v1/characters/11-active-spec.sql`); `activeSpec` нет у
+         *     персонажа с одной группой. Дерева сборки идут по `tab` (0/1/2), таланты — по
+         *     позиции сетки `(row, col)`; имён деревьев в ответе нет, `tab` связывает ответ с
+         *     `/api/v1/catalog/talent-trees`.
+         *     Пагинации нет: сборка вмещает не больше тридцати талантов; в `meta` только
+         *     `locale`. У персонажа без выученных талантов `specs: []` — это 200, не 404
+         *     (найти бы должен персонажа). Тексты `aowow` на этом сервере только enUS,
+         *     `?locale=` проверяется и возвращается, но ничего не выбирает
+         *     (Known data gaps).
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /**
+                     * @description локаль ответа; в списке персонажей и в карточке ничего не локализуется — имена
+                     *     рас, классов, бригад, навыков и веток талантов берутся из словарей Go, у них одна
+                     *     варианта. Параметр входит в контракт и возвращается в meta.locale у списков;
+                     *     у карточки (объект без meta) он не на что не влияет.
+                     *     Умолчание — API_DEFAULT_LOCALE (enUS).
+                     */
+                    locale?: components["parameters"]["Locale"];
+                };
+                header?: never;
+                path: {
+                    /** @description characters.guid */
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description сборки персонажа и выученные таланты */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["CharacterTalents"];
+                            meta: components["schemas"]["CharacterTalentsMeta"];
+                        };
+                    };
+                };
+                400: components["responses"]["BadRequest"];
+                401: components["responses"]["Unauthorized"];
+                404: components["responses"]["NotFound"];
+                500: components["responses"]["InternalError"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/characters/by-name/{name}/talents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * изученные таланты персонажа по полному имени
+         * @description Тот же ответ, что и у `/api/v1/characters/{id}/talents`: имя ищется так же,
+         *     как у карточки, — совпадением целиком с приведением регистра
+         *     (`LOWER(c.name) = LOWER(?)`), сегмент пути проверяется по правилу игрового
+         *     имени (`^[A-Za-z]{1,12}$`). Цифра, дефис, кириллица или тринадцать букв — 400,
+         *     неизвестное имя из букв — 404.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /**
+                     * @description локаль ответа; в списке персонажей и в карточке ничего не локализуется — имена
+                     *     рас, классов, бригад, навыков и веток талантов берутся из словарей Go, у них одна
+                     *     варианта. Параметр входит в контракт и возвращается в meta.locale у списков;
+                     *     у карточки (объект без meta) он не на что не влияет.
+                     *     Умолчание — API_DEFAULT_LOCALE (enUS).
+                     */
+                    locale?: components["parameters"]["Locale"];
+                };
+                header?: never;
+                path: {
+                    /** @description полное имя персонажа, регистр не важен */
+                    name: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description сборки персонажа и выученные таланты */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["CharacterTalents"];
+                            meta: components["schemas"]["CharacterTalentsMeta"];
+                        };
+                    };
+                };
+                400: components["responses"]["BadRequest"];
+                401: components["responses"]["Unauthorized"];
+                404: components["responses"]["NotFound"];
+                500: components["responses"]["InternalError"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/catalog/equipment-slots": {
         parameters: {
             query?: never;
@@ -920,6 +1057,89 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/catalog/talent-trees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * полные деревья талантов (калькулятор фронта)
+         * @description Справочник из `aowow` (`dbc_talent` — 892 узла, `dbc_talenttab` — 33 дерева,
+         *     тексты и иконки ранков — `dbc_spell`/`dbc_spellicon`): полное дерево каждого
+         *     класса с позициями узлов, prerequisites и текстами ранков — источник, из
+         *     которого фронт рисует калькулятор талантов. Как и справочник гильдий, читает
+         *     базу на каждый запрос, поэтому у него бывает и 500.
+         *     Без фильтра — все 30 классовых деревьев (33 минус три дерева питомцев
+         *     охотника с `classMask = 0`, их строки в `character_talent` не встречаются);
+         *     `?class=` — три дерева класса. Диапазон фильтра тот же, что у списка
+         *     персонажей: вне 1..11 — 400, id из диапазона без деревьев (класс 10, в WotLK
+         *     не используется) — пустой список. Порядок деревьев — `class`, затем `tabNumber`
+         *     (не по `treeId`: у паладина tab 0 — Holy 382, tab 2 — Retribution 381), узлы —
+         *     по позиции сетки `(row, col)`. Пагинации нет, список всегда полный
+         *     (без фильтра ~830 узлов, ~300 КБ); `meta` — `{total, locale}`, как у
+         *     остальных справочников.
+         *     `id` узла — `aowow_talents.id`, тот же ключ, что `talentId` эндпоинта
+         *     `/characters/{id}/talents`, ответы соединяются по нему. `requires` —
+         *     prerequisite-узлы и нужное число их рангов (в данных `reqRank = 0` у
+         *     одноранговых талантов, в ответе это `rank: 1`); у двух узлов ссылка ведёт на
+         *     отсутствующий талант (1756→1409, 1993→1994) — цель может не быть узлом
+         *     справочника, три пары prerequisites на талант DBC не сохранил (Known data
+         *     gaps). `ranks` — ровно `maxRank` записей (1/2/3/5, четвёрок в WotLK нет),
+         *     `description` — шаблон тултипа с кодами подстановки (`$s1%`), числа не
+         *     подставляются; многострочные описания приходят с переносами строк.
+         *     Иконки — имена файлов без расширения; `image` — основа файлов art-оформления
+         *     дерева (`paladin_1`), фронт строит из неё
+         *     `/images/wow/talents/{backgrounds,icons}/<image>.jpg` и
+         *     `/images/wow/talents/trees/<image>.gif` (`discovery/endpoint/api/v1/talents/03-tree-art.sql`).
+         *     Тексты только enUS, `?locale=` проверяется и возвращается, но ничего не
+         *     выбирает.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description игровой id класса (characters.class), без параметра — все классы */
+                    class?: number;
+                    /**
+                     * @description локаль ответа; в списке персонажей и в карточке ничего не локализуется — имена
+                     *     рас, классов, бригад, навыков и веток талантов берутся из словарей Go, у них одна
+                     *     варианта. Параметр входит в контракт и возвращается в meta.locale у списков;
+                     *     у карточки (объект без meta) он не на что не влияет.
+                     *     Умолчание — API_DEFAULT_LOCALE (enUS).
+                     */
+                    locale?: components["parameters"]["Locale"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description полный список деревьев с узлами */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["TalentTreeCatalog"][];
+                            meta: components["schemas"]["CatalogMeta"];
+                        };
+                    };
+                };
+                400: components["responses"]["BadRequest"];
+                500: components["responses"]["InternalError"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1140,7 +1360,8 @@ export interface components {
         };
         /**
          * @description сборки персонажа и очки, которые каждая потратила в своих ветках; детальное
-         *     содержание веток — следующий этап. Очки берутся из `aowow_talents.rank` строк
+         *     содержание веток — `/characters/{id}/talents` и `/catalog/talent-trees`.
+         *     Очки берутся из `aowow_talents.rank` строк
          *     character_talent и делятся по битам `specMask`, поэтому персонаж с двумя сборками
          *     показывает обе; непотраченные очки не отдаются — на этой базе у всех одна сборка,
          *     и делить остаток между двумя не по чему
@@ -1323,6 +1544,147 @@ export interface components {
             total: number;
             /** @description echo локали запроса, на имена записей не влияет */
             locale: string;
+        };
+        /**
+         * @description талантовый ответ персонажа: сборки и выученные в них таланты; детальнее, чем
+         *     блок `talents` карточки (тот остаётся сводкой очков)
+         */
+        CharacterTalents: {
+            /** @description characters.guid */
+            characterId: number;
+            /** @description characters.name, написание сервера */
+            characterName: string;
+            /** @description characters.class, код из словаря классов */
+            class: number;
+            /** @description ключ словаря классов, отсутствует при незнакомом коде */
+            className?: string;
+            /** @description у персонажа разблокирована вторая талантовая группа */
+            hasSecondBuild: boolean;
+            /**
+             * @description сборка, в которой стоит персонаж, в нумерации specs[].spec (бит specMask);
+             *     отсутствует у персонажа с одной группой
+             * @enum {integer}
+             */
+            activeSpec?: 1 | 2;
+            /**
+             * @description сборки по возрастанию spec; пустой массив у персонажа без выученных
+             *     талантов
+             */
+            specs: components["schemas"]["TalentBuild"][];
+        };
+        /** @description meta талантового ответа; пагинации и сортировки нет */
+        CharacterTalentsMeta: {
+            /** @description echo локали запроса, на тексты талантов не влияет */
+            locale: string;
+        };
+        /** @description одна талантовая сборка (та же нумерация, что у блока `talents` карточки) */
+        TalentBuild: {
+            /**
+             * @description бит character_talent.specMask (TAB_1 = 1, TAB_2 = 2)
+             * @enum {integer}
+             */
+            spec: 1 | 2;
+            /** @description сборка, в которой стоит персонаж */
+            active: boolean;
+            /** @description сумма aowow_talents.rank её строк, равна очкам сборки в карточке */
+            points: number;
+            /** @description деревья, где сборка потратила очки, по tab; пустых деревьев в списке нет */
+            trees: components["schemas"]["TalentBuildTree"][];
+        };
+        /** @description одна ветка сборки; имя ветки — по tab в /catalog/talent-trees */
+        TalentBuildTree: {
+            /**
+             * @description номер дерева внутри класса
+             * @enum {integer}
+             */
+            tab: 0 | 1 | 2;
+            /** @description очки сборки в этой ветке */
+            points: number;
+            /** @description выученные таланты по позиции сетки (row, col) */
+            talents: components["schemas"]["LearnedTalent"][];
+        };
+        /**
+         * @description один выученный талант: talentId — узел aowow_talents (ключ /catalog/talent-trees),
+         *     spellId — заклинание выученного ранга, очки на таланте равны rank
+         */
+        LearnedTalent: {
+            /** @description aowow_talents.id */
+            talentId: number;
+            /** @description character_talent.spell, заклинание выученного ранга */
+            spellId: number;
+            /** @description выученный ранг */
+            rank: number;
+            /** @description высший ранг таланта */
+            maxRank: number;
+        };
+        /** @description дерево талантов класса с узлами, позициями и текстами ранков */
+        TalentTreeCatalog: {
+            /** @description dbc_talenttab.id */
+            treeId: number;
+            /** @description класс из decode битовой маски dbc_talenttab.classMask */
+            class: number;
+            /** @description ключ словаря классов, отсутствует при незнакомом коде */
+            className?: string;
+            /**
+             * @description номер дерева внутри класса, тот же, что у карточки и /characters talents
+             * @enum {integer}
+             */
+            tab: 0 | 1 | 2;
+            /** @description название дерева (enUS) */
+            name: string;
+            /** @description иконка дерева, имя файла без расширения */
+            icon: string;
+            /**
+             * @description основа art-файлов дерева (`paladin_1`), `<className>_<tab + 1>`; фронт
+             *     строит пути сам (Known data gaps — в базе этих имён нет)
+             */
+            image: string;
+            /** @description узлы дерева по позиции сетки (row, col) */
+            talents: components["schemas"]["TalentTreeNode"][];
+        };
+        /** @description один талант дерева на своей позиции сетки */
+        TalentTreeNode: {
+            /** @description aowow_talents.id, он же talentId у /characters/{id}/talents */
+            id: number;
+            /** @description название таланта (enUS), одинаково у всех рангов */
+            name: string;
+            /** @description иконка таланта, имя файла без расширения */
+            icon?: string;
+            /** @description строка дерева, с 0 */
+            row: number;
+            /** @description колонка дерева, с 0 */
+            col: number;
+            /**
+             * @description число рангов (четвёрок в WotLK нет), ровно столько же ranks
+             * @enum {integer}
+             */
+            maxRank: 1 | 2 | 3 | 5;
+            /**
+             * @description prerequisites; отсутствует у корневого узла; цель может не быть узлом
+             *     справочника (Known data gaps)
+             */
+            requires?: components["schemas"]["TalentNodeRequire"][];
+            /** @description ранги по порядку, с 1 */
+            ranks: components["schemas"]["TalentNodeRank"][];
+        };
+        /** @description prerequisite таланта — узел и нужное число его рангов */
+        TalentNodeRequire: {
+            /** @description aowow_talents.id требуемого узла */
+            talentId: number;
+            /** @description требуемые ранги (в данных 0 у одноранговых целей, в ответе это 1) */
+            rank: number;
+        };
+        /** @description один ранг таланта; имя и иконка общие у всех рангов, узла */
+        TalentNodeRank: {
+            /** @description номер ранга, ряд начинается с 1 */
+            rank: number;
+            /** @description dbc_talent.rankN, заклинание ранга */
+            spellId: number;
+            /**
+             * @description текст тултипа (enUS) шаблоном: коды подстановки (`$s1%`) не раскрыты,
+             *     многострочные тексты приходят с переносами (Known data gaps)
+             */
+            description?: string;
         };
         /**
          * @description Логин и пароль игрового аккаунта. Имя — не длиннее 32 символов (`account.username`);

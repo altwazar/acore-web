@@ -1,0 +1,201 @@
+{
+  "data": {
+    "characterId": 2,
+    "characterName": "Tatasia",
+    "class": 2,
+    "className": "Paladin",
+    "hasSecondBuild": false,
+    "specs": [
+      {
+        "spec": 1,
+        "active": true,
+        "points": 71,
+        "trees": [
+          {
+            "tab": 1,
+            "points": 53,
+            "talents": [
+              {
+                "talentId": 2185,
+                "spellId": 20266,
+                "rank": 5,
+                "maxRank": 5
+              },
+              {
+                "talentId": 1629,
+                "spellId": 20100,
+                "rank": 5,
+                "maxRank": 5
+              },
+              {
+                "talentId": 2280,
+                "spellId": 64205,
+                "rank": 1,
+                "maxRank": 1
+              },
+              {
+                "talentId": 1501,
+                "spellId": 20470,
+                "rank": 3,
+                "maxRank": 3
+              },
+              {
+                "talentId": 1423,
+                "spellId": 20147,
+                "rank": 5,
+                "maxRank": 5
+              },
+              {
+                "talentId": 2281,
+                "spellId": 53530,
+                "rank": 2,
+                "maxRank": 2
+              },
+              {
+                "talentId": 1422,
+                "spellId": 20140,
+                "rank": 3,
+                "maxRank": 3
+              },
+              {
+                "talentId": 1431,
+                "spellId": 20911,
+                "rank": 1,
+                "maxRank": 1
+              },
+              {
+                "talentId": 1750,
+                "spellId": 31849,
+                "rank": 2,
+                "maxRank": 2
+              },
+              {
+                "talentId": 1429,
+                "spellId": 20198,
+                "rank": 3,
+                "maxRank": 3
+              },
+              {
+                "talentId": 2282,
+                "spellId": 31785,
+                "rank": 1,
+                "maxRank": 2
+              },
+              {
+                "talentId": 1430,
+                "spellId": 20925,
+                "rank": 1,
+                "maxRank": 1
+              },
+              {
+                "talentId": 1751,
+                "spellId": 31852,
+                "rank": 3,
+                "maxRank": 3
+              },
+              {
+                "talentId": 1421,
+                "spellId": 20135,
+                "rank": 3,
+                "maxRank": 3
+              },
+              {
+                "talentId": 1753,
+                "spellId": 31860,
+                "rank": 3,
+                "maxRank": 3
+              },
+              {
+                "talentId": 2195,
+                "spellId": 53592,
+                "rank": 3,
+                "maxRank": 3
+              },
+              {
+                "talentId": 1754,
+                "spellId": 31935,
+                "rank": 1,
+                "maxRank": 1
+              },
+              {
+                "talentId": 2194,
+                "spellId": 53585,
+                "rank": 2,
+                "maxRank": 2
+              },
+              {
+                "talentId": 2204,
+                "spellId": 53711,
+                "rank": 3,
+                "maxRank": 3
+              },
+              {
+                "talentId": 2200,
+                "spellId": 53696,
+                "rank": 2,
+                "maxRank": 2
+              },
+              {
+                "talentId": 2196,
+                "spellId": 53595,
+                "rank": 1,
+                "maxRank": 1
+              }
+            ]
+          },
+          {
+            "tab": 2,
+            "points": 18,
+            "talents": [
+              {
+                "talentId": 1403,
+                "spellId": 20064,
+                "rank": 5,
+                "maxRank": 5
+              },
+              {
+                "talentId": 1631,
+                "spellId": 25957,
+                "rank": 2,
+                "maxRank": 2
+              },
+              {
+                "talentId": 1464,
+                "spellId": 20337,
+                "rank": 3,
+                "maxRank": 3
+              },
+              {
+                "talentId": 1633,
+                "spellId": 26016,
+                "rank": 2,
+                "maxRank": 2
+              },
+              {
+                "talentId": 1481,
+                "spellId": 20375,
+                "rank": 1,
+                "maxRank": 1
+              },
+              {
+                "talentId": 1634,
+                "spellId": 26023,
+                "rank": 2,
+                "maxRank": 2
+              },
+              {
+                "talentId": 1755,
+                "spellId": 31868,
+                "rank": 3,
+                "maxRank": 3
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "meta": {
+    "locale": "enUS"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "data": {
+    "characterId": 2501,
+    "characterName": "Auction",
+    "class": 4,
+    "className": "Rogue",
+    "hasSecondBuild": false,
+    "specs": []
+  },
+  "meta": {
+    "locale": "enUS"
+  }
+}

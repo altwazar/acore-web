@@ -1,0 +1,179 @@
+{
+  "data": {
+    "characterId": 2507,
+    "characterName": "Keles",
+    "class": 2,
+    "className": "Paladin",
+    "hasSecondBuild": true,
+    "activeSpec": 2,
+    "specs": [
+      {
+        "spec": 1,
+        "active": false,
+        "points": 28,
+        "trees": [
+          {
+            "tab": 0,
+            "points": 7,
+            "talents": [
+              {
+                "talentId": 1432,
+                "spellId": 20208,
+                "rank": 5,
+                "maxRank": 5
+              },
+              {
+                "talentId": 1435,
+                "spellId": 31821,
+                "rank": 1,
+                "maxRank": 1
+              },
+              {
+                "talentId": 1433,
+                "spellId": 20216,
+                "rank": 1,
+                "maxRank": 1
+              }
+            ]
+          },
+          {
+            "tab": 1,
+            "points": 5,
+            "talents": [
+              {
+                "talentId": 2185,
+                "spellId": 20266,
+                "rank": 5,
+                "maxRank": 5
+              }
+            ]
+          },
+          {
+            "tab": 2,
+            "points": 16,
+            "talents": [
+              {
+                "talentId": 1407,
+                "spellId": 20105,
+                "rank": 5,
+                "maxRank": 5
+              },
+              {
+                "talentId": 1631,
+                "spellId": 25957,
+                "rank": 2,
+                "maxRank": 2
+              },
+              {
+                "talentId": 1464,
+                "spellId": 20335,
+                "rank": 1,
+                "maxRank": 3
+              },
+              {
+                "talentId": 1401,
+                "spellId": 20045,
+                "rank": 2,
+                "maxRank": 2
+              },
+              {
+                "talentId": 1633,
+                "spellId": 26016,
+                "rank": 2,
+                "maxRank": 2
+              },
+              {
+                "talentId": 1481,
+                "spellId": 20375,
+                "rank": 1,
+                "maxRank": 1
+              },
+              {
+                "talentId": 1634,
+                "spellId": 26023,
+                "rank": 2,
+                "maxRank": 2
+              },
+              {
+                "talentId": 1755,
+                "spellId": 31866,
+                "rank": 1,
+                "maxRank": 3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "spec": 2,
+        "active": true,
+        "points": 13,
+        "trees": [
+          {
+            "tab": 0,
+            "points": 10,
+            "talents": [
+              {
+                "talentId": 1432,
+                "spellId": 20208,
+                "rank": 5,
+                "maxRank": 5
+              },
+              {
+                "talentId": 1444,
+                "spellId": 20239,
+                "rank": 3,
+                "maxRank": 3
+              },
+              {
+                "talentId": 1435,
+                "spellId": 31821,
+                "rank": 1,
+                "maxRank": 1
+              },
+              {
+                "talentId": 1433,
+                "spellId": 20216,
+                "rank": 1,
+                "maxRank": 1
+              }
+            ]
+          },
+          {
+            "tab": 1,
+            "points": 2,
+            "talents": [
+              {
+                "talentId": 1629,
+                "spellId": 20096,
+                "rank": 1,
+                "maxRank": 5
+              },
+              {
+                "talentId": 1423,
+                "spellId": 20143,
+                "rank": 1,
+                "maxRank": 5
+              }
+            ]
+          },
+          {
+            "tab": 2,
+            "points": 1,
+            "talents": [
+              {
+                "talentId": 1407,
+                "spellId": 20101,
+                "rank": 1,
+                "maxRank": 5
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "meta": {
+    "locale": "enUS"
+  }
+}
