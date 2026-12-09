@@ -3,7 +3,13 @@ import { describe, expect, it, vi } from 'vitest';
 import type { CharacterTab } from '../model';
 import { CharacterTabs } from './CharacterTabs';
 
-const labels = { overview: 'Overview', arena: 'Arena', talents: 'Talents', skills: 'Skills' };
+const labels = {
+  overview: 'Overview',
+  arena: 'Arena',
+  talents: 'Talents',
+  equipment: 'Equipment',
+  skills: 'Skills',
+};
 
 function renderTabs(tabs: CharacterTab[], active: CharacterTab = 'overview') {
   const onSelect = vi.fn();

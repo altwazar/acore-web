@@ -172,7 +172,7 @@ export function isCharacterName(name: string): boolean {
 }
 
 // The tabs of the page, in the order they are shown.
-export const CHARACTER_TABS = ['overview', 'arena', 'talents', 'skills'] as const;
+export const CHARACTER_TABS = ['overview', 'arena', 'talents', 'equipment', 'skills'] as const;
 export type CharacterTab = (typeof CHARACTER_TABS)[number];
 export const DEFAULT_TAB: CharacterTab = 'overview';
 
@@ -206,6 +206,12 @@ function tabHasData(tab: CharacterTab, detail: CharacterDetail): boolean {
       // hasSecondBuild is a column of its own: the second build can be unlocked
       // while nothing anywhere was spent, and that is something the panel can say.
       return (detail.talents?.specs.length ?? 0) > 0 || detail.hasSecondBuild;
+    case 'equipment':
+      // The one tab that does not come from a block of this answer: gear is a
+      // separate endpoint the card has not asked yet. Hiding it on a guess would
+      // be inventing a fact, so the tab is always offered and the panel says
+      // "nothing is equipped" when the answer turns out empty.
+      return true;
     case 'skills':
       return detail.skills.length > 0;
   }

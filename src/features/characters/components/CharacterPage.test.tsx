@@ -4,6 +4,9 @@ import { describe, expect, it, vi } from 'vitest';
 import characterFull from '../../../test/fixtures/character-full.json';
 import characterPlain from '../../../test/fixtures/character-plain.json';
 import characterArenaTeams from '../../../test/fixtures/character-arena-teams.json';
+import catalogEquipmentSlots from '../../../test/fixtures/catalog-equipment-slots.json';
+import equipmentEmpty from '../../../test/fixtures/character-equipment-empty.json';
+import equipmentEnchanted from '../../../test/fixtures/character-equipment-enchanted.json';
 import problem404 from '../../../test/fixtures/problem-404.json';
 import { renderWithRouter } from '../../../test/render-with-router';
 import { server } from '../../../test/server';
@@ -15,9 +18,24 @@ function installCard(body: Record<string, unknown>) {
   server.use(http.get('/api/v1/characters/by-name/:name', () => HttpResponse.json(body)));
 }
 
+// The two requests of the gear tab, counted: the page asks for them only while the
+// tab is the one the URL names.
+function installGear(body: Record<string, unknown>, calls: { gear: number; slots: number }) {
+  server.use(
+    http.get('/api/v1/characters/by-name/:name/equipment', () => {
+      calls.gear += 1;
+      return HttpResponse.json(body);
+    }),
+    http.get('/api/v1/catalog/equipment-slots', () => {
+      calls.slots += 1;
+      return HttpResponse.json(catalogEquipmentSlots);
+    }),
+  );
+}
+
 function renderPage(
   name: string,
-  search: { tab?: 'overview' | 'arena' | 'talents' | 'skills' } = {},
+  search: { tab?: 'overview' | 'arena' | 'talents' | 'equipment' | 'skills' } = {},
 ) {
   const onTabChange = vi.fn();
   renderWithRouter(<CharacterPage name={name} search={search} onTabChange={onTabChange} />, {
@@ -44,18 +62,21 @@ describe('CharacterPage', () => {
     expect(screen.getByRole('link', { name: 'Paladin' })).toBeInTheDocument();
   });
 
-  it('offers the four tabs of a card that carries every block', async () => {
+  it('offers every tab of a card that carries every block', async () => {
     installCard(characterFull);
     renderPage('Tatasia');
-    await waitFor(() => expect(screen.getAllByRole('tab')).toHaveLength(4));
+    // The gear tab joins the four blocks of the card: its data comes from another
+    // endpoint, so the card cannot know whether it is empty and does not hide it.
+    await waitFor(() => expect(screen.getAllByRole('tab')).toHaveLength(5));
     expect(screen.getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('tab', { name: 'Talents' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Equipment' })).toBeInTheDocument();
   });
 
-  it('offers only overview and skills for a card without the optional blocks', async () => {
+  it('offers only overview, equipment and skills for a card without the optional blocks', async () => {
     installCard(characterPlain);
     renderPage('Auction');
-    await waitFor(() => expect(screen.getAllByRole('tab')).toHaveLength(2));
+    await waitFor(() => expect(screen.getAllByRole('tab')).toHaveLength(3));
     expect(screen.getByRole('tab', { name: 'Overview' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Skills' })).toBeInTheDocument();
     expect(screen.queryByRole('tab', { name: 'Arena' })).not.toBeInTheDocument();
@@ -78,7 +99,7 @@ describe('CharacterPage', () => {
   it('hands the choice of a tab to the URL', async () => {
     installCard(characterArenaTeams);
     const onTabChange = renderPage('Zanlatha');
-    await waitFor(() => expect(screen.getAllByRole('tab')).toHaveLength(4));
+    await waitFor(() => expect(screen.getAllByRole('tab')).toHaveLength(5));
     fireEvent.click(screen.getByRole('tab', { name: 'Talents' }));
     expect(onTabChange).toHaveBeenCalledWith('talents');
     // Until the URL answers, the overview stays on the screen: it is the URL that
@@ -94,6 +115,64 @@ describe('CharacterPage', () => {
     );
     expect(screen.getByRole('tab', { name: 'Arena' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('tabpanel')).toBeInTheDocument();
+  });
+
+  it('asks for the gear only while the gear tab is the one the URL names', async () => {
+    const calls = { gear: 0, slots: 0 };
+    installCard(characterFull);
+    installGear(equipmentEnchanted, calls);
+    renderPage('Tatasia');
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 1, name: /Tatasia/ })).toBeInTheDocument(),
+    );
+    // The overview is on the screen; nobody has paid for the two requests of a tab
+    // nobody opened.
+    expect(calls).toEqual({ gear: 0, slots: 0 });
+  });
+
+  it('draws the gear of the tab the URL asks for', async () => {
+    const calls = { gear: 0, slots: 0 };
+    installCard(characterFull);
+    installGear(equipmentEnchanted, calls);
+    renderPage('Tatasia', { tab: 'equipment' });
+    await waitFor(() => expect(screen.getByText('Planetary Helm')).toBeInTheDocument());
+    expect(calls).toEqual({ gear: 1, slots: 1 });
+    expect(screen.getByRole('tab', { name: 'Equipment' })).toHaveAttribute('aria-selected', 'true');
+    // The slot dictionary labels the positions the character wears nothing in.
+    expect(screen.getAllByRole('listitem')).toHaveLength(20);
+    expect(screen.getByText('Tabard')).toBeInTheDocument();
+    // Icons are paths of the local MPQ export, never data of the answer.
+    expect(
+      document.querySelector('img[src="/images/wow/icons/large/inv_helmet_130.jpg"]'),
+    ).toBeInTheDocument();
+  });
+
+  it('says the character wears nothing when the gear answer is empty', async () => {
+    installCard(characterPlain);
+    installGear(equipmentEmpty, { gear: 0, slots: 0 });
+    renderPage('Auction', { tab: 'equipment' });
+    await waitFor(() => expect(screen.getByText('Nothing is equipped')).toBeInTheDocument());
+    expect(screen.queryByRole('listitem')).not.toBeInTheDocument();
+  });
+
+  it('names gear that stopped existing as a missing character, in our own words', async () => {
+    installCard(characterFull);
+    server.use(
+      http.get(
+        '/api/v1/characters/by-name/:name/equipment',
+        () =>
+          HttpResponse.json(problem404, {
+            status: 404,
+            headers: { 'content-type': 'application/problem+json' },
+          }),
+      ),
+      http.get('/api/v1/catalog/equipment-slots', () => HttpResponse.json(catalogEquipmentSlots)),
+    );
+    renderPage('Tatasia', { tab: 'equipment' });
+    // The detail of the server is Russian; the card answers this state with its own
+    // line, exactly as it does for the card itself.
+    await waitFor(() => expect(screen.getByText('No such character')).toBeInTheDocument());
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
   });
 
   it('shows the overview when the URL asks for a tab the card has no data for', async () => {

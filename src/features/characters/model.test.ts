@@ -312,6 +312,7 @@ describe('isCharacterName', () => {
 describe('characterCardSearchSchema', () => {
   it('keeps a known tab and drops an unknown one to the default', () => {
     expect(characterCardSearchSchema.parse({ tab: 'arena' })).toEqual({ tab: 'arena' });
+    expect(characterCardSearchSchema.parse({ tab: 'equipment' })).toEqual({ tab: 'equipment' });
     expect(characterCardSearchSchema.parse({ tab: 'nope' })).toEqual({ tab: undefined });
     expect(characterCardSearchSchema.parse({})).toEqual({ tab: undefined });
   });
@@ -320,12 +321,28 @@ describe('characterCardSearchSchema', () => {
 describe('availableTabs', () => {
   it('offers every tab for the character that has every block', () => {
     const detail = CharacterDetailResponseSchema.parse(characterFull).data;
-    expect(availableTabs(detail)).toEqual(['overview', 'arena', 'talents', 'skills']);
+    expect(availableTabs(detail)).toEqual([
+      'overview',
+      'arena',
+      'talents',
+      'equipment',
+      'skills',
+    ]);
   });
 
-  it('offers overview and skills only for the character without optional blocks', () => {
+  it('offers overview, equipment and skills only for the character without optional blocks', () => {
     const detail = CharacterDetailResponseSchema.parse(characterPlain).data;
-    expect(availableTabs(detail)).toEqual(['overview', 'skills']);
+    expect(availableTabs(detail)).toEqual(['overview', 'equipment', 'skills']);
+  });
+
+  it('offers the equipment tab whatever the card carries', () => {
+    // Gear is a separate endpoint: the card cannot know whether it is empty, so it
+    // never hides the tab on a guess — the panel says so when the answer is empty.
+    for (const fixture of [characterFull, characterPlain]) {
+      expect(availableTabs(CharacterDetailResponseSchema.parse(fixture).data)).toContain(
+        'equipment',
+      );
+    }
   });
 
   it('offers the arena tab when only one half of the block has rows', () => {
