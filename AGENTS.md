@@ -61,15 +61,23 @@ Frontend поверх acore-api (../acore-api). Список персонаже�
   к типам контракта через `expectTypeOf`), `api.ts`, хуки Query,
   `components/` (презентационные компоненты, всё через props)
 - `src/shared/` — `api/` (сгенерированный контракт, клиент `apiGet`,
-  обработка RFC 9457 problem+json), `i18n/` (словари и `intlTag`), `format/`
-  (даты в UTC, числа по локали, длительности и деньги)
+  обработка RFC 9457 problem+json), `assets/` (пути к арту клиента: размеры
+  `tiny/small/medium/large` и их нативные размеры в пикселах, расширение
+  (`tiny` — gif, остальные — jpg), знамёна фракций `Icon/flags/`), `i18n/`
+  (словари и `intlTag`), `format/` (даты в UTC, числа по локали, длительности
+  и деньги)
 - `src/test/` — MSW-сервер и фикстуры, снятые с живого API;
   `render-with-router.tsx` — рендер в memory-history роутере поверх
   `routeTree.gen.ts`, нужен компонентам с `Link`
-- `static/` — иконки предметов (`images/wow/icons/{tiny,small,medium,large}/*.jpg`),
-  распаковка MPQ клиента. В репозитория нет (`.gitignore`), вес ~2 ГБ; фронт знает
-  только относительный путь `/images/...`. Нет каталога — иконки 404, карточка
-  рисует пустые рамки
+- `static/` — арт, распакованный из MPQ клиента: иконки предметов, талантов и
+  классов (`images/wow/icons/{tiny,small,medium,large}/<name>.{gif,jpg}` — в `tiny`
+  это gif, в остальных jpg; 15/18/36/56 px), портреты
+  `chr_<race>_<gender>_<class>0N` и эмблемы классов `class_<class>` в тех же
+  каталогах, и только захардкоженные знамёна фракций
+  (`images/Icon/flags/flag-{alliance,horde}-{small,medium,large}.png`, 13×16/16×23/25×35).
+  В репозитория нет (`.gitignore`), вес ~2 ГБ; фронт знает только относительный
+  путь `/images/...`. Нет каталога — картинки 404, карточка и список рисуют
+  пустые рамки
 - `e2e/` — Playwright-спеки и `global-setup.ts` (один API-вход на весь прогон,
   session раздаётся через storageState)
 - `deploy/nginx.conf` — пример продакшн-развёртывания: nginx раздаёт `dist/` с
@@ -123,6 +131,29 @@ Frontend поверх acore-api (../acore-api). Список персонаже�
   (`authHeaders()` в model.ts) — это проще, чем различать по маршруту.
   Единственная копия сессии для UI — стор в `features/auth/use-auth.ts`
   (`useSession`/`currentSession`), его же читает guard.
+
+## Арт списка персонажей
+
+- Таблица рисует три картинки строки, не добавляя колонок: портрет
+  `chr_<race>_<gender>_<class>0N` внутри ячейки имени (слева от ссылки), эмблему
+  класса `class_<class>` в ячейке класса и знамя фракции в ячейке расы. Текстовые
+  значения (`level`, `genderName`, `raceName`, `className`, имя, гильдия) печатаются
+  как раньше — картинка ничего не подписывает и не заменяет, `alt` пустой, узел
+  `aria-hidden`. Колонок больше не стало, индексы `td` в спеках не меняются.
+- Имена файлов выводятся из числовых кодов ответа, а не из слов: `className` и
+  `raceName` — данные (в `ruRU` они переводятся), коды расы/пола/класса — enum'ы
+  из контракта. Словари кодов — `CLASS_ICON_STEMS`/`RACE_AVATAR_STEMS` в
+  `features/characters/icons.ts`; там же размер (`medium`, 36 px — лицо и эмблема
+  читаются, `large` 56 px раздул бы строку) и размеры знамени из `shared/assets`.
+- Исключение в словаре рас: бэк отдаёт `Undead` (код 5), а экспорт подписывает их
+  арт `scourge` — `chr_undead_*` не существует. DK рисуется в облике настоящей
+  расы из ответа (`chr_human_male_deathknight04`), а не `scourge`: картинка не
+  должна спорить с напечатанной расой.
+- `0N` — возрастная группа портрета: 1–59 → `01`, 60–69 → `02`, 70–79 → `03`,
+  80+ → `04` (клиент режет так же; экспорта для ванильных групп нет).
+- Нет ассета под значение (раса вне WotLK-экспорта, у `?race=` коды до 21;
+  класс 10; комбинация, которой в игре не бывает) — `IdentityIcon` рисует пустую
+  рамку того же размера, как экипировка при битом файле; данные строки остаются.
 
 ## Карточка персонажа
 
@@ -250,6 +281,13 @@ Frontend поверх acore-api (../acore-api). Список персонаже�
   гильдий), `sturg` + `race=4` — 1 (`Dalran`), `%`/`_` — 0 (спецсимволы — часть
   термина), `/api/v1/catalog/guilds` — те же 21 гильдия. Если seed поменяется —
   поправить спеки и фикстуры.
+- Факты арта списка (спека `e2e/characters-list.spec.ts`, ассеты в `static/` —
+  спека проверяет собранные `src`, а не ответ сервера): `Tatasia` —
+  `images/wow/icons/medium/chr_bloodelf_female_paladin04.jpg`,
+  `.../medium/class_paladin.jpg`, `Icon/flags/flag-horde-medium.png`; `Adnin` —
+  `chr_draenei_male_shaman04.jpg` и `flag-alliance-medium.png`; `Ylivoris` (уровень
+  9) — `chr_nightelf_male_priest01.jpg`. Арт не добавляет колонок: текстовые
+  значения на своих местах, `td` nth(2) — `80`, nth(3) — `Female`.
 - Факты карточек (`GET /api/v1/characters/by-name/{name}`, спека
   `e2e/character-card.spec.ts`): `Tatasia` — 5 вкладок, `2049 gold 70 silver 12
   copper`, `3 d 14 h 50 m`, 35 229 чести, 31/305 достижений, гильдия

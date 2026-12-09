@@ -32,7 +32,7 @@ Character card — walking through its tabs:
 - a running acore-api with the seeded database, checked out next to this
   repository as `../acore-api` — see its README (`make testdb`, `make seed`)
 - for re-recording the GIFs: `ffmpeg` on PATH
-- optionally, the client's item icons in `static/` — see [Item icons](#item-icons)
+- optionally, the client's game art in `static/` — see [Game art](#game-art)
 
 ## Development
 
@@ -61,23 +61,30 @@ login form. The seeded test database ships sign-in fixtures — the pair
 `TESTUSER` / `passuser` works in the browser (see
 `../acore-api/testdata/seed/README.md` for the rest).
 
-## Item icons
+## Game art
 
-The equipment tab draws an icon per item. The API sends only the file name
-(`inv_helmet_130`); the frontend turns it into `/images/wow/icons/large/
-inv_helmet_130.jpg`, the layout of the client's MPQ export. Those files are not
-part of this repository — the operator unpacks them once into a `static/`
-directory next to the checkout (it is gitignored and ~2 GB):
+The list of characters draws a portrait, a class crest and the banner of a
+faction per row; the equipment tab draws an icon per item. The API sends only
+the file stem (`inv_helmet_130`) or the codes behind the art (`BloodElf`, the
+class id), the frontend turns it into a path inside the client's MPQ export.
+Those files are not part of this repository — the operator unpacks them once
+into a `static/` directory next to the checkout (it is gitignored and ~2 GB):
 
 ```
-static/images/wow/icons/{tiny,small,medium,large}/<icon>.jpg
+static/images/wow/icons/{tiny,small,medium,large}/<name>.{gif,jpg}
+    # items, spells, class_<class>, chr_<race>_<gender>_<class>0N
+static/images/Icon/flags/flag-{alliance,horde}-{small,medium,large}.png
 ```
+
+In `tiny` the export stores GIFs, in the other three sizes JPEGs: 15, 18, 36
+and 56 pixels. The faction banners are not part of the export — they are fixed
+site art, and only the three sizes above exist for them.
 
 The dev server serves `static/` from the site root, so `make dev` shows real
 icons without any setup. `make build` never copies them into `dist/`, and the
 container does not ship them: nginx reads `/images/` from a read-only mount
-(see below). Everything degrades quietly — without the directory, or for an
-icon the export does not have, the card draws a blank frame of the same size
+(see below). Everything degrades quietly — without the directory, or for a
+value the export has no art for, the page draws a blank frame of the same size
 and keeps every number and word of the answer. `make preview` serves `dist/`
 only, so there the icons are blank.
 
@@ -102,7 +109,7 @@ and passes `/api` to `http://127.0.0.1:8090`. To deploy:
 2. adjust `proxy_pass` if acore-api listens elsewhere, and `listen`/
    `server_name` for your host;
 3. unpack the game assets and point `root` of the `location /images/` block at
-   that directory (see [Item icons](#item-icons));
+   that directory (see [Game art](#game-art));
 4. drop the config into nginx (`/etc/nginx/conf.d/acore-web.conf`),
    then `nginx -t && systemctl reload nginx`.
 

@@ -28,7 +28,8 @@ Image=acore-web:latest
 ContainerName=acore-web
 Network=acore-web.network
 PublishPort=8081:8081
-# The game assets the card's item icons are read from — the operator's own unpack
+# The game assets the card's icons and the list's portraits are read from — the
+# operator's own unpack
 # of the MPQs, not part of the repository. nginx looks for /images/wow/icons/...
 # under /srv/acore-web/static (see ../docker/nginx.conf, the config baked into the
 # image); the left-hand path is where the export lives on this host, change it to

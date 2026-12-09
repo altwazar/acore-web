@@ -32,7 +32,7 @@ services:
       # own unpack of the MPQs, mounted read-only where nginx looks for /images/
       # (deploy/nginx.conf in the image). The image ships no game files, and the
       # directory is not part of the repository — point this at wherever the export
-      # lives. Without the mount the icons answer 404 and the card draws blank
-      # frames, nothing else changes.
+      # lives. Without the mount the art answers 404 and the list and the card draw
+      # blank frames, nothing else changes.
       - '${ACORE_WEB_STATIC:-../../static}:/srv/acore-web/static:ro'
     restart: unless-stopped
