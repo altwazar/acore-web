@@ -1078,8 +1078,8 @@ export interface paths {
          *     не используется) — пустой список. Порядок деревьев — `class`, затем `tabNumber`
          *     (не по `treeId`: у паладина tab 0 — Holy 382, tab 2 — Retribution 381), узлы —
          *     по позиции сетки `(row, col)`. Пагинации нет, список всегда полный
-         *     (без фильтра ~830 узлов, ~300 КБ); `meta` — `{total, locale}`, как у
-         *     остальных справочников.
+         *     (без фильтра ~830 узлов и ~2 700 заклинаний в `spellData`, ~1 МБ); `meta` —
+         *     `{total, locale}`, как у остальных справочников.
          *     `id` узла — `aowow_talents.id`, тот же ключ, что `talentId` эндпоинта
          *     `/characters/{id}/talents`, ответы соединяются по нему. `requires` —
          *     prerequisite-узлы и нужное число их рангов (в данных `reqRank = 0` у
@@ -1089,6 +1089,12 @@ export interface paths {
          *     gaps). `ranks` — ровно `maxRank` записей (1/2/3/5, четвёрок в WotLK нет),
          *     `description` — шаблон тултипа с кодами подстановки (`$s1%`), числа не
          *     подставляются; многострочные описания приходят с переносами строк.
+         *     Рядом с узлами дерево отдаёт `spellData` — сырые колонки Spell.dbc, из которых
+         *     фронт раскрывает эти коды: ключи — все ранк-заклинания дерева плюс все id,
+         *     на которые описания дерева ссылаются токеном `$NNNN` (замыкание в один шаг);
+         *     значения — эффекты, длительность и proc-шансы без применяемых смещений,
+         *     числа ранга k читаются из `spellData[ranks[k-1].spellId]`, правила раскрытия —
+         *     в описании схемы `SpellData` (`discovery/endpoint/api/v1/talents/05-spelldata.sql`).
          *     Иконки — имена файлов без расширения; `image` — основа файлов art-оформления
          *     дерева (`paladin_1`), фронт строит из неё
          *     `/images/wow/talents/{backgrounds,icons}/<image>.jpg` и
@@ -1617,7 +1623,7 @@ export interface components {
             /** @description высший ранг таланта */
             maxRank: number;
         };
-        /** @description дерево талантов класса с узлами, позициями и текстами ранков */
+        /** @description дерево талантов класса с узлами, позициями, текстами ранков и spellData */
         TalentTreeCatalog: {
             /** @description dbc_talenttab.id */
             treeId: number;
@@ -1641,6 +1647,11 @@ export interface components {
             image: string;
             /** @description узлы дерева по позиции сетки (row, col) */
             talents: components["schemas"]["TalentTreeNode"][];
+            /**
+             * @description данные подстановки для описаний этого дерева: замыкает множество токенов
+             *     `$NNNN` ответов дерева; числа ранга k — из `spellData[ranks[k-1].spellId]`
+             */
+            spellData: components["schemas"]["SpellDataMap"];
         };
         /** @description один талант дерева на своей позиции сетки */
         TalentTreeNode: {
@@ -1682,9 +1693,92 @@ export interface components {
             spellId: number;
             /**
              * @description текст тултипа (enUS) шаблоном: коды подстановки (`$s1%`) не раскрыты,
-             *     многострочные тексты приходят с переносами (Known data gaps)
+             *     раскрыть их можно по `spellData` дерева (Known data gaps);
+             *     многострочные тексты приходят с переносами
              */
             description?: string;
+        };
+        /**
+         * @description Данные подстановки, ключ — id заклинания десятичной строкой. Набор замкнут
+         *     по токенам ответа: все ранк-заклинания дерева плюс все id, которые его
+         *     описания называют токеном `$NNNN` (`$67s1`, `$7001d`, `${$7001m1…}` —
+         *     замыкание в один шаг, чужие описания не отдаются). Встретив `$NNNN…`,
+         *     код берут из `spellData[NNNN]`. Id без строки в `dbc_spell` из ответа
+         *     выпадает — фронт обязан терпеть нераскрытый токен
+         */
+        SpellDataMap: {
+            [key: string]: components["schemas"]["SpellData"];
+        };
+        /**
+         * @description Механика одного заклинания для раскрытия шаблона тултипа — сырые колонки
+         *     Spell.dbc, смещения не применены (замеры — discovery/endpoint/api/v1/talents/05-spelldata.sql):
+         *     - `$sN`/`$oN` → слот `effects[N-1]` независимо от его `effectId`: значение
+         *       `basePoints + 1` (хранится на единицу меньше показываемого, знак тот же;
+         *       в тексте «reduce» клиент печатает модуль), `dieSides > 1` — диапазон
+         *       `basePoints + 1 .. basePoints + dieSides`. У «пустого» слота (`effectId: 0`)
+         *       свой `basePoints`, и клиент его читает: у 16 ранк-спеллов `$s2` живёт в
+         *       пустом слоте 2, у 19 — `$s3` в слоте 3 (Blessing of Sanctuary 20911,
+         *       Heart of the Wild 17003) — `effectId` на `$sN` не влияет;
+         *     - `$h`, `$bN` → `procChance`, тоже +1 (101 — потолок 100%);
+         *     - `$d`/`$D` → `durationMs` без смещения;
+         *     - `$aN` → `effects[N-1].radiusYards` в ярдах;
+         *     - `$tN` → `effects[N-1].periodeMs`; `$mN`/`$MN` → `miscValue`/`miscValueB`;
+         *       `$xN` → `chainTarget`; `$n` → `procCharges`;
+         *     - числа ранга k берутся из `spellData[ranks[k-1].spellId]` — у каждого ранга
+         *       свой спелл со своими колонками; id ранк-спеллов не идут подряд (ранг 4 и 5
+         *       Spiritual Focus — 20209 и 20208), порядок даёт только `ranks[]`;
+         *     - формулы `${…}` считаются арифметикой над этими кодами и переменными статов
+         *       заклинателя: `$AP` (сила атаки), `$RAP` (сила атаки дальнего боя), `$SPH`
+         *       (урон и лечение заклинаниями), `$mw`/`$MW` (урон основного оружия). Это
+         *       величины живой сессии — в базе и в ответах API их нет, фронт подставляет
+         *       свои статы (ввод пользователя, армори) или 0 («база без экипировки»),
+         *       либо оставляет формулу как есть;
+         *     - нераскрываемы также `$<имя>` (`$<mult>`, `$<bonus>`, `$<mana>` — именованные
+         *       переменные клиента), `$?spellId[..][..]` (условие по имоле цели) и `$G…;`
+         *       (род существ) — код оставляют как есть
+         */
+        SpellData: {
+            /**
+             * @description dbc_spellduration.baseTime в миллисекундах; 0, когда durationId = 0 (мгновенное);
+             *     2147483647 — маркер клиента «до отмены», отрицательные — таймеры дебафов
+             */
+            durationMs: number;
+            /** @description код `$h`; показываемое значение — хранимое + 1 */
+            procChance: number;
+            /** @description число срабатываний/зарядов, код `$n` */
+            procCharges: number;
+            /**
+             * @description три слота effect1..effect3 в фиксированном порядке: effects[0] — effect1,
+             *     из него `$s1`; «пустой» слот сохраняет место с effectId 0, но его
+             *     basePoints тоже значим для `$sN` — порядок кодов в тексте не обязан
+             *     совпадать с порядком слотов
+             */
+            effects: components["schemas"]["SpellEffect"][];
+        };
+        /** @description один слот эффекта заклинания */
+        SpellEffect: {
+            /** @description тип эффекта Spell.dbc; 0 — пустой слот */
+            effectId: number;
+            /** @description аура эффекта */
+            auraId: number;
+            /** @description хранимое значение, показываемое — `basePoints + 1` */
+            basePoints: number;
+            /** @description больше 1 — разброс значения (диапазон в тултипе) */
+            dieSides: number;
+            /** @description период эффекта в миллисекундах, код `$tN` */
+            periodeMs: number;
+            /** @description код `$mN` */
+            miscValue: number;
+            /** @description код `$MN` */
+            miscValueB: number;
+            /** @description заклинание, запускаемое эффектом */
+            triggerSpellId: number;
+            /** @description радиус в ярдах, код `$aN`; поля нет, если у эффекта радиуса нет */
+            radiusYards?: number;
+            /** @description верхняя граница меняющегося радиуса; поля нет, когда max = min */
+            radiusMaxYards?: number;
+            /** @description число целей цепной передачи, код `$xN` */
+            chainTarget: number;
         };
         /**
          * @description Логин и пароль игрового аккаунта. Имя — не длиннее 32 символов (`account.username`);
