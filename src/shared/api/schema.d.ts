@@ -11,7 +11,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** процесс жив (база не проверяется) */
+        /** the process is alive (the database is not checked) */
         get: {
             parameters: {
                 query?: never;
@@ -21,7 +21,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description живой процесс */
+                /** @description the process is alive */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -50,7 +50,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** процесс готов отвечать (PING базы каждый запрос) */
+        /** the process is ready to answer (the database is PINGed on every request) */
         get: {
             parameters: {
                 query?: never;
@@ -60,7 +60,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description база отвечает */
+                /** @description the database answers */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -97,24 +97,24 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * токен доступа по логину и паролю игрового аккаунта
-         * @description Открытый маршрут — он и выдаёт токен. Пары имя/пароль проверяются по
-         *     `acore_auth.account`: имя ищется без учёта регистра (колонка `utf8mb4_unicode_ci`),
-         *     пароль пересчётом SRP6-верификатора — `verifier = g^x mod N`, где
-         *     `x = H(salt | H(upper(name) | ":" | upper(password)))` и H — SHA1. Ни пароля, ни его
-         *     обратимой формы в базе нет (discovery/endpoint/api/v1/auth/README.md).
+         * an access token from a game account login and password
+         * @description Public route — it is the one that issues the token. Name/password pairs are checked against
+         *     `acore_auth.account`: the name is looked up case-insensitively (the column is `utf8mb4_unicode_ci`),
+         *     the password by recomputing the SRP6 verifier — `verifier = g^x mod N`, where
+         *     `x = H(salt | H(upper(name) | ":" | upper(password)))` and H is SHA1. Neither the password nor its
+         *     reversible form is in the database (discovery/endpoint/api/v1/auth/README.md).
          *
-         *     Порядок проверок: бан адреса → пароль → блокировка аккаунта → признак бота → бан
-         *     аккаунта. Ответы про блокировку, бан и бота звучат только после верного пароля, чтобы
-         *     перебор имён без паролей ничего не узнавал. Неверное имя и неверный пароль — один и
-         *     тот же 401 с тем же временем ответа (для неизвестного имени считается тот же SRP6).
+         *     The order of checks: IP ban → password → account lock → bot flag → account
+         *     ban. The answers about the lock, the ban and the bot appear only after a correct password, so that
+         *     guessing names without passwords learns nothing. A wrong name and a wrong password are the same
+         *     401 with the same response time (the same SRP6 computation runs for an unknown name).
          *
-         *     Бот-аккаунты (`account.username LIKE 'rndbot%'`) токен не получают: войти в API
-         *     должен человек, а не модуль playerbots.
+         *     Bot accounts (`account.username LIKE 'rndbot%'`) never get a token: the one signing in to the API
+         *     must be a person, not the playerbots module.
          *
-         *     Норма попыток входа — `API_AUTH_LOGIN_RATE` (по умолчанию `10-M`), считаем отдельно на
-         *     адрес клиента и на имя аккаунта; превышение отвечает 429 с `Retry-After`. Счётчики
-         *     живут в памяти процесса.
+         *     The login attempt quota is `API_AUTH_LOGIN_RATE` (by default `10-M`), counted separately per client
+         *     address and per account name; exceeding it answers 429 with `Retry-After`. The counters
+         *     live in the memory of the process.
          */
         post: {
             parameters: {
@@ -129,7 +129,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description токен выдан */
+                /** @description the token was issued */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -161,10 +161,10 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * карточка аккаунта, названного токеном
-         * @description Читает строку аккаунта заново, а не копию из токена: изменённый уровень доступа или
-         *     локаль видны сразу. Если аккаунта больше нет (его удалили в игре), токен всё ещё
-         *     подписан правильно, но отвечает 401 — нужен новый вход.
+         * the card of the account the token names
+         * @description It reads the account row afresh, not the copy from the token: a changed access level or
+         *     locale shows up at once. If the account is gone (it was deleted in the game), the token is still
+         *     signed correctly, but the answer is 401 — a new sign-in is needed.
          */
         get: {
             parameters: {
@@ -175,7 +175,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description карточка аккаунта */
+                /** @description the account card */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -206,81 +206,81 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * список персонажей с пагинацией, фильтрами и сортировкой
-         * @description Карточка собирается из `acore_characters.characters ⋈ acore_auth.account`
-         *     (нужен для isBot) с `LEFT JOIN guild_member` и `guild`. Фракция выводится из
-         *     расы, колонки фракции в базе нет. Правило бота — `account.username LIKE
-         *     'rndbot%'` (регистр не важен). Фильтры, прошедшие проверку, но не нашедшие
-         *     строк (race=9 — NPC-раса, guildId=999), дают пустой список с total=0, а не 400;
-         *     значения вне игрового диапазона id — 400. `?name=` и `?guildName=` — подстрочные
-         *     регистронезависимые поиски по `characters.name` и `guild.name`; `meta.total`
-         *     описывает ровно ту же отфильтрованную выборку, что и страница. `?faction=` —
-         *     фильтр по выводимой фракции: это набор рас (Alliance 1, 3, 4, 7, 11; Horde
-         *     2, 5, 6, 8, 10), NPC-расы не принадлежат ни одной из них, поэтому `faction`
-         *     их не отдаёт вовсе — только `race`.
+         * the list of characters with pagination, filters and sorting
+         * @description The card is assembled from `acore_characters.characters ⋈ acore_auth.account`
+         *     (needed for isBot) with `LEFT JOIN guild_member` and `guild`. The faction is derived from
+         *     the race, there is no faction column in the database. The bot rule is `account.username LIKE
+         *     'rndbot%'` (case does not matter). Filters that passed validation but matched no
+         *     rows (race=9 — an NPC race, guildId=999) give an empty list with total=0, not a 400;
+         *     values outside the in-game id range give 400. `?name=` and `?guildName=` are substring
+         *     case-insensitive searches over `characters.name` and `guild.name`; `meta.total`
+         *     describes exactly the same filtered selection as the page. `?faction=` is a filter
+         *     on the derived faction: it is a set of races (Alliance 1, 3, 4, 7, 11; Horde
+         *     2, 5, 6, 8, 10), NPC races belong to neither of them, so `faction`
+         *     never serves them — only `race` does.
          */
         get: {
             parameters: {
                 query?: {
-                    /** @description номер страницы, отсчитывается от 1 */
+                    /** @description the page number, counted from 1 */
                     page?: components["parameters"]["Page"];
-                    /** @description строк на странице; потолок — ошибка, а не незаметное ограничение */
+                    /** @description rows per page; the ceiling is an error, not a silent clamp */
                     perPage?: components["parameters"]["PerPage"];
                     /**
-                     * @description локаль ответа; в списке персонажей и в карточке ничего не локализуется — имена
-                     *     рас, классов, бригад, навыков и веток талантов берутся из словарей Go, у них одна
-                     *     варианта. Тексты из `acore_*` локалиуются таблицами `*_locale` (для enUS — базовые
-                     *     колонки), тексты из `aowow` — собственными loc-колонками `*_loc{0,2,3,4,6,8}`
-                     *     (enUS, frFR, deDE, zhCN, esES, ruRU) с фолбэком на `loc0`; для koKR, esMX, zhTW
-                     *     колонок в `aowow` нет, они читают `loc0`. На этом сервере локализованные ячейки
-                     *     `aowow` пусты, поэтому справочные тексты отвечаются на enUS при любой локали.
-                     *     Параметр входит в контракт и возвращается в meta.locale у списков;
-                     *     у карточки (объект без meta) он не на что не влияет.
-                     *     Умолчание — API_DEFAULT_LOCALE (enUS).
+                     * @description the locale of the response; the character list and the card localize nothing — the names
+                     *     of races, classes, brackets, skills and talent branches come from the Go dictionaries, they have one
+                     *     variant. Texts from `acore_*` are localized by the `*_locale` tables (for enUS the base
+                     *     columns), texts from `aowow` by its own loc columns `*_loc{0,2,3,4,6,8}`
+                     *     (enUS, frFR, deDE, zhCN, esES, ruRU) with a fallback to `loc0`; for koKR, esMX, zhTW
+                     *     there are no columns in `aowow`, they read `loc0`. On this server the localized
+                     *     `aowow` cells are empty, so the reference texts are answered in enUS for any locale.
+                     *     The parameter is part of the contract and is returned in meta.locale for lists;
+                     *     for the card (an object without meta) it affects nothing.
+                     *     The default is API_DEFAULT_LOCALE (enUS).
                      */
                     locale?: components["parameters"]["Locale"];
-                    /** @description поле сортировки; вторичный ключ — id в том же направлении */
+                    /** @description the sort field; the secondary key is id in the same direction */
                     sort?: "id" | "name" | "level" | "gender" | "race" | "class" | "isBot" | "guildName";
                     order?: "asc" | "desc";
-                    /** @description код расы 1..21; расы 9 и 12..21 — NPC, список будет пуст */
+                    /** @description race code 1..21; races 9 and 12..21 are NPC races, the list will be empty */
                     race?: number;
-                    /** @description код класса 1..11; 10 в WotLK не используется */
+                    /** @description class code 1..11; 10 is not used in WotLK */
                     class?: number;
                     gender?: 0 | 1;
                     /**
-                     * @description фракция, выводимая из расы: Alliance — расы 1, 3, 4, 7, 11, Horde — 2, 5, 6,
-                     *     8, 10. Значения совпадают с полем `faction` ответа, регистр точный. Комбинация
-                     *     с `race`, которой не существует (`faction=Horde&race=4`), — пустой список, а не
-                     *     400; NPC-расы (9, 12..21) не принадлежат ни одной фракции, поэтому ни одно
-                     *     значение фильтра их не отдаёт
+                     * @description the faction derived from the race: Alliance — races 1, 3, 4, 7, 11, Horde — 2, 5, 6,
+                     *     8, 10. The values match the `faction` field of the response, case sensitive. A combination
+                     *     with a `race` that cannot exist (`faction=Horde&race=4`) is an empty list, not a
+                     *     400; NPC races (9, 12..21) belong to no faction, so no value of this filter ever
+                     *     serves them
                      */
                     faction?: "all" | "Alliance" | "Horde";
-                    /** @description точный id гильдии (guild.guildid) */
+                    /** @description an exact guild id (guild.guildid) */
                     guildId?: number;
                     /**
-                     * @description подстрока имени гильдии, регистронезависимо; раньше этот параметр требовал
-                     *     совпадения имени целиком, теперь набранное целиком имя — частный случай поиска,
-                     *     а ровно одна гильдия по-прежнему задаёт `guildId`. `guild.name` лежит в коллации
-                     *     `utf8mb4_unicode_ci` (`varchar(24)`), поэтому в отличие от имени персонажа
-                     *     поиск нечувствителен и к ударениям: `cafe` находит гильдию `Café`. Как и в
-                     *     поиске по имени, запрос приводит к нижнему регистру обе стороны LIKE.
-                     *     спецсимволы LIKE (`%`, `_`, `\`) — часть термина и экранируются: `?guildName=%`
-                     *     находит пустой список, а не весь ростер. Термин длиннее 24 символов
-                     *     (`varchar(24)`) не может совпасть — это пустой список с `total = 0`, а не 400.
-                     *     Персонажа без гильдии фильтр не отдаёт никогда: у него `g.name` равен `NULL`.
-                     *     Не путать со значением `guildName` параметра `sort`: сортировка упорядочивает по
-                     *     имени гильдии и существует независимо от фильтра.
+                     * @description a substring of the guild name, case-insensitive; earlier this parameter required a
+                     *     full name match, now a full name is a special case of the search,
+                     *     and exactly one guild is still pinned by `guildId`. `guild.name` uses the
+                     *     `utf8mb4_unicode_ci` collation (`varchar(24)`), so unlike the character name the
+                     *     search is also insensitive to accents: `cafe` finds the guild `Café`. As in the
+                     *     name search, the query lowercases both sides of LIKE.
+                     *     LIKE metacharacters (`%`, `_`, `\`) are part of the term and are escaped: `?guildName=%`
+                     *     finds an empty list, not the whole roster. A term longer than 24 characters
+                     *     (`varchar(24)`) cannot match — that is an empty list with `total = 0`, not a 400.
+                     *     A character without a guild is never served by this filter: its `g.name` is `NULL`.
+                     *     Do not confuse this with the `guildName` value of the `sort` parameter: sorting orders by
+                     *     the guild name and exists independently of the filter.
                      */
                     guildName?: string;
                     /**
-                     * @description подстрока имени персонажа, регистронезависимо. `characters.name` лежит в
-                     *     коллации `utf8mb4_bin`, поэтому запрос приводит к нижнему регистру обе стороны
-                     *     LIKE. Диакритика складывается только case map-ом utf8mb4: `E` и `É` находятся
-                     *     в нижнем регистре, но `é` отдельный символ, то есть имя в поиске надо
-                     *     писать так, как оно хранится. спецсимволы LIKE (`%`, `_`, `\`) — часть
-                     *     термина и экранируются: `?name=%` находит пустой список, а не весь ростер.
-                     *     Термин длиннее 12 символов (`varchar(12)`) не может совпасть — это пустой
-                     *     список с `total = 0`, а не 400
+                     * @description a substring of the character name, case-insensitive. `characters.name` uses the
+                     *     `utf8mb4_bin` collation, so the query lowercases both sides of LIKE. Diacritics
+                     *     fold only through the utf8mb4 case map: `E` and `É` are found in lowercase, but `é` is a
+                     *     separate character, that is, the name has to be written in the search the way it is
+                     *     stored. LIKE metacharacters (`%`, `_`, `\`) are part of the term and are escaped: `?name=%`
+                     *     finds an empty list, not the whole roster.
+                     *     A term longer than 12 characters (`varchar(12)`) cannot match — that is an empty
+                     *     list with `total = 0`, not a 400
                      */
                     name?: string;
                     isBot?: "all" | "true" | "false";
@@ -291,7 +291,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description страница списка */
+                /** @description a page of the list */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -324,38 +324,38 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * карточка персонажа по id
-         * @description Семь отдельных запросов, а не один joined-запрос (discovery/endpoint/api/v1/
-         *     characters/07-card.sql): база у каждого блока своя, блоки один-ко-многим.
-         *     Карточка — объект без `meta`: у единственной строки нет ни страницы, ни сортировки.
-         *     Блока нет вовсе, если данных нет: `guild` у персонажа без гильдии, `achievements`
-         *     без строк в `character_achievement`, `arena` когда нет ни команд, ни рейтингов,
-         *     `talents` когда талантов не изучено, `botType` когда у аккаунта нет строки
-         *     `playerbots_account_type`. Исключение — `lastSeenAt`: `logout_time = 0` читается
-         *     как `null`. `skills` есть всегда: и у персонажа 1-го уровня есть строчки оружия
-         *     и языков.
-         *     Имена блоков (`raceName`, `skillName`, `categoryName`, `bracket`, `treeName`,
-         *     `botTypeName`) берутся из словарей Go (`internal/catalog`), не из текстов `aowow`:
-         *     из справочника `aowow` читаются только числа — `points` ачивок и `tab` и `rank`
-         *     талантов (цена таланта в очках).
-         *     Неизвестный код остаётся в ответе кодом без имени.
-         *     `?locale=` на карточку не влияет: у словарей одна варианта текста, переводов этих
-         *     строк серверная база для карточки не содержит.
+         * the character card by id
+         * @description Seven separate queries, not one joined query (discovery/endpoint/api/v1/
+         *     characters/07-card.sql): every block has its own database, the blocks are one-to-many.
+         *     The card is an object without `meta`: a single row has neither a page nor a sort order.
+         *     A block is absent entirely when there is no data: `guild` for a character without a guild, `achievements`
+         *     when `character_achievement` has no rows, `arena` when there are neither teams nor ratings,
+         *     `talents` when no talents are learned, `botType` when the account has no
+         *     `playerbots_account_type` row. The exception is `lastSeenAt`: `logout_time = 0` reads
+         *     as `null`. `skills` is always present: even a level-1 character has weapon
+         *     and language rows.
+         *     The block names (`raceName`, `skillName`, `categoryName`, `bracket`, `treeName`,
+         *     `botTypeName`) come from the Go dictionaries (`internal/catalog`), not from `aowow` texts:
+         *     from the `aowow` reference only the numbers are read — the `points` of achievements and the `tab` and `rank`
+         *     of talents (the talent price in points).
+         *     An unknown code stays in the response as a code without a name.
+         *     `?locale=` does not affect the card: the dictionaries have one variant of the text, the server
+         *     database holds no translations of these strings for the card.
          */
         get: {
             parameters: {
                 query?: {
                     /**
-                     * @description локаль ответа; в списке персонажей и в карточке ничего не локализуется — имена
-                     *     рас, классов, бригад, навыков и веток талантов берутся из словарей Go, у них одна
-                     *     варианта. Тексты из `acore_*` локалиуются таблицами `*_locale` (для enUS — базовые
-                     *     колонки), тексты из `aowow` — собственными loc-колонками `*_loc{0,2,3,4,6,8}`
-                     *     (enUS, frFR, deDE, zhCN, esES, ruRU) с фолбэком на `loc0`; для koKR, esMX, zhTW
-                     *     колонок в `aowow` нет, они читают `loc0`. На этом сервере локализованные ячейки
-                     *     `aowow` пусты, поэтому справочные тексты отвечаются на enUS при любой локали.
-                     *     Параметр входит в контракт и возвращается в meta.locale у списков;
-                     *     у карточки (объект без meta) он не на что не влияет.
-                     *     Умолчание — API_DEFAULT_LOCALE (enUS).
+                     * @description the locale of the response; the character list and the card localize nothing — the names
+                     *     of races, classes, brackets, skills and talent branches come from the Go dictionaries, they have one
+                     *     variant. Texts from `acore_*` are localized by the `*_locale` tables (for enUS the base
+                     *     columns), texts from `aowow` by its own loc columns `*_loc{0,2,3,4,6,8}`
+                     *     (enUS, frFR, deDE, zhCN, esES, ruRU) with a fallback to `loc0`; for koKR, esMX, zhTW
+                     *     there are no columns in `aowow`, they read `loc0`. On this server the localized
+                     *     `aowow` cells are empty, so the reference texts are answered in enUS for any locale.
+                     *     The parameter is part of the contract and is returned in meta.locale for lists;
+                     *     for the card (an object without meta) it affects nothing.
+                     *     The default is API_DEFAULT_LOCALE (enUS).
                      */
                     locale?: components["parameters"]["Locale"];
                 };
@@ -368,7 +368,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description карточка персонажа */
+                /** @description the character card */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -401,43 +401,43 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * карточка персонажа по полному имени
-         * @description Тот же ответ, что и у `/api/v1/characters/{id}`: имя ищется совпадением целиком,
-         *     `LOWER(c.name) = LOWER(?)`, а не подстрокой — регистр набранного имени не важен,
-         *     `Keles`, `kElEs` и `KELES` находят одного и того же персонажа. Имена в базе
-         *     уникальны и без регистра (2507 имен — 2507 различных), поэтому запрос всегда
-         *     `:one`. Подстрочный поиск — у списка (`?name=`), здесь он дал бы лишних персонажей.
-         *     Сегмент пути проверяется как игровое правило имени: одна-двенадцать латинских
-         *     букв (`^[A-Za-z]{1,12}$`, `varchar(12)`). Цифра, дефис, кириллица или имя из
-         *     тринадцати букв — 400, неизвестное имя из букв — 404.
+         * the character card by full name
+         * @description The same response as `/api/v1/characters/{id}`: the name is matched whole,
+         *     `LOWER(c.name) = LOWER(?)`, not as a substring — the case of the name typed does not matter,
+         *     `Keles`, `kElEs` and `KELES` find the same character. Names in the database are
+         *     unique regardless of case (2507 names — 2507 distinct ones), so the query is always
+         *     `:one`. Substring search belongs to the list (`?name=`), here it would add extra characters.
+         *     The path segment is validated by the in-game name rule: one to twelve Latin
+         *     letters (`^[A-Za-z]{1,12}$`, `varchar(12)`). A digit, a hyphen, a Cyrillic letter or a name of
+         *     thirteen letters is a 400, an unknown all-letters name is a 404.
          */
         get: {
             parameters: {
                 query?: {
                     /**
-                     * @description локаль ответа; в списке персонажей и в карточке ничего не локализуется — имена
-                     *     рас, классов, бригад, навыков и веток талантов берутся из словарей Go, у них одна
-                     *     варианта. Тексты из `acore_*` локалиуются таблицами `*_locale` (для enUS — базовые
-                     *     колонки), тексты из `aowow` — собственными loc-колонками `*_loc{0,2,3,4,6,8}`
-                     *     (enUS, frFR, deDE, zhCN, esES, ruRU) с фолбэком на `loc0`; для koKR, esMX, zhTW
-                     *     колонок в `aowow` нет, они читают `loc0`. На этом сервере локализованные ячейки
-                     *     `aowow` пусты, поэтому справочные тексты отвечаются на enUS при любой локали.
-                     *     Параметр входит в контракт и возвращается в meta.locale у списков;
-                     *     у карточки (объект без meta) он не на что не влияет.
-                     *     Умолчание — API_DEFAULT_LOCALE (enUS).
+                     * @description the locale of the response; the character list and the card localize nothing — the names
+                     *     of races, classes, brackets, skills and talent branches come from the Go dictionaries, they have one
+                     *     variant. Texts from `acore_*` are localized by the `*_locale` tables (for enUS the base
+                     *     columns), texts from `aowow` by its own loc columns `*_loc{0,2,3,4,6,8}`
+                     *     (enUS, frFR, deDE, zhCN, esES, ruRU) with a fallback to `loc0`; for koKR, esMX, zhTW
+                     *     there are no columns in `aowow`, they read `loc0`. On this server the localized
+                     *     `aowow` cells are empty, so the reference texts are answered in enUS for any locale.
+                     *     The parameter is part of the contract and is returned in meta.locale for lists;
+                     *     for the card (an object without meta) it affects nothing.
+                     *     The default is API_DEFAULT_LOCALE (enUS).
                      */
                     locale?: components["parameters"]["Locale"];
                 };
                 header?: never;
                 path: {
-                    /** @description полное имя персонажа, регистр не важен */
+                    /** @description the full character name, case does not matter */
                     name: string;
                 };
                 cookie?: never;
             };
             requestBody?: never;
             responses: {
-                /** @description карточка персонажа */
+                /** @description the character card */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -470,47 +470,47 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * снаряжение персонажа по id
-         * @description Отдаёт надетые предметы: в `character_inventory` это строки `bag = 0` и
-         *     `slot <= 19` — колонка `bag` это guid контейнера, в котором лежит предмет, а
-         *     строки с `bag = 0` выше слота 19 это остальные слоты сумок, ячейки надетых
-         *     сумок и банк. Ответ — единственный объект, пагинации нет: в области
-         *     экипировки не больше двадцати слотов, список всегда полный и упорядочен по
-         *     `slot`; в `meta` только `locale`. У персонажа без надетых вещей `items: []`.
-         *     Один joined-запрос (cost 20.7 для 17 строк, `discovery/endpoint/api/v1/equipment/01-sources.sql`).
-         *     Имена предметов локализуемы (`item_template_locale`, для enUS — базовая колонка
-         *     `item_template.name`) и зависят от `?locale=`; справочные имена `aowow`
-         *     (зачарование, суффикс, сет, бонус сокетов) читаются из тех же `name_loc*` по
-         *     локали с фолбэком на `loc0` — на этом сервере ячейки пусты, поэтому ответ enUS
-         *     для любой локали; остальные тексты — ключи словарей Go (см. Known data gaps).
-         *     Иконка — имя файла без расширения и в нижнем регистре, фронт строит путь сам:
+         * the character's equipment by id
+         * @description It serves the items being worn: in `character_inventory` these are the rows `bag = 0` and
+         *     `slot <= 19` — the `bag` column is the guid of the container the item lies in, and
+         *     rows with `bag = 0` above slot 19 are the remaining bag slots, the cells of the worn
+         *     bags and the bank. The response is a single object, there is no pagination: the equipment
+         *     area has at most twenty slots, the list is always complete and ordered by
+         *     `slot`; `meta` holds only `locale`. A character wearing nothing has `items: []`.
+         *     One joined query (cost 20.7 for 17 rows, `discovery/endpoint/api/v1/equipment/01-sources.sql`).
+         *     Item names are localizable (`item_template_locale`, for enUS the base column
+         *     `item_template.name`) and depend on `?locale=`; the `aowow` reference names
+         *     (enchantment, suffix, set, socket bonus) are read from the same `name_loc*` by
+         *     locale with a fallback to `loc0` — on this server the cells are empty, so the answer is enUS
+         *     for any locale; the remaining texts are the keys of the Go dictionaries (see Known data gaps).
+         *     The icon is a lower-case file name without an extension, the front end builds the path itself:
          *     `/images/wow/icons/{tiny,small,medium,large}/<icon>.jpg`.
-         *     Код и ключ словаря идут парами (`quality`/`qualityName`, `invType`/`invTypeName`,
-         *     `itemClass`/`itemClassName` и `itemSubclass`/`itemSubclassName` — subclass
-         *     осмыслен только внутри class); незнакомый код остаётся в ответе без имени.
-         *     Полей, которых у предмета нет, в ответе нет: прочность только у вещей, которые
-         *     могут носитьиться (`durabilityCurrent`/`durabilityMax` парой), `delay` и
-         *     `damages` только у оружия, `containerSlots` только у сумок, сокеты, `socketBonus`,
-         *     `enchant`, `randomProperty` и `set` — у тех, у кого они есть. `enchant` —
-         *     зачарование, наложенное на экземпляр (первая группа `item_instance.enchantments`),
-         *     `randomProperty` — случайный суффикс экземпляра; это независимые поля, способные
-         *     сосуществовать на одном предмете. Вставленные в сокеты камни не отдаются
+         *     The code and the dictionary key go in pairs (`quality`/`qualityName`, `invType`/`invTypeName`,
+         *     `itemClass`/`itemClassName` and `itemSubclass`/`itemSubclassName` — subclass
+         *     is meaningful only inside class); an unknown code stays in the response without a name.
+         *     Fields an item does not have are absent from the response: durability only for things that
+         *     can wear out (`durabilityCurrent`/`durabilityMax` as a pair), `delay` and
+         *     `damages` only for weapons, `containerSlots` only for bags, sockets, `socketBonus`,
+         *     `enchant`, `randomProperty` and `set` only for those that have them. `enchant` is the
+         *     enchantment applied to the instance (the first group of `item_instance.enchantments`),
+         *     `randomProperty` is the instance's random suffix; these are independent fields that can
+         *     coexist on one item. Gems inserted into sockets are not served
          *     (Known data gaps).
          */
         get: {
             parameters: {
                 query?: {
                     /**
-                     * @description локаль ответа; в списке персонажей и в карточке ничего не локализуется — имена
-                     *     рас, классов, бригад, навыков и веток талантов берутся из словарей Go, у них одна
-                     *     варианта. Тексты из `acore_*` локалиуются таблицами `*_locale` (для enUS — базовые
-                     *     колонки), тексты из `aowow` — собственными loc-колонками `*_loc{0,2,3,4,6,8}`
-                     *     (enUS, frFR, deDE, zhCN, esES, ruRU) с фолбэком на `loc0`; для koKR, esMX, zhTW
-                     *     колонок в `aowow` нет, они читают `loc0`. На этом сервере локализованные ячейки
-                     *     `aowow` пусты, поэтому справочные тексты отвечаются на enUS при любой локали.
-                     *     Параметр входит в контракт и возвращается в meta.locale у списков;
-                     *     у карточки (объект без meta) он не на что не влияет.
-                     *     Умолчание — API_DEFAULT_LOCALE (enUS).
+                     * @description the locale of the response; the character list and the card localize nothing — the names
+                     *     of races, classes, brackets, skills and talent branches come from the Go dictionaries, they have one
+                     *     variant. Texts from `acore_*` are localized by the `*_locale` tables (for enUS the base
+                     *     columns), texts from `aowow` by its own loc columns `*_loc{0,2,3,4,6,8}`
+                     *     (enUS, frFR, deDE, zhCN, esES, ruRU) with a fallback to `loc0`; for koKR, esMX, zhTW
+                     *     there are no columns in `aowow`, they read `loc0`. On this server the localized
+                     *     `aowow` cells are empty, so the reference texts are answered in enUS for any locale.
+                     *     The parameter is part of the contract and is returned in meta.locale for lists;
+                     *     for the card (an object without meta) it affects nothing.
+                     *     The default is API_DEFAULT_LOCALE (enUS).
                      */
                     locale?: components["parameters"]["Locale"];
                 };
@@ -523,7 +523,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description надетые предметы персонажа */
+                /** @description the items the character wears */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -557,40 +557,40 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * снаряжение персонажа по полному имени
-         * @description Тот же ответ, что и у `/api/v1/characters/{id}/equipment`: имя ищется так же,
-         *     как у карточки, — совпадением целиком с приведением регистра
-         *     (`LOWER(c.name) = LOWER(?)`), сегмент пути проверяется по правилу игрового
-         *     имени (`^[A-Za-z]{1,12}$`). Цифра, дефис, кириллица или тринадцать букв — 400,
-         *     неизвестное имя из букв — 404.
+         * the character's equipment by full name
+         * @description The same response as `/api/v1/characters/{id}/equipment`: the name is looked up the
+         *     same way as for the card — a whole match with case folded
+         *     (`LOWER(c.name) = LOWER(?)`), the path segment is validated by the in-game name
+         *     rule (`^[A-Za-z]{1,12}$`). A digit, a hyphen, a Cyrillic letter or thirteen letters — 400,
+         *     an unknown all-letters name — 404.
          */
         get: {
             parameters: {
                 query?: {
                     /**
-                     * @description локаль ответа; в списке персонажей и в карточке ничего не локализуется — имена
-                     *     рас, классов, бригад, навыков и веток талантов берутся из словарей Go, у них одна
-                     *     варианта. Тексты из `acore_*` локалиуются таблицами `*_locale` (для enUS — базовые
-                     *     колонки), тексты из `aowow` — собственными loc-колонками `*_loc{0,2,3,4,6,8}`
-                     *     (enUS, frFR, deDE, zhCN, esES, ruRU) с фолбэком на `loc0`; для koKR, esMX, zhTW
-                     *     колонок в `aowow` нет, они читают `loc0`. На этом сервере локализованные ячейки
-                     *     `aowow` пусты, поэтому справочные тексты отвечаются на enUS при любой локали.
-                     *     Параметр входит в контракт и возвращается в meta.locale у списков;
-                     *     у карточки (объект без meta) он не на что не влияет.
-                     *     Умолчание — API_DEFAULT_LOCALE (enUS).
+                     * @description the locale of the response; the character list and the card localize nothing — the names
+                     *     of races, classes, brackets, skills and talent branches come from the Go dictionaries, they have one
+                     *     variant. Texts from `acore_*` are localized by the `*_locale` tables (for enUS the base
+                     *     columns), texts from `aowow` by its own loc columns `*_loc{0,2,3,4,6,8}`
+                     *     (enUS, frFR, deDE, zhCN, esES, ruRU) with a fallback to `loc0`; for koKR, esMX, zhTW
+                     *     there are no columns in `aowow`, they read `loc0`. On this server the localized
+                     *     `aowow` cells are empty, so the reference texts are answered in enUS for any locale.
+                     *     The parameter is part of the contract and is returned in meta.locale for lists;
+                     *     for the card (an object without meta) it affects nothing.
+                     *     The default is API_DEFAULT_LOCALE (enUS).
                      */
                     locale?: components["parameters"]["Locale"];
                 };
                 header?: never;
                 path: {
-                    /** @description полное имя персонажа, регистр не важен */
+                    /** @description the full character name, case does not matter */
                     name: string;
                 };
                 cookie?: never;
             };
             requestBody?: never;
             responses: {
-                /** @description надетые предметы персонажа */
+                /** @description the items the character wears */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -624,40 +624,40 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * изученные таланты персонажа по id
-         * @description Отдаёт сборки персонажа и выученные в них таланты: по строке
-         *     `character_talent` — один выученный талант до своего высшего ранга, `rank` —
-         *     выученный ранг, `spellId` — заклинание этого ранга (ранг 1 Blessing of Might —
-         *     20101, ранг 5 — 20105), `maxRank` — высший ранг таланта. Очки сборки — сумма
-         *     `aowow_talents.rank` её строк, те же суммы, что отдаёт блок `talents` карточки
-         *     (`discovery/endpoint/api/v1/characters/10-talent-points.sql`).
-         *     Сборки — биты `specMask`: `spec: 1` у TAB_1, `spec: 2` у TAB_2; строка с битом
-         *     3 принадлежит обеим сборкам и отдаётся в обеих. `hasSecondBuild` и `activeSpec`
-         *     — из двух колонок талантовых групп `characters`, как их читает карточка
-         *     (`discovery/endpoint/api/v1/characters/11-active-spec.sql`); `activeSpec` нет у
-         *     персонажа с одной группой. Дерева сборки идут по `tab` (0/1/2), таланты — по
-         *     позиции сетки `(row, col)`; имён деревьев в ответе нет, `tab` связывает ответ с
+         * the talents the character has learned, by id
+         * @description It serves the character's builds and the talents learned in them: one
+         *     `character_talent` row is one learned talent up to its highest rank, `rank` is the
+         *     learned rank, `spellId` is the spell of that rank (Blessing of Might rank 1 is
+         *     20101, rank 5 is 20105), `maxRank` is the highest rank of the talent. The build's points are the sum
+         *     of `aowow_talents.rank` over its rows, the same sums the card's `talents` block
+         *     serves (`discovery/endpoint/api/v1/characters/10-talent-points.sql`).
+         *     Builds are `specMask` bits: `spec: 1` for TAB_1, `spec: 2` for TAB_2; a row with bit
+         *     3 belongs to both builds and is served in both. `hasSecondBuild` and `activeSpec`
+         *     come from the two talent-group columns of `characters`, read the way the card reads them
+         *     (`discovery/endpoint/api/v1/characters/11-active-spec.sql`); `activeSpec` is absent for a
+         *     character with a single group. The build's trees go by `tab` (0/1/2), talents by their
+         *     grid position `(row, col)`; tree names are not in the response, `tab` links the answer to
          *     `/api/v1/catalog/talent-trees`.
-         *     Пагинации нет: сборка вмещает не больше тридцати талантов; в `meta` только
-         *     `locale`. У персонажа без выученных талантов `specs: []` — это 200, не 404
-         *     (найти бы должен персонажа). Ответ состоит из id и чисел — текстов в нём нет,
-         *     имена и описания берёт `/api/v1/catalog/talent-trees`; `?locale=` проверяется
-         *     и возвращается в `meta.locale`.
+         *     There is no pagination: a build holds at most thirty talents; `meta` holds only
+         *     `locale`. A character with no learned talents has `specs: []` — that is a 200, not a 404
+         *     (the character itself still has to be found). The answer is made of ids and numbers — it has
+         *     no texts, names and descriptions come from `/api/v1/catalog/talent-trees`; `?locale=` is validated
+         *     and returned in `meta.locale`.
          */
         get: {
             parameters: {
                 query?: {
                     /**
-                     * @description локаль ответа; в списке персонажей и в карточке ничего не локализуется — имена
-                     *     рас, классов, бригад, навыков и веток талантов берутся из словарей Go, у них одна
-                     *     варианта. Тексты из `acore_*` локалиуются таблицами `*_locale` (для enUS — базовые
-                     *     колонки), тексты из `aowow` — собственными loc-колонками `*_loc{0,2,3,4,6,8}`
-                     *     (enUS, frFR, deDE, zhCN, esES, ruRU) с фолбэком на `loc0`; для koKR, esMX, zhTW
-                     *     колонок в `aowow` нет, они читают `loc0`. На этом сервере локализованные ячейки
-                     *     `aowow` пусты, поэтому справочные тексты отвечаются на enUS при любой локали.
-                     *     Параметр входит в контракт и возвращается в meta.locale у списков;
-                     *     у карточки (объект без meta) он не на что не влияет.
-                     *     Умолчание — API_DEFAULT_LOCALE (enUS).
+                     * @description the locale of the response; the character list and the card localize nothing — the names
+                     *     of races, classes, brackets, skills and talent branches come from the Go dictionaries, they have one
+                     *     variant. Texts from `acore_*` are localized by the `*_locale` tables (for enUS the base
+                     *     columns), texts from `aowow` by its own loc columns `*_loc{0,2,3,4,6,8}`
+                     *     (enUS, frFR, deDE, zhCN, esES, ruRU) with a fallback to `loc0`; for koKR, esMX, zhTW
+                     *     there are no columns in `aowow`, they read `loc0`. On this server the localized
+                     *     `aowow` cells are empty, so the reference texts are answered in enUS for any locale.
+                     *     The parameter is part of the contract and is returned in meta.locale for lists;
+                     *     for the card (an object without meta) it affects nothing.
+                     *     The default is API_DEFAULT_LOCALE (enUS).
                      */
                     locale?: components["parameters"]["Locale"];
                 };
@@ -670,7 +670,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description сборки персонажа и выученные таланты */
+                /** @description the character's builds and learned talents */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -704,40 +704,40 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * изученные таланты персонажа по полному имени
-         * @description Тот же ответ, что и у `/api/v1/characters/{id}/talents`: имя ищется так же,
-         *     как у карточки, — совпадением целиком с приведением регистра
-         *     (`LOWER(c.name) = LOWER(?)`), сегмент пути проверяется по правилу игрового
-         *     имени (`^[A-Za-z]{1,12}$`). Цифра, дефис, кириллица или тринадцать букв — 400,
-         *     неизвестное имя из букв — 404.
+         * the talents the character has learned, by full name
+         * @description The same response as `/api/v1/characters/{id}/talents`: the name is looked up the
+         *     same way as for the card — a whole match with case folded
+         *     (`LOWER(c.name) = LOWER(?)`), the path segment is validated by the in-game name
+         *     rule (`^[A-Za-z]{1,12}$`). A digit, a hyphen, a Cyrillic letter or thirteen letters — 400,
+         *     an unknown all-letters name — 404.
          */
         get: {
             parameters: {
                 query?: {
                     /**
-                     * @description локаль ответа; в списке персонажей и в карточке ничего не локализуется — имена
-                     *     рас, классов, бригад, навыков и веток талантов берутся из словарей Go, у них одна
-                     *     варианта. Тексты из `acore_*` локалиуются таблицами `*_locale` (для enUS — базовые
-                     *     колонки), тексты из `aowow` — собственными loc-колонками `*_loc{0,2,3,4,6,8}`
-                     *     (enUS, frFR, deDE, zhCN, esES, ruRU) с фолбэком на `loc0`; для koKR, esMX, zhTW
-                     *     колонок в `aowow` нет, они читают `loc0`. На этом сервере локализованные ячейки
-                     *     `aowow` пусты, поэтому справочные тексты отвечаются на enUS при любой локали.
-                     *     Параметр входит в контракт и возвращается в meta.locale у списков;
-                     *     у карточки (объект без meta) он не на что не влияет.
-                     *     Умолчание — API_DEFAULT_LOCALE (enUS).
+                     * @description the locale of the response; the character list and the card localize nothing — the names
+                     *     of races, classes, brackets, skills and talent branches come from the Go dictionaries, they have one
+                     *     variant. Texts from `acore_*` are localized by the `*_locale` tables (for enUS the base
+                     *     columns), texts from `aowow` by its own loc columns `*_loc{0,2,3,4,6,8}`
+                     *     (enUS, frFR, deDE, zhCN, esES, ruRU) with a fallback to `loc0`; for koKR, esMX, zhTW
+                     *     there are no columns in `aowow`, they read `loc0`. On this server the localized
+                     *     `aowow` cells are empty, so the reference texts are answered in enUS for any locale.
+                     *     The parameter is part of the contract and is returned in meta.locale for lists;
+                     *     for the card (an object without meta) it affects nothing.
+                     *     The default is API_DEFAULT_LOCALE (enUS).
                      */
                     locale?: components["parameters"]["Locale"];
                 };
                 header?: never;
                 path: {
-                    /** @description полное имя персонажа, регистр не важен */
+                    /** @description the full character name, case does not matter */
                     name: string;
                 };
                 cookie?: never;
             };
             requestBody?: never;
             responses: {
-                /** @description сборки персонажа и выученные таланты */
+                /** @description the character's builds and learned talents */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -771,28 +771,28 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * справочник слотов экипировки
-         * @description Статичный словарь: двадцать позиций области экипировки, коды 0..19 — те же
-         *     значения `character_inventory.slot`, что отдают `slot`/`slotName` ответа
-         *     `/equipment`. Имена — константы движка EQUIPMENT_SLOT_* (Head, Neck, ...,
-         *     Bag1). Остальные три слота сумок (20..22), ячейки сумок и банк позициями
-         *     экипировки не являются и в словарь не входят. Порядок по возрастанию `code`,
-         *     `?locale=` только проверяется и возвращается в `meta.locale`.
+         * the directory of equipment slots
+         * @description A static dictionary: twenty positions of the equipment area, codes 0..19 — the same
+         *     values of `character_inventory.slot` that `slot`/`slotName` of the
+         *     `/equipment` response serve. The names are the engine constants EQUIPMENT_SLOT_* (Head, Neck, ...,
+         *     Bag1). The other three bag slots (20..22), the bag cells and the bank are not equipment
+         *     positions and are not in the dictionary. The order is ascending `code`,
+         *     `?locale=` is only validated and returned in `meta.locale`.
          */
         get: {
             parameters: {
                 query?: {
                     /**
-                     * @description локаль ответа; в списке персонажей и в карточке ничего не локализуется — имена
-                     *     рас, классов, бригад, навыков и веток талантов берутся из словарей Go, у них одна
-                     *     варианта. Тексты из `acore_*` локалиуются таблицами `*_locale` (для enUS — базовые
-                     *     колонки), тексты из `aowow` — собственными loc-колонками `*_loc{0,2,3,4,6,8}`
-                     *     (enUS, frFR, deDE, zhCN, esES, ruRU) с фолбэком на `loc0`; для koKR, esMX, zhTW
-                     *     колонок в `aowow` нет, они читают `loc0`. На этом сервере локализованные ячейки
-                     *     `aowow` пусты, поэтому справочные тексты отвечаются на enUS при любой локали.
-                     *     Параметр входит в контракт и возвращается в meta.locale у списков;
-                     *     у карточки (объект без meta) он не на что не влияет.
-                     *     Умолчание — API_DEFAULT_LOCALE (enUS).
+                     * @description the locale of the response; the character list and the card localize nothing — the names
+                     *     of races, classes, brackets, skills and talent branches come from the Go dictionaries, they have one
+                     *     variant. Texts from `acore_*` are localized by the `*_locale` tables (for enUS the base
+                     *     columns), texts from `aowow` by its own loc columns `*_loc{0,2,3,4,6,8}`
+                     *     (enUS, frFR, deDE, zhCN, esES, ruRU) with a fallback to `loc0`; for koKR, esMX, zhTW
+                     *     there are no columns in `aowow`, they read `loc0`. On this server the localized
+                     *     `aowow` cells are empty, so the reference texts are answered in enUS for any locale.
+                     *     The parameter is part of the contract and is returned in meta.locale for lists;
+                     *     for the card (an object without meta) it affects nothing.
+                     *     The default is API_DEFAULT_LOCALE (enUS).
                      */
                     locale?: components["parameters"]["Locale"];
                 };
@@ -802,7 +802,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description полный список слотов экипировки */
+                /** @description the full list of equipment slots */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -833,28 +833,28 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * справочник типов инвентаря предмета
-         * @description Статичный словарь: коды 0..28 колонки `item_template.InventoryType` — те же
-         *     значения, что отдают `invType`/`invTypeName` ответа `/equipment`. Имена —
-         *     константы движка INVTYPE_* (NonEquip, Head, ..., Relic). Слот и тип инвентяря
-         *     — разные справочники: слот 14 это Back, а стоящий в нём плащ имеет тип 16
-         *     (Cloak). Коды 24 (Ammo) и 27 (Quiver) движком определены, но шаблонов предметов
-         *     с ними на этом сервере нет — словарь их включает.
+         * the directory of item inventory types
+         * @description A static dictionary: codes 0..28 of the `item_template.InventoryType` column — the same
+         *     values that `invType`/`invTypeName` of the `/equipment` response serve. The names are
+         *     the engine constants INVTYPE_* (NonEquip, Head, ..., Relic). The slot and the inventory type
+         *     are different directories: slot 14 is Back, while the cloak standing in it has type 16
+         *     (Cloak). Codes 24 (Ammo) and 27 (Quiver) are defined by the engine, but this server has no
+         *     item templates using them — the dictionary includes them.
          */
         get: {
             parameters: {
                 query?: {
                     /**
-                     * @description локаль ответа; в списке персонажей и в карточке ничего не локализуется — имена
-                     *     рас, классов, бригад, навыков и веток талантов берутся из словарей Go, у них одна
-                     *     варианта. Тексты из `acore_*` локалиуются таблицами `*_locale` (для enUS — базовые
-                     *     колонки), тексты из `aowow` — собственными loc-колонками `*_loc{0,2,3,4,6,8}`
-                     *     (enUS, frFR, deDE, zhCN, esES, ruRU) с фолбэком на `loc0`; для koKR, esMX, zhTW
-                     *     колонок в `aowow` нет, они читают `loc0`. На этом сервере локализованные ячейки
-                     *     `aowow` пусты, поэтому справочные тексты отвечаются на enUS при любой локали.
-                     *     Параметр входит в контракт и возвращается в meta.locale у списков;
-                     *     у карточки (объект без meta) он не на что не влияет.
-                     *     Умолчание — API_DEFAULT_LOCALE (enUS).
+                     * @description the locale of the response; the character list and the card localize nothing — the names
+                     *     of races, classes, brackets, skills and talent branches come from the Go dictionaries, they have one
+                     *     variant. Texts from `acore_*` are localized by the `*_locale` tables (for enUS the base
+                     *     columns), texts from `aowow` by its own loc columns `*_loc{0,2,3,4,6,8}`
+                     *     (enUS, frFR, deDE, zhCN, esES, ruRU) with a fallback to `loc0`; for koKR, esMX, zhTW
+                     *     there are no columns in `aowow`, they read `loc0`. On this server the localized
+                     *     `aowow` cells are empty, so the reference texts are answered in enUS for any locale.
+                     *     The parameter is part of the contract and is returned in meta.locale for lists;
+                     *     for the card (an object without meta) it affects nothing.
+                     *     The default is API_DEFAULT_LOCALE (enUS).
                      */
                     locale?: components["parameters"]["Locale"];
                 };
@@ -864,7 +864,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description полный список типов инвентаря */
+                /** @description the full list of inventory types */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -895,29 +895,29 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * справочник играбельных рас
-         * @description Внутренний словарь `internal/catalog`, база не опрашивается — ответа 500 у
-         *     справочников нет. Список всегда полный (пагинации нет): 10 играбельных рас,
-         *     id 1..11 без 9 — гоблины и NPC-расы 12..21 в справочник не входят, но
-         *     фильтром `?race=` они валидны и дают пустой список персонажей. Порядок —
-         *     по возрастанию `code`. Имена — ключи словаря на английском: локализованных
-         *     таблиц рас в базе нет, `?locale=` только проверяется и возвращается в
-         *     `meta.locale`. Фракция выводится из расы, как в карточке персонажа.
+         * the directory of playable races
+         * @description An internal dictionary, `internal/catalog`, the database is not queried — there is no
+         *     500 answer for the reference directories. The list is always complete (no pagination): 10 playable races,
+         *     ids 1..11 without 9 — goblins and the NPC races 12..21 are not in the directory, but they are
+         *     valid as the `?race=` filter and give an empty character list. The order is
+         *     ascending `code`. The names are English dictionary keys: the database has no localized
+         *     race tables, `?locale=` is only validated and returned in
+         *     `meta.locale`. The faction is derived from the race, as in the character card.
          */
         get: {
             parameters: {
                 query?: {
                     /**
-                     * @description локаль ответа; в списке персонажей и в карточке ничего не локализуется — имена
-                     *     рас, классов, бригад, навыков и веток талантов берутся из словарей Go, у них одна
-                     *     варианта. Тексты из `acore_*` локалиуются таблицами `*_locale` (для enUS — базовые
-                     *     колонки), тексты из `aowow` — собственными loc-колонками `*_loc{0,2,3,4,6,8}`
-                     *     (enUS, frFR, deDE, zhCN, esES, ruRU) с фолбэком на `loc0`; для koKR, esMX, zhTW
-                     *     колонок в `aowow` нет, они читают `loc0`. На этом сервере локализованные ячейки
-                     *     `aowow` пусты, поэтому справочные тексты отвечаются на enUS при любой локали.
-                     *     Параметр входит в контракт и возвращается в meta.locale у списков;
-                     *     у карточки (объект без meta) он не на что не влияет.
-                     *     Умолчание — API_DEFAULT_LOCALE (enUS).
+                     * @description the locale of the response; the character list and the card localize nothing — the names
+                     *     of races, classes, brackets, skills and talent branches come from the Go dictionaries, they have one
+                     *     variant. Texts from `acore_*` are localized by the `*_locale` tables (for enUS the base
+                     *     columns), texts from `aowow` by its own loc columns `*_loc{0,2,3,4,6,8}`
+                     *     (enUS, frFR, deDE, zhCN, esES, ruRU) with a fallback to `loc0`; for koKR, esMX, zhTW
+                     *     there are no columns in `aowow`, they read `loc0`. On this server the localized
+                     *     `aowow` cells are empty, so the reference texts are answered in enUS for any locale.
+                     *     The parameter is part of the contract and is returned in meta.locale for lists;
+                     *     for the card (an object without meta) it affects nothing.
+                     *     The default is API_DEFAULT_LOCALE (enUS).
                      */
                     locale?: components["parameters"]["Locale"];
                 };
@@ -927,7 +927,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description полный список рас */
+                /** @description the full list of races */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -958,25 +958,25 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * справочник играбельных классов
-         * @description Те же правила, что у `/api/v1/catalog/races`: статичный полный список без
-         *     пагинации, отсортированный по `code`. 10 классов, id 1..11 без 10 — код 10
-         *     в WotLK не используется, но фильтром `?class=` валиден и даёт пустой список.
+         * the directory of playable classes
+         * @description The same rules as `/api/v1/catalog/races`: a static complete list without
+         *     pagination, sorted by `code`. 10 classes, ids 1..11 without 10 — code 10
+         *     is not used in WotLK, but it is valid as `?class=` and gives an empty list.
          */
         get: {
             parameters: {
                 query?: {
                     /**
-                     * @description локаль ответа; в списке персонажей и в карточке ничего не локализуется — имена
-                     *     рас, классов, бригад, навыков и веток талантов берутся из словарей Go, у них одна
-                     *     варианта. Тексты из `acore_*` локалиуются таблицами `*_locale` (для enUS — базовые
-                     *     колонки), тексты из `aowow` — собственными loc-колонками `*_loc{0,2,3,4,6,8}`
-                     *     (enUS, frFR, deDE, zhCN, esES, ruRU) с фолбэком на `loc0`; для koKR, esMX, zhTW
-                     *     колонок в `aowow` нет, они читают `loc0`. На этом сервере локализованные ячейки
-                     *     `aowow` пусты, поэтому справочные тексты отвечаются на enUS при любой локали.
-                     *     Параметр входит в контракт и возвращается в meta.locale у списков;
-                     *     у карточки (объект без meta) он не на что не влияет.
-                     *     Умолчание — API_DEFAULT_LOCALE (enUS).
+                     * @description the locale of the response; the character list and the card localize nothing — the names
+                     *     of races, classes, brackets, skills and talent branches come from the Go dictionaries, they have one
+                     *     variant. Texts from `acore_*` are localized by the `*_locale` tables (for enUS the base
+                     *     columns), texts from `aowow` by its own loc columns `*_loc{0,2,3,4,6,8}`
+                     *     (enUS, frFR, deDE, zhCN, esES, ruRU) with a fallback to `loc0`; for koKR, esMX, zhTW
+                     *     there are no columns in `aowow`, they read `loc0`. On this server the localized
+                     *     `aowow` cells are empty, so the reference texts are answered in enUS for any locale.
+                     *     The parameter is part of the contract and is returned in meta.locale for lists;
+                     *     for the card (an object without meta) it affects nothing.
+                     *     The default is API_DEFAULT_LOCALE (enUS).
                      */
                     locale?: components["parameters"]["Locale"];
                 };
@@ -986,7 +986,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description полный список классов */
+                /** @description the full list of classes */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -1017,24 +1017,24 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * справочник значений пола
-         * @description Два значения колонки `characters.gender` (0 `Male`, 1 `Female`) — те же
-         *     коды, что принимает фильтр `?gender=` списка персонажей.
+         * the directory of gender values
+         * @description Two values of the `characters.gender` column (0 `Male`, 1 `Female`) — the same
+         *     codes the `?gender=` filter of the character list accepts.
          */
         get: {
             parameters: {
                 query?: {
                     /**
-                     * @description локаль ответа; в списке персонажей и в карточке ничего не локализуется — имена
-                     *     рас, классов, бригад, навыков и веток талантов берутся из словарей Go, у них одна
-                     *     варианта. Тексты из `acore_*` локалиуются таблицами `*_locale` (для enUS — базовые
-                     *     колонки), тексты из `aowow` — собственными loc-колонками `*_loc{0,2,3,4,6,8}`
-                     *     (enUS, frFR, deDE, zhCN, esES, ruRU) с фолбэком на `loc0`; для koKR, esMX, zhTW
-                     *     колонок в `aowow` нет, они читают `loc0`. На этом сервере локализованные ячейки
-                     *     `aowow` пусты, поэтому справочные тексты отвечаются на enUS при любой локали.
-                     *     Параметр входит в контракт и возвращается в meta.locale у списков;
-                     *     у карточки (объект без meta) он не на что не влияет.
-                     *     Умолчание — API_DEFAULT_LOCALE (enUS).
+                     * @description the locale of the response; the character list and the card localize nothing — the names
+                     *     of races, classes, brackets, skills and talent branches come from the Go dictionaries, they have one
+                     *     variant. Texts from `acore_*` are localized by the `*_locale` tables (for enUS the base
+                     *     columns), texts from `aowow` by its own loc columns `*_loc{0,2,3,4,6,8}`
+                     *     (enUS, frFR, deDE, zhCN, esES, ruRU) with a fallback to `loc0`; for koKR, esMX, zhTW
+                     *     there are no columns in `aowow`, they read `loc0`. On this server the localized
+                     *     `aowow` cells are empty, so the reference texts are answered in enUS for any locale.
+                     *     The parameter is part of the contract and is returned in meta.locale for lists;
+                     *     for the card (an object without meta) it affects nothing.
+                     *     The default is API_DEFAULT_LOCALE (enUS).
                      */
                     locale?: components["parameters"]["Locale"];
                 };
@@ -1044,7 +1044,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description полный список значений пола */
+                /** @description the full list of gender values */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -1075,33 +1075,33 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * справочник гильдий (автодополнение фронта)
-         * @description В отличие от статичных словарей этот справочник читает таблицу
-         *     `acore_characters.guild` на каждый запрос, поэтому у него бывает и 500.
-         *     Полный список гильдий парами `{id, name}` — без фильтров и без пагинации:
-         *     это источник автодополнения для фильтров списка персонажей
-         *     `?guildName=`/`?guildId=`, а не карточка гильдии (численность, фракция,
-         *     герб и дата основания — дело будущего endpoint-а `/guilds/{id}`, полей
-         *     карточки здесь нет намеренно). Порядок — `guild.name`
-         *     (utf8mb4_unicode_ci: регистр и ударения не важны), вторичный ключ —
-         *     `guildid` (на имя нет UNIQUE-индекса, два гильдии могут называться
-         *     одинаково). Имена гильдий нигде не локализуемы, `?locale=` проверяется и
-         *     возвращается в `meta.locale`.
+         * the directory of guilds (front-end autocompletion)
+         * @description Unlike the static dictionaries, this directory reads the
+         *     `acore_characters.guild` table on every request, so it can also return 500.
+         *     The complete list of guilds as `{id, name}` pairs — without filters and without pagination:
+         *     this is the autocompletion source for the character list filters
+         *     `?guildName=`/`?guildId=`, not a guild card (the member count, faction,
+         *     emblem and founding date are the future `/guilds/{id}` endpoint's business, the card
+         *     fields are deliberately absent here). The order is `guild.name`
+         *     (utf8mb4_unicode_ci: case and accents do not matter), the secondary key is
+         *     `guildid` (there is no UNIQUE index on the name, two guilds can be named
+         *     alike). Guild names are localizable nowhere, `?locale=` is validated and
+         *     returned in `meta.locale`.
          */
         get: {
             parameters: {
                 query?: {
                     /**
-                     * @description локаль ответа; в списке персонажей и в карточке ничего не локализуется — имена
-                     *     рас, классов, бригад, навыков и веток талантов берутся из словарей Go, у них одна
-                     *     варианта. Тексты из `acore_*` локалиуются таблицами `*_locale` (для enUS — базовые
-                     *     колонки), тексты из `aowow` — собственными loc-колонками `*_loc{0,2,3,4,6,8}`
-                     *     (enUS, frFR, deDE, zhCN, esES, ruRU) с фолбэком на `loc0`; для koKR, esMX, zhTW
-                     *     колонок в `aowow` нет, они читают `loc0`. На этом сервере локализованные ячейки
-                     *     `aowow` пусты, поэтому справочные тексты отвечаются на enUS при любой локали.
-                     *     Параметр входит в контракт и возвращается в meta.locale у списков;
-                     *     у карточки (объект без meta) он не на что не влияет.
-                     *     Умолчание — API_DEFAULT_LOCALE (enUS).
+                     * @description the locale of the response; the character list and the card localize nothing — the names
+                     *     of races, classes, brackets, skills and talent branches come from the Go dictionaries, they have one
+                     *     variant. Texts from `acore_*` are localized by the `*_locale` tables (for enUS the base
+                     *     columns), texts from `aowow` by its own loc columns `*_loc{0,2,3,4,6,8}`
+                     *     (enUS, frFR, deDE, zhCN, esES, ruRU) with a fallback to `loc0`; for koKR, esMX, zhTW
+                     *     there are no columns in `aowow`, they read `loc0`. On this server the localized
+                     *     `aowow` cells are empty, so the reference texts are answered in enUS for any locale.
+                     *     The parameter is part of the contract and is returned in meta.locale for lists;
+                     *     for the card (an object without meta) it affects nothing.
+                     *     The default is API_DEFAULT_LOCALE (enUS).
                      */
                     locale?: components["parameters"]["Locale"];
                 };
@@ -1111,7 +1111,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description полный список гильдий */
+                /** @description the full list of guilds */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -1143,60 +1143,60 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * полные деревья талантов (калькулятор фронта)
-         * @description Справочник из `aowow` (`dbc_talent` — 892 узла, `dbc_talenttab` — 33 дерева,
-         *     тексты и иконки ранков — `dbc_spell`/`dbc_spellicon`): полное дерево каждого
-         *     класса с позициями узлов, prerequisites и текстами ранков — источник, из
-         *     которого фронт рисует калькулятор талантов. Как и справочник гильдий, читает
-         *     базу на каждый запрос, поэтому у него бывает и 500.
-         *     Без фильтра — все 30 классовых деревьев (33 минус три дерева питомцев
-         *     охотника с `classMask = 0`, их строки в `character_talent` не встречаются);
-         *     `?class=` — три дерева класса. Диапазон фильтра тот же, что у списка
-         *     персонажей: вне 1..11 — 400, id из диапазона без деревьев (класс 10, в WotLK
-         *     не используется) — пустой список. Порядок деревьев — `class`, затем `tabNumber`
-         *     (не по `treeId`: у паладина tab 0 — Holy 382, tab 2 — Retribution 381), узлы —
-         *     по позиции сетки `(row, col)`. Пагинации нет, список всегда полный
-         *     (без фильтра ~830 узлов и ~2 700 заклинаний в `spellData`, ~1 МБ); `meta` —
-         *     `{total, locale}`, как у остальных справочников.
-         *     `id` узла — `aowow_talents.id`, тот же ключ, что `talentId` эндпоинта
-         *     `/characters/{id}/talents`, ответы соединяются по нему. `requires` —
-         *     prerequisite-узлы и нужное число их рангов (в данных `reqRank = 0` у
-         *     одноранговых талантов, в ответе это `rank: 1`); у двух узлов ссылка ведёт на
-         *     отсутствующий талант (1756→1409, 1993→1994) — цель может не быть узлом
-         *     справочника, три пары prerequisites на талант DBC не сохранил (Known data
-         *     gaps). `ranks` — ровно `maxRank` записей (1/2/3/5, четвёрок в WotLK нет),
-         *     `description` — шаблон тултипа с кодами подстановки (`$s1%`), числа не
-         *     подставляются; многострочные описания приходят с переносами строк.
-         *     Рядом с узлами дерево отдаёт `spellData` — сырые колонки Spell.dbc, из которых
-         *     фронт раскрывает эти коды: ключи — все ранк-заклинания дерева плюс все id,
-         *     на которые описания дерева ссылаются токеном `$NNNN` (замыкание в один шаг);
-         *     значения — эффекты, длительность и proc-шансы без применяемых смещений,
-         *     числа ранга k читаются из `spellData[ranks[k-1].spellId]`, правила раскрытия —
-         *     в описании схемы `SpellData` (`discovery/endpoint/api/v1/talents/05-spelldata.sql`).
-         *     Иконки — имена файлов без расширения; `image` — основа файлов art-оформления
-         *     дерева (`paladin_1`), фронт строит из неё
-         *     `/images/wow/talents/{backgrounds,icons}/<image>.jpg` и
+         * the full talent trees (the front-end calculator)
+         * @description A directory built from `aowow` (`dbc_talent` — 892 nodes, `dbc_talenttab` — 33 trees,
+         *     the rank texts and icons — `dbc_spell`/`dbc_spellicon`): the full tree of every
+         *     class with node positions, prerequisites and rank texts — the source from
+         *     which the front end draws the talent calculator. Like the guild directory, it reads the
+         *     database on every request, so it can also return 500.
+         *     Without a filter — all 30 class trees (33 minus the three hunter pet trees
+         *     with `classMask = 0`, their rows never appear in `character_talent`);
+         *     `?class=` — the three trees of a class. The filter range is the same as the character
+         *     list's: outside 1..11 — 400, an id inside the range without trees (class 10, in WotLK
+         *     not used) — an empty list. The trees are ordered by `class`, then `tabNumber`
+         *     (not by `treeId`: for the paladin tab 0 is Holy 382, tab 2 is Retribution 381), the nodes go
+         *     by grid position `(row, col)`. There is no pagination, the list is always complete
+         *     (without a filter ~830 nodes and ~2,700 spells in `spellData`, ~1 MB); `meta` is
+         *     `{total, locale}`, as in the other directories.
+         *     A node's `id` is `aowow_talents.id`, the same key as `talentId` of the
+         *     `/characters/{id}/talents` endpoint, the responses are joined on it. `requires` is the
+         *     prerequisite nodes and the number of their ranks needed (in the data `reqRank = 0` for
+         *     one-rank talents, in the response that is `rank: 1`); on two nodes the link leads to a
+         *     missing talent (1756→1409, 1993→1994) — the target may not be a node of the
+         *     directory, and DBC did not keep three prerequisite pairs per talent (Known data
+         *     gaps). `ranks` is exactly `maxRank` entries (1/2/3/5, there are no fours in WotLK),
+         *     `description` is a tooltip template with substitution codes (`$s1%`), numbers are not
+         *     substituted; multi-line descriptions come with line breaks.
+         *     Next to the nodes the tree serves `spellData` — the raw Spell.dbc columns from which
+         *     the front end expands these codes: the keys are all the tree's rank spells plus every id
+         *     the tree's descriptions reference with a `$NNNN` token (closure in one step);
+         *     the values are effects, duration and proc chances with no offsets applied,
+         *     the numbers of rank k are read from `spellData[ranks[k-1].spellId]`, the expansion rules are
+         *     in the `SpellData` schema description (`discovery/endpoint/api/v1/talents/05-spelldata.sql`).
+         *     Icons are file names without an extension; `image` is the base of the tree's art files
+         *     (`paladin_1`), the front end builds from it
+         *     `/images/wow/talents/{backgrounds,icons}/<image>.jpg` and
          *     `/images/wow/talents/trees/<image>.gif` (`discovery/endpoint/api/v1/talents/03-tree-art.sql`).
-         *     Тексты выбираются из loc-колонок `aowow` по локали (`name_loc*`/`description_loc*`,
-         *     фолбэк на `loc0`), но на этом сервере локализованные ячейки пусты, поэтому ответ
-         *     одинаков для любой локали (`discovery/endpoint/api/v1/locales/01-aowow-locale-coverage.sql`).
+         *     Texts are picked from the loc columns of `aowow` by locale (`name_loc*`/`description_loc*`,
+         *     fallback to `loc0`), but on this server the localized cells are empty, so the answer
+         *     is the same for any locale (`discovery/endpoint/api/v1/locales/01-aowow-locale-coverage.sql`).
          */
         get: {
             parameters: {
                 query?: {
-                    /** @description игровой id класса (characters.class), без параметра — все классы */
+                    /** @description the in-game class id (characters.class), without the parameter — all classes */
                     class?: number;
                     /**
-                     * @description локаль ответа; в списке персонажей и в карточке ничего не локализуется — имена
-                     *     рас, классов, бригад, навыков и веток талантов берутся из словарей Go, у них одна
-                     *     варианта. Тексты из `acore_*` локалиуются таблицами `*_locale` (для enUS — базовые
-                     *     колонки), тексты из `aowow` — собственными loc-колонками `*_loc{0,2,3,4,6,8}`
-                     *     (enUS, frFR, deDE, zhCN, esES, ruRU) с фолбэком на `loc0`; для koKR, esMX, zhTW
-                     *     колонок в `aowow` нет, они читают `loc0`. На этом сервере локализованные ячейки
-                     *     `aowow` пусты, поэтому справочные тексты отвечаются на enUS при любой локали.
-                     *     Параметр входит в контракт и возвращается в meta.locale у списков;
-                     *     у карточки (объект без meta) он не на что не влияет.
-                     *     Умолчание — API_DEFAULT_LOCALE (enUS).
+                     * @description the locale of the response; the character list and the card localize nothing — the names
+                     *     of races, classes, brackets, skills and talent branches come from the Go dictionaries, they have one
+                     *     variant. Texts from `acore_*` are localized by the `*_locale` tables (for enUS the base
+                     *     columns), texts from `aowow` by its own loc columns `*_loc{0,2,3,4,6,8}`
+                     *     (enUS, frFR, deDE, zhCN, esES, ruRU) with a fallback to `loc0`; for koKR, esMX, zhTW
+                     *     there are no columns in `aowow`, they read `loc0`. On this server the localized
+                     *     `aowow` cells are empty, so the reference texts are answered in enUS for any locale.
+                     *     The parameter is part of the contract and is returned in meta.locale for lists;
+                     *     for the card (an object without meta) it affects nothing.
+                     *     The default is API_DEFAULT_LOCALE (enUS).
                      */
                     locale?: components["parameters"]["Locale"];
                 };
@@ -1206,7 +1206,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description полный список деревьев с узлами */
+                /** @description the full list of trees with their nodes */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -1243,32 +1243,32 @@ export interface components {
             gender: number;
             /** @enum {string} */
             genderName: "Male" | "Female";
-            /** @description код расы из characters.race */
+            /** @description the race code from characters.race */
             race: number;
-            /** @description ключ словаря (Human, Orc, ...); отсутствует, если код не знаком словарю */
+            /** @description the dictionary key (Human, Orc, ...); absent when the code is unknown to the dictionary */
             raceName: string;
             /** @enum {string} */
             faction: "Alliance" | "Horde";
             class: number;
-            /** @description ключ словаря (Warrior, DeathKnight, ...) */
+            /** @description the dictionary key (Warrior, DeathKnight, ...) */
             className: string;
             isBot: boolean;
-            /** @description отсутствует у персонажа без гильдии */
+            /** @description absent for a character without a guild */
             guild?: {
                 id: number;
                 name: string;
             };
         };
         /**
-         * @description Карточка персонажа: сверка списка (`CharacterCard`) плюс внешность, время,
-         *     экономика, счётчики PvP, ачивки, арена, навыки и таланты. Длительности — секунды
-         *     как их хранит сервер, деньги — медь. Числа внешности (`skin`, `face`, `hairStyle`,
-         *     `hairColor`, `facialStyle`) — сырые коды отображения, имён в базе нет.
+         * @description The character card: the list row (`CharacterCard`) plus appearance, time,
+         *     economy, PvP counters, achievements, arena, skills and talents. Durations are seconds
+         *     as the server stores them, money is copper. The appearance numbers (`skin`, `face`, `hairStyle`,
+         *     `hairColor`, `facialStyle`) are raw display codes, the database has no names for them.
          */
         CharacterDetail: {
             /** @description characters.guid */
             id: number;
-            /** @description characters.name, в написании сервера */
+            /** @description characters.name, in the server's spelling */
             name: string;
             level: number;
             /** @description 0 male, 1 female */
@@ -1276,10 +1276,10 @@ export interface components {
             /** @enum {string} */
             genderName: "Male" | "Female";
             race: number;
-            /** @description ключ словаря (Human, BloodElf, ...); отсутствует, если код не знаком */
+            /** @description the dictionary key (Human, BloodElf, ...); absent when the code is unknown */
             raceName: string;
             /**
-             * @description выводится из расы, колонки фракции в базе нет
+             * @description derived from the race, the database has no faction column
              * @enum {string}
              */
             faction: "Alliance" | "Horde";
@@ -1292,69 +1292,69 @@ export interface components {
             facialStyle: number;
             /**
              * Format: date-time
-             * @description characters.creation_date; читается как UNIX_TIMESTAMP и отдаётся RFC3339 в UTC —
-             *     TIMESTAMP-колонка зависит от часовой сессии, а DSN сервиса её не задаёт
+             * @description characters.creation_date; read as UNIX_TIMESTAMP and served as RFC3339 in UTC —
+             *     a TIMESTAMP column depends on the session time zone, and the service DSN does not set one
              */
             creationDate: string;
-            /** @description characters.online, на момент запроса */
+            /** @description characters.online, at the moment of the request */
             online: boolean;
             /**
              * Format: date-time
-             * @description characters.logout_time (unix); 0 означает «нет записи о выходе» и отдаётся как
-             *     null — единственное поле карточки, которое пишется null, а не опускается
+             * @description characters.logout_time (unix); 0 means "no logout record" and is served as
+             *     null — the only card field that is written as null rather than omitted
              */
             lastSeenAt: string | null;
             /** @description characters.totaltime */
             timePlayedSeconds: number;
-            /** @description characters.leveltime, время на текущем уровне */
+            /** @description characters.leveltime, the time spent on the current level */
             levelTimeSeconds: number;
-            /** @description characters.money, медь */
+            /** @description characters.money, copper */
             moneyCopper: number;
             pvp: components["schemas"]["PvPCounters"];
-            /** @description отсутствует, если у персонажа нет ни одной строки character_achievement */
+            /** @description absent when the character has not a single character_achievement row */
             achievements?: components["schemas"]["AchievementsSummary"];
-            /** @description отсутствует у персонажа без гильдии */
+            /** @description absent for a character without a guild */
             guild?: components["schemas"]["GuildDetail"];
-            /** @description отсутствует, если нет ни команд, ни рейтингов */
+            /** @description absent when there are neither teams nor ratings */
             arena?: components["schemas"]["ArenaCard"];
             /**
-             * @description все строки character_skills, сгруппированы по категории справочника (по коду
-             *     категории), внутри категории — по id навыка; у словаря нет порядка «важнее»,
-             *     потому что его нет и в базе
+             * @description all character_skills rows, grouped by the directory category (by category code), inside a
+             *     category by skill id; the dictionary has no "more important" order,
+             *     because the database has none either
              */
             skills: components["schemas"]["CharacterSkill"][];
-            /** @description отсутствует, если у персонажа нет ни одной строки character_talent */
+            /** @description absent when the character has not a single character_talent row */
             talents?: components["schemas"]["TalentsSummary"];
             /**
-             * @description characters.talentGroupsCount > 1 — открыта ли у персонажа вторая сборка вообще.
-             *     Поле есть у каждого персонажа, false — тоже ответ. Оно не зависит от блока
-             *     `talents`: колонки characters есть и у того, кто не изучил ни одного таланта
+             * @description characters.talentGroupsCount > 1 — whether the character has a second build at all.
+             *     The field is present for every character, false is an answer too. It does not depend on the
+             *     `talents` block: the characters columns exist even for one who learned no talents
              */
             hasSecondBuild: boolean;
             /**
-             * @description сборка, в которой персонаж стоит сейчас, в той же нумерации, что
-             *     `talents.specs[].spec` (бит маски: 1 — первая сборка, 2 — вторая); это
-             *     characters.activeTalentGroup + 1. Отсутствует, если вторая сборка не открыта:
-             *     при одной сборке ответ одинаков у всех персонажей сервера и ничего не говорит
-             *     о персонаже. Открытая вторая сборка может не содержать очков — тогда `specs`
-             *     короче, чем позволяет это поле
+             * @description the build the character currently stands in, in the same numbering as
+             *     `talents.specs[].spec` (the mask bit: 1 — the first build, 2 — the second); this is
+             *     characters.activeTalentGroup + 1. Absent when the second build is not unlocked:
+             *     with a single build the answer is the same for every character on the server and says nothing
+             *     about the character. An unlocked second build may hold no points — then `specs`
+             *     is shorter than this field allows
              * @enum {integer}
              */
             activeSpec?: 1 | 2;
-            /** @description аккаунт `LIKE 'rndbot%'`; имя персонажа на роль бота не влияет */
+            /** @description the account `LIKE 'rndbot%'`; the character name does not make a bot */
             isBot: boolean;
             /**
-             * @description playerbots_account_type.account_type; отсутствует, если у аккаунта нет такой
-             *     строки (обычные игроки — тоже)
+             * @description playerbots_account_type.account_type; absent when the account has no such
+             *     row (ordinary players as well)
              */
             botType?: number;
             /** @enum {string} */
             botTypeName?: "Unassigned" | "RNDbot" | "AddClass";
         };
         /**
-         * @description счётчики characters; блок есть у каждого персонажа, нули — тоже счётчики.
-         *     Служебные колонки движка в той же таблице (arenaPoints, chosenTitle, knownTitles,
-         *     yesterdayHonorPoints, yesterdayKills) в ответ не читаются
+         * @description the characters counters; the block is present for every character, zeroes are counters too.
+         *     The engine's service columns in the same table (arenaPoints, chosenTitle, knownTitles,
+         *     yesterdayHonorPoints, yesterdayKills) are not read into the response
          */
         PvPCounters: {
             /** @description totalHonorPoints */
@@ -1367,81 +1367,81 @@ export interface components {
             killsToday: number;
         };
         /**
-         * @description только сводка: число строк character_achievement и их вес. Очковый справочник —
-         *     aowow.aowow_achievement (в acore_world нет пригодного каталога ачивок); ачивку,
-         *     которой в справочнике нет, считают без очков
+         * @description only a summary: the number of character_achievement rows and their weight. The points directory is
+         *     aowow.aowow_achievement (acore_world has no usable achievement catalog); an achievement
+         *     that is not in the directory is counted without points
          */
         AchievementsSummary: {
             count: number;
             points: number;
         };
-        /** @description блок гильдии карточки — тот же, что у списка, плюс ранг и его ярлык */
+        /** @description the card's guild block — the same as in the list, plus the rank and its label */
         GuildDetail: {
             id: number;
             name: string;
             /** @description guild_member.rank (rid) */
             rank: number;
             /**
-             * @description guild_rank.rname этого ранга; отсутствует только если участник ссылается на
-             *     несуществующую строку ранга
+             * @description guild_rank.rname of this rank; absent only when a member refers to a
+             *     rank row that does not exist
              */
             rankName?: string;
             /** @description guild.leaderguid = characters.guid */
             isLeader: boolean;
         };
         /**
-         * @description обе половины арены; каждая отсутствует сама по себе — рейтинг без команды (распущенная
-         *     команда) и команда без рейтинга (новый состав) в базе есть
+         * @description both halves of the arena; each one is absent on its own — a rating without a team (a disbanded
+         *     team) and a team without a rating (a new roster) do exist in the database
          */
         ArenaCard: {
-            /** @description участники arena_team_member, по типу команды и её id */
+            /** @description the arena_team_member members, by team type and its id */
             teams?: components["schemas"]["ArenaTeamCard"][];
-            /** @description строки character_arena_stats по слотам 0, 1, 2 */
+            /** @description the character_arena_stats rows for slots 0, 1, 2 */
             brackets?: components["schemas"]["BracketRating"][];
         };
         ArenaTeamCard: {
             /** @description arena_team.arenaTeamId */
             id: number;
             name: string;
-            /** @description код арены arena_team.type */
+            /** @description the arena code arena_team.type */
             type: number;
             /**
-             * @description ключ словаря для type; отсутствует при незнакомом коде
+             * @description the dictionary key for type; absent for an unknown code
              * @enum {string}
              */
             bracket?: "2v2" | "3v3" | "5v5";
-            /** @description рейтинг команды */
+            /** @description the team's rating */
             rating: number;
-            /** @description arena_team.captainGuid = персонаж */
+            /** @description arena_team.captainGuid = the character */
             isCaptain: boolean;
         };
         /**
-         * @description личный рейтинг персонажа в слоте character_arena_stats. Соответствие слота бригаде
-         *     — справочник, а не арифметика: type 2/3/5 ↔ slot 0/1/2 (08-dictionaries.sql, 1)
+         * @description the character's personal rating in a character_arena_stats slot. The slot-to-bracket mapping
+         *     is a directory, not arithmetic: type 2/3/5 ↔ slot 0/1/2 (08-dictionaries.sql, 1)
          */
         BracketRating: {
-            /** @description код character_arena_stats.slot */
+            /** @description the character_arena_stats.slot code */
             slot: number;
             /**
-             * @description ключ словаря для slot; отсутствует при незнакомом коде
+             * @description the dictionary key for slot; absent for an unknown code
              * @enum {string}
              */
             bracket?: "2v2" | "3v3" | "5v5";
             /** @description matchMakerRating */
             mmr: number;
-            /** @description maxMMR за сезон */
+            /** @description maxMMR for the season */
             maxMmr: number;
         };
         /**
-         * @description строка character_skills, имя и категория — из словаря aowow_skillline
-         *     (dbc_skillline расходится с ним по двум категориям, см. 08-dictionaries.sql, 3)
+         * @description a character_skills row, the name and the category come from the aowow_skillline dictionary
+         *     (dbc_skillline disagrees with it on two categories, see 08-dictionaries.sql, 3)
          */
         CharacterSkill: {
             /** @description character_skills.skill */
             skill: number;
-            /** @description имя строки справочника; отсутствует при неизвестном id */
+            /** @description the name of the directory row; absent for an unknown id */
             skillName?: string;
-            /** @description код категории справочника */
+            /** @description the category code of the directory */
             category?: number;
             /** @enum {string} */
             categoryName?: "Weapons" | "Class" | "Armor" | "Secondary" | "Languages" | "Professions" | "Generic";
@@ -1449,425 +1449,425 @@ export interface components {
             max: number;
         };
         /**
-         * @description сборки персонажа и очки, которые каждая потратила в своих ветках; детальное
-         *     содержание веток — `/characters/{id}/talents` и `/catalog/talent-trees`.
-         *     Очки берутся из `aowow_talents.rank` строк
-         *     character_talent и делятся по битам `specMask`, поэтому персонаж с двумя сборками
-         *     показывает обе; непотраченные очки не отдаются — на этой базе у всех одна сборка,
-         *     и делить остаток между двумя не по чему
+         * @description the character's builds and the points each of them spent in its branches; the detailed
+         *     branch contents are `/characters/{id}/talents` and `/catalog/talent-trees`.
+         *     The points come from `aowow_talents.rank` of the
+         *     character_talent rows and are split by `specMask` bits, so a character with two builds
+         *     shows both; unspent points are not served — on this database everyone has one build,
+         *     and there is nothing to split the remainder between two by
          */
         TalentsSummary: {
             specs: components["schemas"]["TalentSpec"][];
         };
         /**
-         * @description одна сборка (talent group). spec — бит поля character_talent.specMask: 1 у первой,
-         *     2 у второй. Имен сборок в базе нет, а character_action нумерует их от 0, поэтому
-         *     бит и есть единственный устойчивый идентификатор. Ветка, в которой сборка не
-         *     потратила ни очка, из списка убрана; сборка без деревьев убрана целиком
+         * @description one build (talent group). spec is a bit of the character_talent.specMask field: 1 for the first,
+         *     2 for the second. The database has no build names, and character_action numbers them from 0, so
+         *     the bit is the only stable identifier. A branch where the build spent
+         *     not a single point is dropped from the list; a build with no trees is dropped entirely
          */
         TalentSpec: {
             /**
-             * @description бит specMask — 1 первая сборка, 2 вторая
+             * @description the specMask bit — 1 the first build, 2 the second
              * @enum {integer}
              */
             spec: 1 | 2;
-            /** @description сумма aowow_talents.rank строк этой сборки, то есть потраченные очки */
+            /** @description the sum of aowow_talents.rank over this build's rows, that is, the points spent */
             points: number;
             trees?: components["schemas"]["TalentTree"][];
         };
         TalentTree: {
             /**
-             * @description номер ветки внутри класса, от 0 (aowow_talents.tab); имя ветки даёт словарь
-             *     пары (class, tab)
+             * @description the branch number inside the class, from 0 (aowow_talents.tab); the branch name comes from the
+             *     dictionary of the (class, tab) pair
              */
             tab: number;
-            /** @description имя ветки (Arms, Protection, ...); отсутствует при незнакомой паре */
+            /** @description the branch name (Arms, Protection, ...); absent for an unknown pair */
             treeName?: string;
-            /** @description очки, которые эта сборка потратила в этой ветке */
+            /** @description the points this build spent in this branch */
             points: number;
         };
         ListMeta: {
             page: number;
             perPage: number;
-            /** @description всего строк в выборке, не только на странице */
+            /** @description all rows in the selection, not only the ones on the page */
             total: number;
             locale: string;
             sort: string;
             /** @enum {string} */
             order: "asc" | "desc";
         };
-        /** @description снаряжение одного персонажа; пагинации нет, список всегда полный */
+        /** @description the equipment of one character; there is no pagination, the list is always complete */
         EquipmentPayload: {
             /** @description characters.guid */
             characterId: number;
-            /** @description как персонаж записан на сервере, регистр сервера */
+            /** @description how the character is written on the server, the server's case */
             characterName: string;
-            /** @description надетые предметы в порядке slot; пустой список, если носить нечего */
+            /** @description the items being worn, in slot order; an empty list when there is nothing to wear */
             items: components["schemas"]["EquipmentItem"][];
         };
-        /** @description meta снаряжения; пагинации и сортировки нет — порядок по slot */
+        /** @description the equipment meta; no pagination and no sorting — the order is by slot */
         EquipmentMeta: {
-            /** @description echo локали запроса; влияет только на имя предмета */
+            /** @description echo of the request locale; it affects only the item name */
             locale: string;
         };
         EquipmentItem: {
-            /** @description character_inventory.slot, область экипировки 0..19 */
+            /** @description character_inventory.slot, the equipment area 0..19 */
             slot: number;
-            /** @description ключ словаря слотов (Head, Neck, ..., Bag1); отсутствует, если код не знаком */
+            /** @description the slot dictionary key (Head, Neck, ..., Bag1); absent when the code is unknown */
             slotName?: string;
-            /** @description item_instance.guid — экземпляр предмета у этого персонажа */
+            /** @description item_instance.guid — the item instance owned by this character */
             itemGuid: number;
-            /** @description item_template.entry — шаблон предмета */
+            /** @description item_template.entry — the item template */
             itemEntry: number;
-            /** @description имя предмета; локализуется параметром `?locale=` */
+            /** @description the item name; localized by the `?locale=` parameter */
             name: string;
             /**
-             * @description имя файла иконки в нижнем регистре без расширения (inventoryIcon1 справочника
-             *     `aowow.dbc_itemdisplayinfo`); путь к файлу строит фронт:
+             * @description the icon file name, lower case and without an extension (inventoryIcon1 of the
+             *     `aowow.dbc_itemdisplayinfo` directory); the front end builds the file path:
              *     `/images/wow/icons/{tiny,small,medium,large}/<icon>.jpg`
              */
             icon?: string;
             /** @description item_template.Quality */
             quality: number;
-            /** @description ключ словаря (Junk, Common, ..., Heirloom) */
+            /** @description the dictionary key (Junk, Common, ..., Heirloom) */
             qualityName?: string;
             /** @description item_template.InventoryType */
             invType: number;
-            /** @description ключ словаря INVTYPE_* (Head, Cloak, TwoHandedWeapon, ...) */
+            /** @description the INVTYPE_* dictionary key (Head, Cloak, TwoHandedWeapon, ...) */
             invTypeName?: string;
             /** @description item_template.class */
             itemClass: number;
-            /** @description ключ словаря ITEM_CLASS_* (Weapon, Armor, Container, ...) */
+            /** @description the ITEM_CLASS_* dictionary key (Weapon, Armor, Container, ...) */
             itemClassName?: string;
-            /** @description item_template.subclass, осмыслен только вместе с itemClass */
+            /** @description item_template.subclass, meaningful only together with itemClass */
             itemSubclass: number;
-            /** @description ключ словаря подкласса (Dagger, PlateArmor, SoulBag, ...) */
+            /** @description the subclass dictionary key (Dagger, PlateArmor, SoulBag, ...) */
             itemSubclassName?: string;
             itemLevel: number;
-            /** @description RequiredLevel, 0 — без требования уровня */
+            /** @description RequiredLevel, 0 — no level requirement */
             requiredLevel: number;
-            /** @description прочность экземпляра (item_instance.durability); пара с durabilityMax, отсутствует у предметов, которые не могут носитьиться */
+            /** @description the instance's durability (item_instance.durability); a pair with durabilityMax, absent for items that cannot wear out */
             durabilityCurrent?: number;
-            /** @description MaxDurability шаблона */
+            /** @description the template's MaxDurability */
             durabilityMax?: number;
-            /** @description 0 у предметов без брони */
+            /** @description 0 for items without armor */
             armor: number;
-            /** @description блок щита; на этом сервере ненулевой только у щитов */
+            /** @description the shield block; on this server it is non-zero only for shields */
             block: number;
-            /** @description число ячеек, только у сумок (item_template.ContainerSlots > 0) */
+            /** @description the number of cells, only for bags (item_template.ContainerSlots > 0) */
             containerSlots?: number;
-            /** @description скорость оружия в миллисекундах; отдаётся вместе с damages, у остального оружия-не-предметов это заполняющее значение шаблона */
+            /** @description the weapon speed in milliseconds; served together with damages, for the other non-item weapons this is the template's filler value */
             delay?: number;
-            /** @description группы урона оружия, не больше двух */
+            /** @description the weapon's damage groups, no more than two */
             damages?: components["schemas"]["EquipmentDamage"][];
-            /** @description заполненные пары (stat_type, stat_value) шаблона */
+            /** @description the filled (stat_type, stat_value) pairs of the template */
             stats?: components["schemas"]["EquipmentStat"][];
-            /** @description сокеты предмета; что в них вставлено — вне ответа (Known data gaps) */
+            /** @description the item's sockets; what is inserted in them is outside the response (Known data gaps) */
             sockets?: components["schemas"]["EquipmentSocket"][];
-            /** @description текст бонуса за экипированные сокеты; id той же справочной таблицы, что и enchant */
+            /** @description the text of the bonus for equipped sockets; the id from the same reference table, as enchant */
             socketBonus?: components["schemas"]["EquipmentRef"];
-            /** @description зачарование, наложенное на экземпляр (первая группа item_instance.enchantments) */
+            /** @description the enchantment applied to the instance (the first group of item_instance.enchantments) */
             enchant?: components["schemas"]["EquipmentRef"];
-            /** @description случайный суффикс экземпляра (randomPropertyId); независим от enchant */
+            /** @description the instance's random suffix (randomPropertyId); independent of enchant */
             randomProperty?: components["schemas"]["EquipmentRef"];
-            /** @description сет шаблона предмета (item_template.itemset) */
+            /** @description the item template's set (item_template.itemset) */
             set?: components["schemas"]["EquipmentRef"];
         };
         EquipmentDamage: {
             min: number;
             max: number;
-            /** @description школа урона (SPELL_SCHOOL_*) */
+            /** @description the damage school (SPELL_SCHOOL_*) */
             type: number;
-            /** @description ключ словаря (Physical, Fire, ...); незнакомый код остаётся без имени */
+            /** @description the dictionary key (Physical, Fire, ...); an unknown code stays without a name */
             typeName?: string;
         };
-        /** @description одна пара (stat_type_i, stat_value_i) шаблона; значение может быть отрицательным */
+        /** @description one (stat_type_i, stat_value_i) pair of the template; the value may be negative */
         EquipmentStat: {
-            /** @description код ITEM_MOD_* */
+            /** @description the ITEM_MOD_* code */
             type: number;
-            /** @description ключ словаря (Agility, AttackPower, ...); незнакомый код остаётся без имени */
+            /** @description the dictionary key (Agility, AttackPower, ...); an unknown code stays without a name */
             name?: string;
             value: number;
         };
-        /** @description сокет предмета; color — маска, как в socketColor_i */
+        /** @description an item socket; color is a mask, as in socketColor_i */
         EquipmentSocket: {
-            /** @description маска цвета сокета (1 Meta, 2 Red, 4 Yellow, 8 Blue, 14 Prismatic) */
+            /** @description the socket color mask (1 Meta, 2 Red, 4 Yellow, 8 Blue, 14 Prismatic) */
             color: number;
-            /** @description ключ словаря; незнакомая маска остаётся без имени */
+            /** @description the dictionary key; an unknown mask stays without a name */
             colorName?: string;
         };
         /**
-         * @description справочный объект «id + текст»: наложенное зачарование, случайный суффикс,
-         *     сет или бонус сокета. Текст только в enUS (Known data gaps); неизвестный
-         *     справочнику id отдаётся без имени.
+         * @description a reference object "id + text": the applied enchantment, a random suffix,
+         *     a set or a socket bonus. The text is enUS only (Known data gaps); an id unknown to
+         *     the directory is served without a name.
          */
         EquipmentRef: {
-            /** @description aowow_itemenchantment.id, aowow_itemrandomenchant.id или aowow_itemset.id */
+            /** @description aowow_itemenchantment.id, aowow_itemrandomenchant.id or aowow_itemset.id */
             id: number;
             name?: string;
         };
         CatalogRace: {
-            /** @description значение для фильтра `?race=` (код `characters.race`) */
+            /** @description the value for the `?race=` filter (a `characters.race` code) */
             code: number;
-            /** @description ключ словаря (Human, NightElf, ...), на английском */
+            /** @description the dictionary key (Human, NightElf, ...), in English */
             name: string;
             /** @enum {string} */
             faction: "Alliance" | "Horde";
         };
-        /** @description запись простого справочника «код + имя» (классы, пол) */
+        /** @description an entry of a simple "code + name" directory (classes, genders) */
         CatalogEntry: {
-            /** @description значение для фильтра (например `?class=`) */
+            /** @description the value for a filter (for example `?class=`) */
             code: number;
-            /** @description ключ словаря, на английском */
+            /** @description the dictionary key, in English */
             name: string;
         };
-        /** @description запись справочника гильдий (автодополнение фильтров списка персонажей) */
+        /** @description an entry of the guild directory (autocompletion of the character list filters) */
         CatalogGuild: {
-            /** @description guild.guildid, значение для фильтра `?guildId=` */
+            /** @description guild.guildid, the value for the `?guildId=` filter */
             id: number;
-            /** @description guild.name, значение для подстрочного фильтра `?guildName=` */
+            /** @description guild.name, the value for the substring filter `?guildName=` */
             name: string;
         };
-        /** @description meta справочника; пагинации нет — список всегда полный */
+        /** @description the directory's meta; no pagination — the list is always complete */
         CatalogMeta: {
-            /** @description число записей в справочнике */
+            /** @description the number of entries in the directory */
             total: number;
-            /** @description echo локали запроса, на имена записей не влияет */
+            /** @description echo of the request locale, it does not affect the entry names */
             locale: string;
         };
         /**
-         * @description талантовый ответ персонажа: сборки и выученные в них таланты; детальнее, чем
-         *     блок `talents` карточки (тот остаётся сводкой очков)
+         * @description the talents answer for a character: the builds and the talents learned in them; more detailed than
+         *     the card's `talents` block (that one stays a summary of points)
          */
         CharacterTalents: {
             /** @description characters.guid */
             characterId: number;
-            /** @description characters.name, написание сервера */
+            /** @description characters.name, the server's spelling */
             characterName: string;
-            /** @description characters.class, код из словаря классов */
+            /** @description characters.class, a code from the class dictionary */
             class: number;
-            /** @description ключ словаря классов, отсутствует при незнакомом коде */
+            /** @description the class dictionary key, absent for an unknown code */
             className?: string;
-            /** @description у персонажа разблокирована вторая талантовая группа */
+            /** @description the character has the second talent group unlocked */
             hasSecondBuild: boolean;
             /**
-             * @description сборка, в которой стоит персонаж, в нумерации specs[].spec (бит specMask);
-             *     отсутствует у персонажа с одной группой
+             * @description the build the character stands in, in the specs[].spec numbering (the specMask bit);
+             *     absent for a character with a single group
              * @enum {integer}
              */
             activeSpec?: 1 | 2;
             /**
-             * @description сборки по возрастанию spec; пустой массив у персонажа без выученных
-             *     талантов
+             * @description the builds in ascending spec; an empty array for a character with no learned
+             *     talents
              */
             specs: components["schemas"]["TalentBuild"][];
         };
-        /** @description meta талантового ответа; пагинации и сортировки нет */
+        /** @description the meta of the talents answer; no pagination and no sorting */
         CharacterTalentsMeta: {
-            /** @description echo локали запроса, на тексты талантов не влияет */
+            /** @description echo of the request locale, it does not affect the talent texts */
             locale: string;
         };
-        /** @description одна талантовая сборка (та же нумерация, что у блока `talents` карточки) */
+        /** @description one talent build (the same numbering as the card's `talents` block) */
         TalentBuild: {
             /**
-             * @description бит character_talent.specMask (TAB_1 = 1, TAB_2 = 2)
+             * @description the character_talent.specMask bit (TAB_1 = 1, TAB_2 = 2)
              * @enum {integer}
              */
             spec: 1 | 2;
-            /** @description сборка, в которой стоит персонаж */
+            /** @description the build the character stands in */
             active: boolean;
-            /** @description сумма aowow_talents.rank её строк, равна очкам сборки в карточке */
+            /** @description the sum of aowow_talents.rank over its rows, equal to the build's points in the card */
             points: number;
-            /** @description деревья, где сборка потратила очки, по tab; пустых деревьев в списке нет */
+            /** @description the trees where the build spent points, by tab; the list has no empty trees */
             trees: components["schemas"]["TalentBuildTree"][];
         };
-        /** @description одна ветка сборки; имя ветки — по tab в /catalog/talent-trees */
+        /** @description one branch of a build; the branch name comes from tab in /catalog/talent-trees */
         TalentBuildTree: {
             /**
-             * @description номер дерева внутри класса
+             * @description the tree number inside the class
              * @enum {integer}
              */
             tab: 0 | 1 | 2;
-            /** @description очки сборки в этой ветке */
+            /** @description the build's points in this branch */
             points: number;
-            /** @description выученные таланты по позиции сетки (row, col) */
+            /** @description the learned talents by grid position (row, col) */
             talents: components["schemas"]["LearnedTalent"][];
         };
         /**
-         * @description один выученный талант: talentId — узел aowow_talents (ключ /catalog/talent-trees),
-         *     spellId — заклинание выученного ранга, очки на таланте равны rank
+         * @description one learned talent: talentId is the aowow_talents node (the key of /catalog/talent-trees),
+         *     spellId is the spell of the learned rank, the points on the talent equal rank
          */
         LearnedTalent: {
             /** @description aowow_talents.id */
             talentId: number;
-            /** @description character_talent.spell, заклинание выученного ранга */
+            /** @description character_talent.spell, the spell of the learned rank */
             spellId: number;
-            /** @description выученный ранг */
+            /** @description the learned rank */
             rank: number;
-            /** @description высший ранг таланта */
+            /** @description the highest rank of the talent */
             maxRank: number;
         };
-        /** @description дерево талантов класса с узлами, позициями, текстами ранков и spellData */
+        /** @description a class talent tree with its nodes, positions, rank texts and spellData */
         TalentTreeCatalog: {
             /** @description dbc_talenttab.id */
             treeId: number;
-            /** @description класс из decode битовой маски dbc_talenttab.classMask */
+            /** @description the class decoded from the bit mask dbc_talenttab.classMask */
             class: number;
-            /** @description ключ словаря классов, отсутствует при незнакомом коде */
+            /** @description the class dictionary key, absent for an unknown code */
             className?: string;
             /**
-             * @description номер дерева внутри класса, тот же, что у карточки и /characters talents
+             * @description the tree number inside the class, the same as in the card and the /characters talents
              * @enum {integer}
              */
             tab: 0 | 1 | 2;
-            /** @description название дерева (enUS) */
+            /** @description the tree name (enUS) */
             name: string;
-            /** @description иконка дерева, имя файла без расширения */
+            /** @description the tree icon, a file name without an extension */
             icon: string;
             /**
-             * @description основа art-файлов дерева (`paladin_1`), `<className>_<tab + 1>`; фронт
-             *     строит пути сам (Known data gaps — в базе этих имён нет)
+             * @description the base of the tree's art files (`paladin_1`), `<className>_<tab + 1>`; the front end
+             *     builds the paths itself (Known data gaps — the database has no such names)
              */
             image: string;
-            /** @description узлы дерева по позиции сетки (row, col) */
+            /** @description the tree's nodes by grid position (row, col) */
             talents: components["schemas"]["TalentTreeNode"][];
             /**
-             * @description данные подстановки для описаний этого дерева: замыкает множество токенов
-             *     `$NNNN` ответов дерева; числа ранга k — из `spellData[ranks[k-1].spellId]`
+             * @description the substitution data for this tree's descriptions: it closes the set of `$NNNN`
+             *     tokens of the tree's answers; the numbers of rank k come from `spellData[ranks[k-1].spellId]`
              */
             spellData: components["schemas"]["SpellDataMap"];
         };
-        /** @description один талант дерева на своей позиции сетки */
+        /** @description one talent of the tree at its grid position */
         TalentTreeNode: {
-            /** @description aowow_talents.id, он же talentId у /characters/{id}/talents */
+            /** @description aowow_talents.id, which is also talentId at /characters/{id}/talents */
             id: number;
-            /** @description название таланта (enUS), одинаково у всех рангов */
+            /** @description the talent name (enUS), the same for all ranks */
             name: string;
-            /** @description иконка таланта, имя файла без расширения */
+            /** @description the talent icon, a file name without an extension */
             icon?: string;
-            /** @description строка дерева, с 0 */
+            /** @description the tree row, from 0 */
             row: number;
-            /** @description колонка дерева, с 0 */
+            /** @description the tree column, from 0 */
             col: number;
             /**
-             * @description число рангов (четвёрок в WotLK нет), ровно столько же ranks
+             * @description the number of ranks (there are no fours in WotLK), exactly as many ranks
              * @enum {integer}
              */
             maxRank: 1 | 2 | 3 | 5;
             /**
-             * @description prerequisites; отсутствует у корневого узла; цель может не быть узлом
-             *     справочника (Known data gaps)
+             * @description prerequisites; absent for the root node; the target may not be a node of the
+             *     directory (Known data gaps)
              */
             requires?: components["schemas"]["TalentNodeRequire"][];
-            /** @description ранги по порядку, с 1 */
+            /** @description the ranks in order, from 1 */
             ranks: components["schemas"]["TalentNodeRank"][];
         };
-        /** @description prerequisite таланта — узел и нужное число его рангов */
+        /** @description a talent's prerequisite — the node and the number of its ranks required */
         TalentNodeRequire: {
-            /** @description aowow_talents.id требуемого узла */
+            /** @description aowow_talents.id of the required node */
             talentId: number;
-            /** @description требуемые ранги (в данных 0 у одноранговых целей, в ответе это 1) */
+            /** @description the ranks required (in the data 0 for one-rank targets, in the response that is 1) */
             rank: number;
         };
-        /** @description один ранг таланта; имя и иконка общие у всех рангов, узла */
+        /** @description one rank of a talent; the name and the icon are shared by all the ranks, the node */
         TalentNodeRank: {
-            /** @description номер ранга, ряд начинается с 1 */
+            /** @description the rank number, the row starts at 1 */
             rank: number;
-            /** @description dbc_talent.rankN, заклинание ранга */
+            /** @description dbc_talent.rankN, the spell of the rank */
             spellId: number;
             /**
-             * @description текст тултипа (enUS) шаблоном: коды подстановки (`$s1%`) не раскрыты,
-             *     раскрыть их можно по `spellData` дерева (Known data gaps);
-             *     многострочные тексты приходят с переносами
+             * @description the tooltip text (enUS) as a template: the substitution codes (`$s1%`) are not expanded,
+             *     they can be expanded from the tree's `spellData` (Known data gaps);
+             *     multi-line texts come with line breaks
              */
             description?: string;
         };
         /**
-         * @description Данные подстановки, ключ — id заклинания десятичной строкой. Набор замкнут
-         *     по токенам ответа: все ранк-заклинания дерева плюс все id, которые его
-         *     описания называют токеном `$NNNN` (`$67s1`, `$7001d`, `${$7001m1…}` —
-         *     замыкание в один шаг, чужие описания не отдаются). Встретив `$NNNN…`,
-         *     код берут из `spellData[NNNN]`. Id без строки в `dbc_spell` из ответа
-         *     выпадает — фронт обязан терпеть нераскрытый токен
+         * @description The substitution data, the key is the spell id as a decimal string. The set is closed
+         *     over the tokens of the answer: all the tree's rank spells plus every id its
+         *     descriptions name with a `$NNNN` token (`$67s1`, `$7001d`, `${$7001m1…}` —
+         *     closure in one step, other trees' descriptions are not served). Having met `$NNNN…`,
+         *     the code is taken from `spellData[NNNN]`. An id with no row in `dbc_spell` drops out of the
+         *     answer — the front end must tolerate an unexpanded token
          */
         SpellDataMap: {
             [key: string]: components["schemas"]["SpellData"];
         };
         /**
-         * @description Механика одного заклинания для раскрытия шаблона тултипа — сырые колонки
-         *     Spell.dbc, смещения не применены (замеры — discovery/endpoint/api/v1/talents/05-spelldata.sql):
-         *     - `$sN`/`$oN` → слот `effects[N-1]` независимо от его `effectId`: значение
-         *       `basePoints + 1` (хранится на единицу меньше показываемого, знак тот же;
-         *       в тексте «reduce» клиент печатает модуль), `dieSides > 1` — диапазон
-         *       `basePoints + 1 .. basePoints + dieSides`. У «пустого» слота (`effectId: 0`)
-         *       свой `basePoints`, и клиент его читает: у 16 ранк-спеллов `$s2` живёт в
-         *       пустом слоте 2, у 19 — `$s3` в слоте 3 (Blessing of Sanctuary 20911,
-         *       Heart of the Wild 17003) — `effectId` на `$sN` не влияет;
-         *     - `$h`, `$bN` → `procChance`, тоже +1 (101 — потолок 100%);
-         *     - `$d`/`$D` → `durationMs` без смещения;
-         *     - `$aN` → `effects[N-1].radiusYards` в ярдах;
+         * @description The mechanics of one spell for expanding the tooltip template — the raw columns of
+         *     Spell.dbc, no offsets applied (measurements — discovery/endpoint/api/v1/talents/05-spelldata.sql):
+         *     - `$sN`/`$oN` → the slot `effects[N-1]` regardless of its `effectId`: the value is
+         *       `basePoints + 1` (stored one less than the value shown, the sign is the same;
+         *       in a "reduce" text the client prints the absolute value), `dieSides > 1` is the range
+         *       `basePoints + 1 .. basePoints + dieSides`. An "empty" slot (`effectId: 0`) has its
+         *       own `basePoints`, and the client reads it: for 16 rank spells `$s2` lives in
+         *       the empty slot 2, for 19 — `$s3` in slot 3 (Blessing of Sanctuary 20911,
+         *       Heart of the Wild 17003) — `effectId` does not affect `$sN`;
+         *     - `$h`, `$bN` → `procChance`, also +1 (101 is the 100% ceiling);
+         *     - `$d`/`$D` → `durationMs` with no offset;
+         *     - `$aN` → `effects[N-1].radiusYards`, in yards;
          *     - `$tN` → `effects[N-1].periodeMs`; `$mN`/`$MN` → `miscValue`/`miscValueB`;
          *       `$xN` → `chainTarget`; `$n` → `procCharges`;
-         *     - числа ранга k берутся из `spellData[ranks[k-1].spellId]` — у каждого ранга
-         *       свой спелл со своими колонками; id ранк-спеллов не идут подряд (ранг 4 и 5
-         *       Spiritual Focus — 20209 и 20208), порядок даёт только `ranks[]`;
-         *     - формулы `${…}` считаются арифметикой над этими кодами и переменными статов
-         *       заклинателя: `$AP` (сила атаки), `$RAP` (сила атаки дальнего боя), `$SPH`
-         *       (урон и лечение заклинаниями), `$mw`/`$MW` (урон основного оружия). Это
-         *       величины живой сессии — в базе и в ответах API их нет, фронт подставляет
-         *       свои статы (ввод пользователя, армори) или 0 («база без экипировки»),
-         *       либо оставляет формулу как есть;
-         *     - нераскрываемы также `$<имя>` (`$<mult>`, `$<bonus>`, `$<mana>` — именованные
-         *       переменные клиента), `$?spellId[..][..]` (условие по имоле цели) и `$G…;`
-         *       (род существ) — код оставляют как есть
+         *     - the numbers of rank k are taken from `spellData[ranks[k-1].spellId]` — every rank has
+         *       its own spell with its own columns; the rank spell ids do not run consecutively (Spiritual
+         *       Focus ranks 4 and 5 are 20209 and 20208), only `ranks[]` gives the order;
+         *     - the `${…}` formulas are arithmetic over these codes and over the caster's stat
+         *       variables: `$AP` (attack power), `$RAP` (ranged attack power), `$SPH`
+         *       (spell damage and healing), `$mw`/`$MW` (main-hand weapon damage). These are
+         *       live-session quantities — the database and the API answers do not have them, the front end
+         *       substitutes its own stats (user input, armory) or 0 ("a base without equipment"),
+         *       or leaves the formula as it is;
+         *     - also unexpandable are `$<name>` (`$<mult>`, `$<bonus>`, `$<mana>` — named client
+         *       variables), `$?spellId[..][..]` (a condition on the target's immune flags) and `$G…;`
+         *       (the creature's gender) — the code is left as it is
          */
         SpellData: {
             /**
-             * @description dbc_spellduration.baseTime в миллисекундах; 0, когда durationId = 0 (мгновенное);
-             *     2147483647 — маркер клиента «до отмены», отрицательные — таймеры дебафов
+             * @description dbc_spellduration.baseTime in milliseconds; 0 when durationId = 0 (instantaneous);
+             *     2147483647 is the client's "until cancelled" marker, negative values are debuff timers
              */
             durationMs: number;
-            /** @description код `$h`; показываемое значение — хранимое + 1 */
+            /** @description the `$h` code; the value shown — the stored value + 1 */
             procChance: number;
-            /** @description число срабатываний/зарядов, код `$n` */
+            /** @description the number of procs/charges, the `$n` code */
             procCharges: number;
             /**
-             * @description три слота effect1..effect3 в фиксированном порядке: effects[0] — effect1,
-             *     из него `$s1`; «пустой» слот сохраняет место с effectId 0, но его
-             *     basePoints тоже значим для `$sN` — порядок кодов в тексте не обязан
-             *     совпадать с порядком слотов
+             * @description the three slots effect1..effect3 in a fixed order: effects[0] is effect1,
+             *     `$s1` comes from it; an "empty" slot keeps its place with effectId 0, but its
+             *     basePoints also matter for `$sN` — the order of the codes in the text need not
+             *     match the order of the slots
              */
             effects: components["schemas"]["SpellEffect"][];
         };
-        /** @description один слот эффекта заклинания */
+        /** @description one spell effect slot */
         SpellEffect: {
-            /** @description тип эффекта Spell.dbc; 0 — пустой слот */
+            /** @description the Spell.dbc effect type; 0 — an empty slot */
             effectId: number;
-            /** @description аура эффекта */
+            /** @description the effect's aura */
             auraId: number;
-            /** @description хранимое значение, показываемое — `basePoints + 1` */
+            /** @description the stored value, the one shown is `basePoints + 1` */
             basePoints: number;
-            /** @description больше 1 — разброс значения (диапазон в тултипе) */
+            /** @description greater than 1 — the spread of the value (a range in the tooltip) */
             dieSides: number;
-            /** @description период эффекта в миллисекундах, код `$tN` */
+            /** @description the effect's period in milliseconds, the `$tN` code */
             periodeMs: number;
-            /** @description код `$mN` */
+            /** @description the `$mN` code */
             miscValue: number;
-            /** @description код `$MN` */
+            /** @description the `$MN` code */
             miscValueB: number;
-            /** @description заклинание, запускаемое эффектом */
+            /** @description the spell triggered by the effect */
             triggerSpellId: number;
-            /** @description радиус в ярдах, код `$aN`; поля нет, если у эффекта радиуса нет */
+            /** @description the radius in yards, the `$aN` code; there is no field when the effect has no radius */
             radiusYards?: number;
-            /** @description верхняя граница меняющегося радиуса; поля нет, когда max = min */
+            /** @description the upper bound of a variable radius; there is no field when max = min */
             radiusMaxYards?: number;
-            /** @description число целей цепной передачи, код `$xN` */
+            /** @description the number of chain targets, the `$xN` code */
             chainTarget: number;
         };
         /**
-         * @description Логин и пароль игрового аккаунта. Имя — не длиннее 32 символов (`account.username`);
-         *     регистр не важен ни имени, ни паролю: сервер создаёт хеш от заглавных букв обеих
-         *     половин, как и клиент этого поколения.
+         * @description The login and password of a game account. The name is no longer than 32 characters (`account.username`);
+         *     case does not matter for either the name or the password: the server builds the hash from the upper-case
+         *     letters of both halves, as the client of this generation does.
          */
         LoginRequest: {
             /** @example TESTUSER */
@@ -1875,81 +1875,81 @@ export interface components {
             /** @example passuser */
             password: string;
         };
-        /** @description выданный токен и аккаунт, к которому он относится */
+        /** @description the token issued and the account it belongs to */
         TokenCard: {
-            /** @description подпись для заголовка `Authorization: Bearer <token>` */
+            /** @description the signature for the `Authorization: Bearer <token>` header */
             token: string;
             /**
-             * @description схема, с которой токен нужно вернуть
+             * @description the scheme the token has to be returned with
              * @constant
              */
             tokenType: "Bearer";
             /**
              * Format: date-time
-             * @description момент входа (RFC3339, UTC)
+             * @description the moment of sign-in (RFC3339, UTC)
              */
             issuedAt: string;
             /**
              * Format: date-time
-             * @description момент, после которого токен не принимается
+             * @description the moment after which the token is no longer accepted
              */
             expiresAt: string;
             /**
-             * @description аккаунт, которому выдан токен. `joinDate`, `lastLoginDate` и `timePlayedSeconds`
-             *     из AccountCard вход не отдаёт — строку аккаунта для входа читают без этих
-             *     колонок; их возвращает только `GET /api/v1/auth/me`, где строка перечитывается
-             *     заново (там же видны изменённые `gmlevel` и локаль).
+             * @description the account the token was issued to. Sign-in does not serve `joinDate`, `lastLoginDate` and
+             *     `timePlayedSeconds` from the AccountCard — the account row for sign-in is read without those
+             *     columns; only `GET /api/v1/auth/me` returns them, where the row is read
+             *     afresh (a changed `gmlevel` and locale show up there as well).
              */
             account: components["schemas"]["AccountCard"];
         };
         /**
-         * @description Строка `acore_auth.account` в том виде, в каком её показывает API. Коды полей — из
-         *     базы, `*Name` — словари internal/catalog; для неизвестного кода имя отсутствует, код
-         *     остаётся. Ни соли, ни верификатора, ни `session_key`, ни почты в ответе нет.
+         * @description The `acore_auth.account` row in the form the API shows it. The field codes come from the
+         *     database, `*Name` — the internal/catalog dictionaries; for an unknown code the name is absent, the code
+         *     stays. No salt, no verifier, no `session_key`, no e-mail in the response.
          */
         AccountCard: {
             /** @description account.id */
             id: number;
-            /** @description account.username, как он записан в строке */
+            /** @description account.username, as it is written in the row */
             username: string;
             /**
-             * @description высший grant из `account_access` для реала API (`RealmID IN (-1, API_AUTH_REALM_ID)`);
-             *     0, если строк доступа нет
+             * @description the highest grant from `account_access` for the API's realm (`RealmID IN (-1, API_AUTH_REALM_ID)`);
+             *     0 when there are no access rows
              */
             gmlevel: number;
             /**
-             * @description ключ кода gmlevel; отсутствует для кода вне 0-4
+             * @description the key of the gmlevel code; absent for a code outside 0-4
              * @enum {string}
              */
             gmlevelName?: "Player" | "Moderator" | "GameMaster" | "Administrator" | "Console";
-            /** @description аккаунт модуля playerbots (`username LIKE 'rndbot%'`) */
+            /** @description an account of the playerbots module (`username LIKE 'rndbot%'`) */
             isBot: boolean;
-            /** @description account.locale — локаль игрового клиента аккаунта */
+            /** @description account.locale — the locale of the account's game client */
             locale: string;
             /** @description account.expansion */
             expansion: number;
             /**
-             * @description ключ кода expansion; отсутствует для кода вне 0-2
+             * @description the key of the expansion code; absent for a code outside 0-2
              * @enum {string}
              */
             expansionName?: "Vanilla" | "BurningCrusade" | "WrathOfTheLichKing";
             /**
              * Format: date-time
-             * @description account.joindate; поля нет, если счётчик равен 0
+             * @description account.joindate; there is no field when the counter is 0
              */
             joinDate?: string;
             /**
              * Format: date-time
-             * @description account.last_login; поля нет, если аккаунт ни разу не входил (NULL в базе)
+             * @description account.last_login; there is no field when the account has never signed in (NULL in the database)
              */
             lastLoginDate?: string;
-            /** @description account.totaltime; поля нет для 0 */
+            /** @description account.totaltime; there is no field for 0 */
             timePlayedSeconds?: number;
         };
         /**
-         * @description RFC 9457, application/problem+json. `detail` пишется по-английски: это текст
-         *     контракта, его читает клиент API; русским остаётся вывод процесса (логи, `--help`,
-         *     сообщения скриптов).
+         * @description RFC 9457, application/problem+json. `detail` is written in English: it is contract
+         *     text, the API client reads it; process output stays in Russian (logs, `--help`,
+         *     script messages).
          * @example {
          *       "type": "about:blank",
          *       "title": "Not Found",
@@ -1961,17 +1961,17 @@ export interface components {
         Problem: {
             /** @default about:blank */
             type: string;
-            /** @description текст статуса HTTP (Not Found, Bad Request, ...) */
+            /** @description the HTTP status text (Not Found, Bad Request, ...) */
             title: string;
             status: number;
-            /** @description человекочитаемое объяснение конкретной ошибки, на английском */
+            /** @description a human-readable explanation of this particular error, in English */
             detail?: string;
-            /** @description запросённый путь */
+            /** @description the path that was requested */
             instance?: string;
         };
     };
     responses: {
-        /** @description параметр или сегмент пути вне allowlist (имя персонажа — не одна-двенадцать латинских букв) */
+        /** @description a parameter or a path segment outside the allowlist (a character name is not one to twelve Latin letters) */
         BadRequest: {
             headers: {
                 [name: string]: unknown;
@@ -1980,7 +1980,7 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"];
             };
         };
-        /** @description персонажа с таким id или именем нет */
+        /** @description there is no character with that id or name */
         NotFound: {
             headers: {
                 [name: string]: unknown;
@@ -1989,7 +1989,7 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"];
             };
         };
-        /** @description база не отвечает */
+        /** @description the database does not answer */
         ServiceUnavailable: {
             headers: {
                 [name: string]: unknown;
@@ -1998,7 +1998,7 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"];
             };
         };
-        /** @description внутренняя ошибка сервиса; подробности только в логе */
+        /** @description an internal error of the service; the details are only in the log */
         InternalError: {
             headers: {
                 [name: string]: unknown;
@@ -2008,15 +2008,15 @@ export interface components {
             };
         };
         /**
-         * @description токена нет, он просрочен, подписан другим ключом, назван другим издателем или
-         *     алгоритмом, или аккаунт из токена больше не существует; в ответе есть
-         *     `WWW-Authenticate` со схемой и `error` по RFC 7235 — `invalid_request`, когда токена
-         *     нет или прислана другая схема, `invalid_token`, когда токен прислан, но не принят;
-         *     маршрут входа называет `invalid_request` и непройденную пару имя/пароль
+         * @description there is no token, it expired, it is signed with another key, it names another issuer or
+         *     algorithm, or the account from the token no longer exists; the answer carries
+         *     `WWW-Authenticate` with the scheme and an `error` per RFC 7235 — `invalid_request` when there is
+         *     no token or another scheme was sent, `invalid_token` when a token was sent but not accepted;
+         *     the sign-in route names `invalid_request` for a name/password pair that did not pass
          */
         Unauthorized: {
             headers: {
-                /** @description схема доступа и причина отказа */
+                /** @description the access scheme and the reason for the refusal */
                 "WWW-Authenticate"?: string;
                 [name: string]: unknown;
             };
@@ -2025,8 +2025,8 @@ export interface components {
             };
         };
         /**
-         * @description аккаунт или адрес не пускают в API: `account.locked`, действующий бан
-         *     (`account_banned`/`ip_banned`), или это бот-аккаунт модуля playerbots
+         * @description the account or the address is not let into the API: `account.locked`, an active ban
+         *     (`account_banned`/`ip_banned`), or it is a bot account of the playerbots module
          */
         Forbidden: {
             headers: {
@@ -2037,12 +2037,12 @@ export interface components {
             };
         };
         /**
-         * @description превышена норма попыток входа (API_AUTH_LOGIN_RATE, считаем на адрес и на имя);
-         *     `Retry-After` говорит, сколько секунд осталось до конца окна
+         * @description the login attempt quota is exceeded (API_AUTH_LOGIN_RATE, counted per address and per name);
+         *     `Retry-After` says how many seconds are left until the end of the window
          */
         TooManyRequests: {
             headers: {
-                /** @description секунд до начала нового окна */
+                /** @description seconds until a new window starts */
                 "Retry-After"?: number;
                 [name: string]: unknown;
             };
@@ -2052,21 +2052,21 @@ export interface components {
         };
     };
     parameters: {
-        /** @description номер страницы, отсчитывается от 1 */
+        /** @description the page number, counted from 1 */
         Page: number;
-        /** @description строк на странице; потолок — ошибка, а не незаметное ограничение */
+        /** @description rows per page; the ceiling is an error, not a silent clamp */
         PerPage: number;
         /**
-         * @description локаль ответа; в списке персонажей и в карточке ничего не локализуется — имена
-         *     рас, классов, бригад, навыков и веток талантов берутся из словарей Go, у них одна
-         *     варианта. Тексты из `acore_*` локалиуются таблицами `*_locale` (для enUS — базовые
-         *     колонки), тексты из `aowow` — собственными loc-колонками `*_loc{0,2,3,4,6,8}`
-         *     (enUS, frFR, deDE, zhCN, esES, ruRU) с фолбэком на `loc0`; для koKR, esMX, zhTW
-         *     колонок в `aowow` нет, они читают `loc0`. На этом сервере локализованные ячейки
-         *     `aowow` пусты, поэтому справочные тексты отвечаются на enUS при любой локали.
-         *     Параметр входит в контракт и возвращается в meta.locale у списков;
-         *     у карточки (объект без meta) он не на что не влияет.
-         *     Умолчание — API_DEFAULT_LOCALE (enUS).
+         * @description the locale of the response; the character list and the card localize nothing — the names
+         *     of races, classes, brackets, skills and talent branches come from the Go dictionaries, they have one
+         *     variant. Texts from `acore_*` are localized by the `*_locale` tables (for enUS the base
+         *     columns), texts from `aowow` by its own loc columns `*_loc{0,2,3,4,6,8}`
+         *     (enUS, frFR, deDE, zhCN, esES, ruRU) with a fallback to `loc0`; for koKR, esMX, zhTW
+         *     there are no columns in `aowow`, they read `loc0`. On this server the localized
+         *     `aowow` cells are empty, so the reference texts are answered in enUS for any locale.
+         *     The parameter is part of the contract and is returned in meta.locale for lists;
+         *     for the card (an object without meta) it affects nothing.
+         *     The default is API_DEFAULT_LOCALE (enUS).
          */
         Locale: "enUS" | "deDE" | "esES" | "esMX" | "frFR" | "koKR" | "ruRU" | "zhCN" | "zhTW";
     };
