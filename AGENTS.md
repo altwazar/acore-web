@@ -116,6 +116,12 @@ GitHub Actions, `.github/workflows/` — три файла. Всё в них и�
   ставится `pnpm install --frozen-lockfile`, что заодно гейт на актуальность лока.
 - В `.github/` комментарии по-английски (как везде в репозитории), действия только
   first-party + `pnpm/action-setup`.
+- Значения в yaml пишем так, чтобы файл оставался валидным YAML: plain-скаляр не
+  переносит `: ` внутри (в `run: ... || echo "текст: ещё текст"` двоеточие читается как
+  начало пары), такие строки — блочным скаляром `run: |`. Проверка локальная —
+  `python3 -c "import yaml,sys; yaml.safe_load(open(sys.argv[1]))" .github/workflows/x.yml`:
+  сломанный workflow не запускается вовсе, а выглядит как красный прогон без единого
+  джоба («error parsing called workflow» у вызывающего).
 
 ## Структура
 

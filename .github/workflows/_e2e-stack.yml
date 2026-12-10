@@ -129,5 +129,7 @@ jobs:
       - name: show the API log when something failed
         if: failure()
         # The log is missing when the backend never started, which the step that tried to
-        # start it already reports - this step must not add a second failure on top.
-        run: ./scripts/ci-stack.sh logs || echo "no backend log: it never started"
+        # start it already reports - this step must not add a second failure on top. The
+        # value is a block scalar because the message of the fallback carries a colon.
+        run: |
+          ./scripts/ci-stack.sh logs || echo "no backend log: it never started"
