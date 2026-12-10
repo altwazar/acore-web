@@ -1,7 +1,8 @@
 # acore-web
 
-Web frontend for [acore-api](../acore-api) — a character browser for a WotLK
-server running [AzerothCore](https://github.com/azerothcore/azerothcore-wotlk).
+Web frontend for [acore-api](https://github.com/altwazar/acore-api) — a
+character browser for a WotLK server running
+[AzerothCore](https://github.com/azerothcore/azerothcore-wotlk).
 
 Character list with sorting, filters (name, race, class, gender, faction, guild,
 bots/players) and pagination, plus per-character cards with Overview, Arena,
@@ -30,7 +31,9 @@ Character card — walking through its tabs:
 - Node.js ≥ 20 and [pnpm](https://pnpm.io) (the exact version is pinned via
   `packageManager`; `corepack enable` is enough)
 - a running acore-api with the seeded database, checked out next to this
-  repository as `../acore-api` — see its README (`make testdb`, `make seed`)
+  repository as `../acore-api` (clone it from
+  [github.com/altwazar/acore-api](https://github.com/altwazar/acore-api)) — see
+  its README (`make testdb`, `make seed`)
 - for re-recording the GIFs: `ffmpeg` on PATH
 - optionally, the client's game art in `static/` — see [Game art](#game-art)
 
