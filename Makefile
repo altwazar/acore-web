@@ -65,8 +65,8 @@ CONTAINER_TOOL ?= podman
 IMAGE_NAME     ?= acore-web
 
 docker-build:
-	@grep -qF 'proxy_pass http://127.0.0.1:8090;' deploy/nginx.conf \
-		|| { echo "the sed anchor of deploy/docker/Dockerfile is gone from deploy/nginx.conf - the image would ship the wrong upstream"; exit 1; }
+	@grep -qF 'proxy_pass http://127.0.0.1:8090;' deploy/docker/nginx.conf \
+		|| { echo "the sed anchor is gone from deploy/docker/nginx.conf - the image would ship the wrong upstream"; exit 1; }
 	$(CONTAINER_TOOL) build -f deploy/docker/Dockerfile -t $(IMAGE_NAME) .
 
 docker-up: docker-build

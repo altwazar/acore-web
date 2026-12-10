@@ -125,6 +125,9 @@ case ${1:-up} in
   api)     api ;;
   up)      prepare; db; api ;;
   down)    down ;;
-  logs)    cat "$API_LOG" ;;
+  logs)    if [ -f "$API_LOG" ]; then cat "$API_LOG"; else
+             echo "no API log at $API_LOG - the API of this script never started" >&2
+             exit 1
+           fi ;;
   *)       echo "usage: $0 {prepare|db|api|up|down|logs}" >&2; exit 2 ;;
 esac

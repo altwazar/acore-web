@@ -60,8 +60,8 @@ https://github.com/altwazar/acore-api). Список персонажей: со�
   (build-arg, по умолчанию `host.containers.internal:8090` — бэк на хосте).
   Автозапуск — quadlet-юниты `deploy/systemd/`. `CONTAINER_TOOL=docker` — там, где
   вместо podman стоит docker; `docker-build` перед сборкой проверяет, что якорь
-  `proxy_pass http://127.0.0.1:8090;` жив в `deploy/nginx.conf` (на него смотрит sed
-  в Dockerfile).
+  `proxy_pass http://127.0.0.1:8090;` жив в `deploy/docker/nginx.conf` (на него смотрит
+  sed в Dockerfile; хостовый `deploy/nginx.conf` — его близнец).
 - `make test-coverage` — те же тесты с отчётом покрытия (`@vitest/coverage-v8`,
   `coverage/` в `.gitignore`). Это диагностика: где тесты не бывают. Порогов
   (`thresholds`) сознательно нет — цифра, ради которой пишутся пустые тесты, хуже

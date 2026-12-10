@@ -35,16 +35,19 @@ permissions:
   contents: read
 
 env:
+  # The backend whose seed fixtures the specs count rows from, and the acore/acore pair
+  # its testdata/init/01-schemas.sql creates. Both belong to a database in a job that
+  # dies with the run: nothing here is a credential.
   ACORE_API_URL: https://github.com/altwazar/acore-api.git
-  ACORE_API_REF: ${{ inputs.acore_api_ref }}
-  # The pair testdata/init/01-schemas.sql creates in the throwaway container.
-  CI_DB_ROOT_PASSWORD: ci-root-fixture
+  CI_DB_HOST: 127.0.0.1
+  CI_DB_PORT: '3306'
   CI_DB_USER: acore
   CI_DB_PASSWORD: acore
+  CI_DB_ROOT_PASSWORD: ci-root-fixture
 
 jobs:
   stack:
-    name: contract + E2E (acore-api@${{ inputs.acore_api_ref }})
+    name: contract + E2E against the backend
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     services:
@@ -52,10 +55,12 @@ jobs:
         # The same image, charset and collation as scripts/testdb.sh in acore-api, so the
         # CI database is the local test database. MYSQL_ROOT_HOST=% lets the job connect
         # through the published port; nothing waits on a health check here - the load
-        # script waits for a real query instead.
+        # script waits for a real query instead. The password is the literal of
+        # CI_DB_ROOT_PASSWORD above: the two have to agree, one names the container,
+        # the other is what the load script connects with.
         image: mysql:8.4
         env:
-          MYSQL_ROOT_PASSWORD: ${{ env.CI_DB_ROOT_PASSWORD }}
+          MYSQL_ROOT_PASSWORD: ci-root-fixture
           MYSQL_ROOT_HOST: '%'
         command: --character-set-server=utf8mb4 --collation-server=utf8mb4_general_ci
         ports:
@@ -70,6 +75,10 @@ jobs:
       # A sibling of the workspace, not a directory inside it: make api-gen and the docs
       # of this repository name the backend as ../acore-api.
       - name: check out acore-api next to the frontend
+        env:
+          # The input only reaches a step-level env: it is the one place that must know
+          # which ref to fetch, and it is where the pin of the caller lands.
+          ACORE_API_REF: ${{ inputs.acore_api_ref }}
         run: git clone --depth 1 --branch "$ACORE_API_REF" "$ACORE_API_URL" ../acore-api
       # The Go release the backend declares is the release that builds it, the same rule
       # its own CI follows. A newer toolchain would compile a binary nobody tested.
@@ -110,12 +119,15 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-report-${{ inputs.acore_api_ref }}
+          name: playwright-report
           path: |
             playwright-report/
             test-results/
             .ci-stack/
           retention-days: 7
+          if-no-files-found: ignore
       - name: show the API log when something failed
         if: failure()
-        run: ./scripts/ci-stack.sh logs
+        # The log is missing when the backend never started, which the step that tried to
+        # start it already reports - this step must not add a second failure on top.
+        run: ./scripts/ci-stack.sh logs || echo "no backend log: it never started"
