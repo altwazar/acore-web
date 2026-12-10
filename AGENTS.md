@@ -58,7 +58,64 @@ https://github.com/altwazar/acore-api). Список персонажей: со�
   podman (Dockerfile multi-stage: node собирает dist, nginx раздаёт), compose
   поднимает контейнер на 8081 и проксирует `/api` на `API_UPSTREAM`
   (build-arg, по умолчанию `host.containers.internal:8090` — бэк на хосте).
-  Автозапуск — quadlet-юниты `deploy/systemd/`.
+  Автозапуск — quadlet-юниты `deploy/systemd/`. `CONTAINER_TOOL=docker` — там, где
+  вместо podman стоит docker; `docker-build` перед сборкой проверяет, что якорь
+  `proxy_pass http://127.0.0.1:8090;` жив в `deploy/nginx.conf` (на него смотрит sed
+  в Dockerfile).
+- `make test-coverage` — те же тесты с отчётом покрытия (`@vitest/coverage-v8`,
+  `coverage/` в `.gitignore`). Это диагностика: где тесты не бывают. Порогов
+  (`thresholds`) сознательно нет — цифра, ради которой пишутся пустые тесты, хуже
+  отсутствия цифры. Playwright в покрытие не входит: E2E гоняет chromium по HTTP, вне
+  процесса, который инструментрует vitest.
+- `make licenses-check` — лицензии `dependencies` против правила AGENTS.md
+  (GPL-2.0-or-later, `Apache-2.0` не заводим): рантайм-зависимости бандлятся в `dist/`,
+  поэтому их лицензия едет туда, что мы раздаём. Это allowlist — набор короткий, и
+  новая рантайм-зависимость добавляется руками, так что «неизвестная лицензия» означает
+  «никто не смотрел». Порог в `scripts/check-licenses.ts`.
+- `make licenses-report` — то же по всему дереву, только печать: dev-зависимости тащат
+  лицензии, которые нельзя убрать (сам eslint — `Apache-2.0`), поэтому блокировать по
+  ним нельзя, но список видно.
+- CI-таргеты они же локальные: `make ci-deps` (`pnpm install --frozen-lockfile`),
+  `make ci-build` (сборка + проверки артефактов), `make ci-db` / `make ci-api`
+  (`scripts/ci-stack.sh`: сид MySQL и запуск acore-api на 8090), `make ci-contract`
+  (`api-gen` + `git diff`), `make ci-stack-down`. Секретов ни в одном нет — пароли это
+  фикстуры одноразовой тест-БД из `testdata/init` соседнего репозитория.
+
+## CI
+
+GitHub Actions, `.github/workflows/` — три файла. Всё в них информационное: `main` не
+защищён и ни одна проверка не required, поэтому красный прогон — сигнал человеку, а не
+стена, и `continue-on-error` ни на каком шаге не ставим (кроме покрытия, оно справочное).
+
+- `ci.yml` — job `checks` (`make lint`, `make typecheck`, `make test`; там же отчёт
+  покрытия артефактом), job `build` (`make ci-build`: бандл, закоммиченный
+  `src/routeTree.gen.ts` как артефакт генератора, отсутствие арта и `.env` в `dist/`,
+  размер чанка с мягким warning'ом `BUNDLE_WARN_KB`) и job `stack` — чужой
+  `_e2e-stack.yml`.
+- `_e2e-stack.yml` — переиспользуемый workflow, его зовут `ci.yml` и `upstream.yml`.
+  Кладёт acore-api рядом как `../acore-api` (так его ждёт `make api-gen`), стартует
+  `mysql:8.4` service-контейнером с charset/collation из CI бэка и грузит базу его же
+  `make ci-db` — фикстуры, которые считают наши спеки, живут в одном месте. Затем
+  `make ci-api` (API на 127.0.0.1:8090, `API_AUTH_ENABLED=true` — та обстановка, под
+  которой работает и `make dev`, и вход `global-setup.ts`), `make ci-contract` и
+  `make test-e2e`. Своих сидов/дампов в этом репозитории нет и быть не должно: источник
+  фактов — `testdata/seed` бэка. `static/` (2 ГБ арта) в CI не поднимается: спеки
+  проверяют собранный `src` картинки, а не ответ сервера, а отсутствующий файл рисует
+  пустую рамку.
+- `security.yml` — `pnpm audit` + лицензионный гейт, по push/PR и по расписанию;
+  не required, чтобы чужая CVE не красила pull request.
+- `upstream.yml` — тот же E2E-рецепт против `acore-api@main` по расписанию. Смысл:
+  `ci.yml` работает против пина `acore_api_ref` (пока `main`), и разрыв контракта или
+  сида с бэковой стороны должен объявляться отдельным прогоном, а не красным PR'ом
+  ни в чём не повинной ветки.
+- Пин `acore_api_ref` — красные строки в job'е `stack` из-за чужих изменений лечатся
+  `make api-gen` (плюс фикстуры `src/test/fixtures/` и числа в `e2e/`, если сдвинулся
+  сид) в том же PR, а не перезапуском. Когда в acore-api появятся теги, пин стоит
+  перевести на тег.
+- Версия Node в CI — из `.nvmrc`; pnpm — из `packageManager` (`pnpm/action-setup`),
+  ставится `pnpm install --frozen-lockfile`, что заодно гейт на актуальность лока.
+- В `.github/` комментарии по-английски (как везде в репозитории), действия только
+  first-party + `pnpm/action-setup`.
 
 ## Структура
 
@@ -104,8 +161,12 @@ https://github.com/altwazar/acore-api). Список персонажей: со�
   (user-level через `systemctl --user` + linger, либо system-level); это
   альтернатива compose для того же контейнера, не одновременно. `Volume=` в
   `.container` — тот же read-only mount иконок, что и в compose
-- `scripts/` — вспомогательные скрипты (`record-gifs.ts` — запись GIF-демок
-  для README, результат в `docs/img/`)
+- `scripts/` — вспомогательные скрипты: `record-gifs.ts` — запись GIF-демок для README
+  (результат в `docs/img/`); `ci-stack.sh` — бэк, который обслуживает E2E: клон
+  `../acore-api`, если его нет, `make -C ../acore-api ci-db` (init + `db/schema` +
+  `testdata/seed`), сборка и запуск `bin/api` на 127.0.0.1:8090 с ожиданием `/readyz`;
+  его лог и pid — в `.ci-stack/`, а не в `test-results/`, которые Playwright очищает на
+  старте прогона; `check-licenses.ts` — лицензионный гейт (см. «Команды»)
 
 Принципы:
 
@@ -380,3 +441,11 @@ https://github.com/altwazar/acore-api). Список персонажей: со�
   `invTypeName`/`stats[].name`/тексты зачарований остаются английскими. В seed нет
   персонажа без единого предмета — пустой ответ покрыт юнит-тестом на фикстуре
   `character-equipment-empty.json`.
+- CI (см. «CI») гоняет те же наборы, отдельной тест-БД в этом репозитории нет: job
+  `stack` грузит базу средствами бэка, поэтому числа выше проверяются против тех же
+  фикстур, что и локальный прогон. Локально рецепт целиком: чистая MySQL (порт 3306 по
+  умолчанию, `CI_DB_ROOT_PASSWORD` из фикстуры) → `make ci-db && make ci-api &&
+  make test-e2e`; остановить бэк — `make ci-stack-down`.
+- Покрытие — `make test-coverage`: на момент внедрения ~92% statements и ~87% branches,
+  из непокрытого — тонкий слой `src/routes/` (его проверяют E2E-спеки) и переключатель
+  локали. Порогов нет (см. «Команды»), отчёт смотреть по файлам, а не на итог.

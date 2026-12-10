@@ -1,5 +1,8 @@
 # acore-web
 
+[![CI](https://github.com/altwazar/acore-web/actions/workflows/ci.yml/badge.svg)](https://github.com/altwazar/acore-web/actions/workflows/ci.yml)
+[![Security](https://github.com/altwazar/acore-web/actions/workflows/security.yml/badge.svg)](https://github.com/altwazar/acore-web/actions/workflows/security.yml)
+
 Web frontend for [acore-api](https://github.com/altwazar/acore-api) — a
 character browser for a WotLK server running
 [AzerothCore](https://github.com/azerothcore/azerothcore-wotlk).
@@ -28,8 +31,10 @@ Character card — walking through its tabs:
 
 ## Requirements
 
-- Node.js ≥ 20 and [pnpm](https://pnpm.io) (the exact version is pinned via
-  `packageManager`; `corepack enable` is enough)
+- Node.js ≥ 23 and [pnpm](https://pnpm.io) (the exact pnpm is pinned via
+  `packageManager`, `corepack enable` is enough; the release CI installs is in
+  `.nvmrc`). The floor is what `scripts/*.ts` need — Node strips their types itself,
+  so they run without a build step — not what the bundle needs
 - a running acore-api with the seeded database, checked out next to this
   repository as `../acore-api` (clone it from
   [github.com/altwazar/acore-api](https://github.com/altwazar/acore-api)) — see
@@ -209,6 +214,19 @@ Everything runs through the Makefile (or `pnpm` directly):
 | `make docker-up`    | build + `podman compose up -d` (web container on 8081)     |
 | `make docker-down`  | stop the compose stack                                    |
 
+The checks CI runs are the same commands, so a pull request can be rehearsed locally:
+
+| Command                | What it does                                             |
+| ---------------------- | -------------------------------------------------------- |
+| `make test-coverage`   | the same tests, plus the coverage report (a diagnostic)  |
+| `make licenses-check`  | runtime dependencies against GPL-2.0-or-later (a gate)   |
+| `make licenses-report` | the whole dependency tree, printed, never a gate         |
+| `make ci-deps`         | `pnpm install --frozen-lockfile`                         |
+| `make ci-build`        | the bundle, then the checks of its artifacts             |
+| `make ci-db`           | a seeded MySQL the way acore-api's CI loads one          |
+| `make ci-api`          | acore-api built and started on 127.0.0.1:8090            |
+| `make ci-contract`     | regenerate `schema.d.ts`, then fail if git did not match |
+
 ## Tests
 
 - `make test` — Vitest + Testing Library + MSW; the API is mocked, no backend
@@ -221,6 +239,35 @@ Everything runs through the Makefile (or `pnpm` directly):
   minute, so only `e2e/auth.spec.ts` uses the sign-in form.
 - `make record-gifs` — drives the same stack through short demo scenes and
   converts the recordings to GIFs with ffmpeg.
+
+## CI
+
+GitHub Actions runs the same commands the Makefile documents (`.github/workflows/`).
+Everything there is informational: `main` is not protected and no check is required, so
+a red run is a signal to read, not a wall — which is also why no job swallows a failure
+with `continue-on-error`.
+
+| Workflow      | When                             | What it runs                                                                |
+| ------------- | -------------------------------- | --------------------------------------------------------------------------- |
+| `ci.yml`      | every push and pull request      | lint, `tsc -b`, Vitest (+ its coverage report as an artifact); the bundle and the checks of its artifacts; the container image |
+|               |                                  | `make ci-contract` and `make test-e2e` against acore-api and a seeded MySQL 8.4 |
+| `security.yml`| push/PR and weekly               | `pnpm audit`, and the dependency-license gate of `AGENTS.md`                |
+| `upstream.yml`| weekly, and by hand              | the same E2E recipe against `acore-api@main`                                 |
+
+The E2E job needs no new fixtures of its own: it checks `acore-api` out as
+`../acore-api` and loads its `testdata/init`, `db/schema` and `testdata/seed` through the
+backend's own `make ci-db`, so the rows the specs count live in one place. The API is
+started on 127.0.0.1:8090 with authorization on, which is the setup `make dev` talks to
+locally; `make ci-db` and `make ci-api` (see `scripts/ci-stack.sh`) run that same recipe
+on a laptop. No secrets are involved — the database and the signing key are fixtures of a
+throwaway job — and the ~2 GB of `static/` is not fetched either: the specs assert the
+`src` attribute a component assembled, not the bytes behind it.
+
+`acore_api_ref` in `ci.yml` is the backend the contract check and the fixtures come from,
+and it is `main` for now. When a run there goes red over a change that is not in the pull
+request, the fix is `make api-gen` (and the seed facts of `e2e/` and `src/test/fixtures/`
+if the fixtures moved) in that same pull request. `upstream.yml` exists so such a change
+is announced by its own scheduled run rather than by somebody's diff.
 
 ## License
 
