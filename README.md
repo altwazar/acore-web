@@ -108,8 +108,9 @@ reload), caches the fingerprinted assets under `/assets/` forever while keeping
 `static/` directory (`root` there is where the MPQ export lives on that host),
 and passes `/api` to `http://127.0.0.1:8090`. To deploy:
 
-1. copy `dist/` to the server and point `root` in the config at it
-   (e.g. `/var/www/acore-web/dist`);
+1. copy `dist/` to the server and point `root` in the config at it (the example
+   says `/srv/acore-web/dist` — the path the container image uses; on a plain
+   host `/var/www/acore-web/dist` is just as good);
 2. adjust `proxy_pass` if acore-api listens elsewhere, and `listen`/
    `server_name` for your host;
 3. unpack the game assets and point `root` of the `location /images/` block at
@@ -180,8 +181,10 @@ loginctl enable-linger $USER   # keep it running without an open session
 As root, drop the same files into `/etc/containers/systemd/` and use
 `systemctl start acore-web.service`. The `[Install]` section makes quadlet
 enable the unit itself. It uses the image as built — run `make docker-build`
-after every update and restart the unit. Quadlet and the compose file manage
-the same container; pick one.
+after every update and restart the unit. Before starting, set the left-hand side
+of `Volume=` to the directory your MPQ export lives in — the unit mounts it
+read-only at `/srv/acore-web/static`, where the config in the image looks for
+`/images/`. Quadlet and the compose file manage the same container; pick one.
 
 ## Commands
 

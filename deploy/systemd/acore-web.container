@@ -35,7 +35,7 @@ PublishPort=8081:8081
 # image); the left-hand path is where the export lives on this host, change it to
 # wherever you unpacked it. Without the mount the icons answer 404 and the card
 # draws blank frames instead.
-Volume=/home/opencode/acore-web/static:/srv/acore-web/static:ro
+Volume=/srv/acore-web/static:/srv/acore-web/static:ro
 # The /api upstream is baked into the image at build time (API_UPSTREAM build
 # arg, default host.containers.internal:8090 — the acore-api on this machine).
 # For a different API, rebuild with --build-arg API_UPSTREAM=<host:port>.
