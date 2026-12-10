@@ -260,8 +260,9 @@ backend's own `make ci-db`, so the rows the specs count live in one place. The A
 started on 127.0.0.1:8090 with authorization on, which is the setup `make dev` talks to
 locally; `make ci-db` and `make ci-api` (see `scripts/ci-stack.sh`) run that same recipe
 on a laptop. No secrets are involved — the database and the signing key are fixtures of a
-throwaway job — and the ~2 GB of `static/` is not fetched either: the specs assert the
-`src` attribute a component assembled, not the bytes behind it.
+throwaway job — and the ~2 GB of `static/` is not fetched either: the specs that read an
+icon path answer `/images/` with a one-pixel PNG (`e2e/art.ts`), because what they assert
+is the file a component assembled out of the codes, not the bytes behind it.
 
 `acore_api_ref` in `ci.yml` is the backend the contract check and the fixtures come from,
 and it is `main` for now. When a run there goes red over a change that is not in the pull

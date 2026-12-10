@@ -1,4 +1,7 @@
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
+
+// The `test` of e2e/art.ts: the item icons come from static/, which CI does not fetch.
+import { expect, test } from './art';
 
 // The gear tab reads GET /characters/by-name/{name}/equipment and the slot
 // dictionary /catalog/equipment-slots, both live here. The seed facts it relies on:
@@ -72,7 +75,8 @@ test('the positions nothing is worn in stay on the screen', async ({ page }) => 
 test('the icons of the items are the files of the MPQ export', async ({ page }) => {
   await page.goto('/characters/Tatasia?tab=equipment');
   // The answer sends the file name; the path is built from it. Only the src is
-  // asserted: the files belong to the deployment, not to the repository.
+  // asserted, and the bytes are the one pixel of e2e/art.ts: the files belong to the
+  // deployment, not to the repository.
   await expect(tile(page, 'Planetary Helm').locator('img')).toHaveAttribute(
     'src',
     '/images/wow/icons/large/inv_helmet_130.jpg',

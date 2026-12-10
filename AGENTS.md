@@ -99,9 +99,10 @@ GitHub Actions, `.github/workflows/` — три файла. Всё в них и�
   `make ci-api` (API на 127.0.0.1:8090, `API_AUTH_ENABLED=true` — та обстановка, под
   которой работает и `make dev`, и вход `global-setup.ts`), `make ci-contract` и
   `make test-e2e`. Своих сидов/дампов в этом репозитории нет и быть не должно: источник
-  фактов — `testdata/seed` бэка. `static/` (2 ГБ арта) в CI не поднимается: спеки
-  проверяют собранный `src` картинки, а не ответ сервера, а отсутствующий файл рисует
-  пустую рамку.
+  фактов — `testdata/seed` бэка. `static/` (2 ГБ арта) в CI не поднимается и не нужен:
+  спеки, которые проверяют имена картинок, подменяют `/images/` однопиксельным PNG
+  (`e2e/art.ts`) — без файла компонент меняет `<img>` на пустую рамку, и имя файла читать
+  было бы негде. Само поведение битого файла покрывают юнит-тесты `IdentityIcon`/`ItemIcon`.
 - `security.yml` — `pnpm audit` + лицензионный гейт, по push/PR и по расписанию;
   не required, чтобы чужая CVE не красила pull request.
 - `upstream.yml` — тот же E2E-рецепт против `acore-api@main` по расписанию. Смысл:
@@ -152,8 +153,9 @@ GitHub Actions, `.github/workflows/` — три файла. Всё в них и�
   В репозитория нет (`.gitignore`), вес ~2 ГБ; фронт знает только относительный
   путь `/images/...`. Нет каталога — картинки 404, карточка и список рисуют
   пустые рамки
-- `e2e/` — Playwright-спеки и `global-setup.ts` (один API-вход на весь прогон,
-  session раздаётся через storageState)
+- `e2e/` — Playwright-спеки, `global-setup.ts` (один API-вход на весь прогон,
+  session раздаётся через storageState) и `art.ts` (`test` с подменой `/images/`:
+  спеки, читающие имена картинок, не зависят от того, стоит ли экспорт)
 - `deploy/nginx.conf` — пример продакшн-развёртывания: nginx раздаёт `dist/` с
   SPA-fallback, отдаёт `/images/` из `static/` (`try_files $uri =404`, без
   SPA-fallback) и проксирует `/api` на acore-api (адрес бэкенда — только здесь,
@@ -390,8 +392,9 @@ GitHub Actions, `.github/workflows/` — три файла. Всё в них и�
   гильдий), `sturg` + `race=4` — 1 (`Dalran`), `%`/`_` — 0 (спецсимволы — часть
   термина), `/api/v1/catalog/guilds` — те же 21 гильдия. Если seed поменяется —
   поправить спеки и фикстуры.
-- Факты арта списка (спека `e2e/characters-list.spec.ts`, ассеты в `static/` —
-  спека проверяет собранные `src`, а не ответ сервера): `Tatasia` —
+- Факты арта списка (спека `e2e/characters-list.spec.ts`; ассеты из `static/` спеке не
+  нужны — `e2e/art.ts` отвечает на `/images/` однопиксельным PNG, и спека проверяет
+  собранные `src`): `Tatasia` —
   `images/wow/icons/medium/chr_bloodelf_female_paladin04.jpg`,
   `.../medium/class_paladin.jpg`, `Icon/flags/flag-horde-medium.png`; `Adnin` —
   `chr_draenei_male_shaman04.jpg` и `flag-alliance-medium.png`; `Ylivoris` (уровень

@@ -1,4 +1,8 @@
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
+
+// The `test` of e2e/art.ts: this file names art paths, and the export those pictures
+// come from (static/) is neither in the repository nor in CI.
+import { expect, test } from './art';
 
 // These specs run against the live acore-api (seeded testdb, `make run` in
 // ../acore-api). Facts they rely on come from the seed: 58 characters, 51 of
@@ -97,7 +101,10 @@ test('the bots segment filters bots out of the list', async ({ page }) => {
 
 test('a row carries the art its codes name', async ({ page }) => {
   // The pictures belong to the user's copy of the MPQ export (static/, not in the
-  // repository), so the spec pins the paths the table builds out of the codes.
+  // repository), so the spec pins the paths the table builds out of the codes. The
+  // bytes come from e2e/art.ts, which answers /images/: without it a row on a machine
+  // without the export draws the blank frame a missing file deserves, and there is no
+  // path left to read.
   await page.goto('/characters?name=tatasia');
   const row = page.getByRole('row', { name: /Tatasia/ });
   // Tatasia: level 80, female Blood Elf paladin, Horde — the 80 band of the portrait.
