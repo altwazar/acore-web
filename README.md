@@ -215,3 +215,22 @@ Everything runs through the Makefile (or `pnpm` directly):
   minute, so only `e2e/auth.spec.ts` uses the sign-in form.
 - `make record-gifs` — drives the same stack through short demo scenes and
   converts the recordings to GIFs with ffmpeg.
+
+## License
+
+GPL-2.0-or-later, the full text is in [`LICENSE`](LICENSE).
+Copyright (C) 2026 Denis Zhdanov.
+
+The license follows from the material, not from preference: the fixtures in
+`src/test/fixtures/` are answers captured from the seeded AzerothCore database
+and the `aowow` reference tables (GPL-2.0), and `src/shared/api/schema.d.ts` is
+generated from a contract written against those schemas. So the frontend lives
+under one license with [acore-api](https://github.com/altwazar/acore-api), not
+two.
+
+Material of Blizzard Entertainment is not licensed under this license: item,
+spell and talent names and descriptions, icons and the rest of the game data
+(including what the demo GIFs above show) belong to Blizzard. The repository
+describes a tool on top of a private server's own database, and unpacking the
+game client is the operator's own step — see [Game art](#game-art). Blizzard
+Entertainment and the AzerothCore team have nothing to do with this project.
