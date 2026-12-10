@@ -19,9 +19,11 @@ name: E2E stack (reusable)
 # process that dies with the job. The frontend never learns an API address either - the
 # default of API_PROXY_TARGET is 127.0.0.1:8090, the port the API is started on.
 #
-# The game art (static/, ~2 GB) is deliberately absent: the specs assert the src attribute
-# the component assembled, not the bytes behind it, and a missing file draws a blank frame
-# the assertions tolerate.
+# The game art (static/, ~2 GB) is deliberately absent, and the suite does not need it: the
+# specs that name a picture answer /images/ with a one-pixel PNG (e2e/art.ts), because what
+# they assert is the file the component assembled out of the codes of the answer. Left to
+# itself, a 404 would turn the <img> into a blank frame and leave no path to read - which is
+# also what the specs would do on a machine without the export, making them worth nothing.
 
 on:
   workflow_call:
@@ -99,8 +101,6 @@ jobs:
           # run printed the warning). The backend builds in half a minute, which is cheaper
           # than a cache whose key CI cannot compute.
           cache: false
-      - name: install the dependencies
-        run: make ci-deps
       - name: install the dependencies
         run: make ci-deps
       - name: load the schemas and the seed fixtures
