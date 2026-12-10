@@ -1,0 +1,121 @@
+name: E2E stack (reusable)
+
+# Called by ci.yml and by upstream.yml: both run the same recipe over a different ref of
+# acore-api, so the recipe is written once. It is the local workflow of the E2E suite
+# (README, "Tests") moved into CI:
+#
+#   1. acore-api checked out as ../acore-api - where the commands of this repository
+#      expect it (make api-gen reads ../acore-api/openapi.yaml);
+#   2. MySQL 8.4 as a service container, the image/charset/collation of acore-api's own CI,
+#      loaded by its `make ci-db` (testdata/init, db/schema, testdata/seed) - the fixtures
+#      our specs count rows from stay in one place;
+#   3. the API started on 127.0.0.1:8090 with authorization on, which is the setup the
+#      deployed app runs under and the one global-setup.ts signs into through the real
+#      token route;
+#   4. the contract check and the Playwright suite against that stack.
+#
+# No secret is involved: the database is a throwaway container, its acore/acore pair is
+# the fixture of acore-api's testdata/init, and API_AUTH_SECRET signs tokens inside a
+# process that dies with the job. The frontend never learns an API address either - the
+# default of API_PROXY_TARGET is 127.0.0.1:8090, the port the API is started on.
+#
+# The game art (static/, ~2 GB) is deliberately absent: the specs assert the src attribute
+# the component assembled, not the bytes behind it, and a missing file draws a blank frame
+# the assertions tolerate.
+
+on:
+  workflow_call:
+    inputs:
+      acore_api_ref:
+        description: Ref of altwazar/acore-api to build the stack from
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  ACORE_API_URL: https://github.com/altwazar/acore-api.git
+  ACORE_API_REF: ${{ inputs.acore_api_ref }}
+  # The pair testdata/init/01-schemas.sql creates in the throwaway container.
+  CI_DB_ROOT_PASSWORD: ci-root-fixture
+  CI_DB_USER: acore
+  CI_DB_PASSWORD: acore
+
+jobs:
+  stack:
+    name: contract + E2E (acore-api@${{ inputs.acore_api_ref }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      mysql:
+        # The same image, charset and collation as scripts/testdb.sh in acore-api, so the
+        # CI database is the local test database. MYSQL_ROOT_HOST=% lets the job connect
+        # through the published port; nothing waits on a health check here - the load
+        # script waits for a real query instead.
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ${{ env.CI_DB_ROOT_PASSWORD }}
+          MYSQL_ROOT_HOST: '%'
+        command: --character-set-server=utf8mb4 --collation-server=utf8mb4_general_ci
+        ports:
+          - 3306:3306
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      # A sibling of the workspace, not a directory inside it: make api-gen and the docs
+      # of this repository name the backend as ../acore-api.
+      - name: check out acore-api next to the frontend
+        run: git clone --depth 1 --branch "$ACORE_API_REF" "$ACORE_API_URL" ../acore-api
+      # The Go release the backend declares is the release that builds it, the same rule
+      # its own CI follows. A newer toolchain would compile a binary nobody tested.
+      - name: read the Go version acore-api declares
+        id: go
+        run: |
+          version=$(sed -n 's/^go \([0-9][0-9.]*\)$/\1/p' ../acore-api/go.mod)
+          if [ -z "$version" ]; then
+            echo '::error::no go directive in ../acore-api/go.mod'
+            exit 1
+          fi
+          echo "version=$version" >>"$GITHUB_OUTPUT"
+      - uses: actions/setup-go@v7
+        with:
+          go-version: ${{ steps.go.outputs.version }}
+      - name: install the dependencies
+        run: make ci-deps
+      - name: load the schemas and the seed fixtures
+        run: make ci-db
+      - name: start acore-api on that database
+        run: make ci-api
+      - name: the committed schema.d.ts matches the contract
+        run: make ci-contract
+      - name: cache chromium
+        id: playwright
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      # Kept on a cache hit: the system libraries of the browser are not part of the cache.
+      - name: install chromium
+        run: pnpm exec playwright install --with-deps chromium
+      # Playwright starts the vite dev server itself (webServer in playwright.config.ts);
+      # its /api proxy is what reaches the API of the step above.
+      - name: E2E against the real stack
+        run: make test-e2e
+      - name: upload the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report-${{ inputs.acore_api_ref }}
+          path: |
+            playwright-report/
+            test-results/
+            .ci-stack/
+          retention-days: 7
+      - name: show the API log when something failed
+        if: failure()
+        run: ./scripts/ci-stack.sh logs

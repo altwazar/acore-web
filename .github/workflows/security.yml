@@ -1,0 +1,48 @@
+name: Security
+
+# Dependency hygiene, kept out of CI on purpose: it is not a required check, so a CVE
+# published in somebody else's transitive dependency cannot make a pull request red, but
+# the weekly schedule still reports it. The same arrangement as the Security workflow of
+# acore-api, whose `govulncheck` this is the frontend counterpart of.
+#
+# Two things are checked:
+#   pnpm audit   known vulnerabilities in the installed tree;
+#   licenses     the rule of AGENTS.md - the project is GPL-2.0-or-later, and a runtime
+#                dependency is banded into dist/, so its license travels with what is
+#                shipped. make licenses-check gates `dependencies` (an allowlist over
+#                sixteen packages, so an unknown license means nobody looked);
+#                make licenses-report prints the whole tree without failing, because the
+#                dev side carries licenses nobody can remove - eslint itself is Apache-2.0.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  # A CVE is published independently of our commits, so the same check also runs weekly.
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dependencies:
+    name: audit + GPL-2.0-or-later license gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: install the dependencies
+        run: make ci-deps
+      - name: known vulnerabilities
+        run: pnpm audit --audit-level=high
+      - name: runtime dependencies against the project license
+        run: make licenses-check
+      - name: the whole tree, as a report
+        run: make licenses-report

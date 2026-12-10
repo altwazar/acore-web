@@ -1,0 +1,104 @@
+name: CI
+
+# The CI twin of the local workflow: make lint, make typecheck, make test, the production
+# build and the checks around its artifacts; the stack job runs the E2E suite and the
+# contract check against a real acore-api (the recipe lives in _e2e-stack.yml).
+#
+# Informational on purpose: main is not protected and none of these checks is required,
+# so a red run is a signal a human reads, not a wall. For the same reason the jobs never
+# set continue-on-error - a failure has to stay visible.
+#
+# What runs where:
+#   checks  eslint, tsc -b (the type-level tests that pin the zod DTOs to the generated
+#           contract run here), and the Vitest suite. Its coverage report is uploaded as
+#           a map of what the tests do not reach; no thresholds, nothing red over it.
+#   build   make ci-build - the bundle, the committed src/routeTree.gen.ts, nothing
+#           forbidden inside dist/, the size of the JS chunk - plus the container image.
+#   stack   make ci-contract and make test-e2e against acore-api and a seeded MySQL 8.4.
+#
+# acore_api_ref in the stack job is the pin: the backend whose openapi.yaml the generated
+# contract is compared with, and whose testdata/seed the specs count rows from. It is
+# `main` for now, so a change in acore-api can turn a pull request here red for a reason
+# that is not in its diff. The answer is not a re-run but `make api-gen` in that pull
+# request (and the seed facts of e2e/ and src/test/fixtures/ if the fixtures moved); once
+# acore-api carries tags, this ref should become one of them.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run per branch: a new push supersedes the run before it.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: lint, typecheck, unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # The package manager comes from the packageManager field of package.json, so CI
+      # installs with exactly the pnpm a developer runs.
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      # --frozen-lockfile is also the gate that package.json and pnpm-lock.yaml agree.
+      - name: install the dependencies
+        run: make ci-deps
+      - name: eslint
+        run: make lint
+      - name: tsc -b
+        run: make typecheck
+      - name: vitest
+        run: make test
+      - name: coverage report (diagnostic, never a gate)
+        run: make test-coverage
+        continue-on-error: true
+      - name: upload the coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: coverage/
+          retention-days: 7
+          # A run whose coverage step died must not turn red over the upload too.
+          if-no-files-found: ignore
+
+  build:
+    name: bundle and its artifacts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: install the dependencies
+        run: make ci-deps
+      # The bundle itself, then what must be true about it: src/routeTree.gen.ts is a
+      # committed artifact of the router plugin, dist/ carries neither the game art nor a
+      # .env, and the JS chunk is printed with a soft warning over BUNDLE_WARN_KB.
+      - name: build, then look at what came out
+        run: make ci-build
+      # The image is built here rather than only deployed: the sed that rewrites the
+      # upstream in deploy/docker/Dockerfile depends on a literal of deploy/nginx.conf,
+      # and that kind of drift is invisible until a container answers the wrong host.
+      - name: the container image builds too
+        run: make CONTAINER_TOOL=docker docker-build
+
+  stack:
+    name: contract + E2E (acore-api@main)
+    uses: ./.github/workflows/_e2e-stack.yml
+    with:
+      acore_api_ref: main

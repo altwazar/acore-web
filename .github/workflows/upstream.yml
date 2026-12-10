@@ -1,0 +1,29 @@
+name: Upstream canary
+
+# The E2E recipe of _e2e-stack.yml over acore-api@main, on a schedule.
+#
+# Why it exists: the stack job of CI runs against the pin named there, and this repository
+# asserts facts about the seed fixtures of the backend (58 characters, 21 guilds, the rows
+# behind Tatasia/Keles/Zanlatha). When acore-api moves - a fixture rewritten, a field
+# renamed in openapi.yaml - the failure belongs to that change, not to a pull request of
+# ours. A scheduled run says so on its own run instead of reddening somebody's diff, and
+# the fix (make api-gen, the fixtures of src/test/, the numbers in e2e/) then lands as an
+# ordinary commit.
+#
+# Never a required check.
+
+on:
+  # Tuesday 05:00 UTC, the day after the Security schedule.
+  schedule:
+    - cron: '0 5 * * 2'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stack:
+    name: contract + E2E (acore-api@main)
+    uses: ./.github/workflows/_e2e-stack.yml
+    with:
+      acore_api_ref: main

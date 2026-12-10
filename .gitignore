@@ -8,6 +8,9 @@ coverage/
 test-results/
 playwright-report/
 
+# The running backend of the E2E recipe (scripts/ci-stack.sh): its log and pid file
+.ci-stack/
+
 # e2e storage state (the signed-in session of global-setup)
 .auth/
 
