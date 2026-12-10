@@ -39,6 +39,19 @@ export default defineConfig(({ mode, command }) => {
       restoreMocks: true,
       setupFiles: ['src/test/setup.ts'],
       include: ['src/**/*.test.{ts,tsx}'],
+      // Coverage is a diagnostic, not a gate: `make test-coverage` prints where the
+      // tests do not reach (the rare branches of talents/expand.ts, the fallbacks of
+      // icons.ts), CI uploads the report and nothing turns red over a number. No
+      // thresholds on purpose: a figure to hit buys tests that assert nothing long
+      // before it finds a bug. Playwright is not counted here - the E2E specs drive
+      // chromium over HTTP, outside the process vitest instruments.
+      coverage: {
+        provider: 'v8',
+        reportOnFailure: true,
+        reporter: ['text', 'html', 'cobertura'],
+        include: ['src/**'],
+        exclude: ['src/**/*.test.{ts,tsx}', 'src/test/**', 'src/routeTree.gen.ts'],
+      },
     },
   };
 });
