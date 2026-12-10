@@ -94,6 +94,13 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version: ${{ steps.go.outputs.version }}
+          # The step's own cache looks for a go.mod inside the workspace; the module lives
+          # in ../acore-api, so all the cache can report is that it found nothing (the first
+          # run printed the warning). The backend builds in half a minute, which is cheaper
+          # than a cache whose key CI cannot compute.
+          cache: false
+      - name: install the dependencies
+        run: make ci-deps
       - name: install the dependencies
         run: make ci-deps
       - name: load the schemas and the seed fixtures
